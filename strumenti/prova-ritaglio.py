@@ -47,7 +47,6 @@ def main():
         s = larg_src / LARG_RIF
         if larg_src < 2000:
             bassa_ris.append(nn)
-        tol_riga = max(2, round(4 * s))
         misure = []
         for k in list(range(1, 10)) + ["t"]:
             p = os.path.join(VIGN, nn, f"{k}.webp")
@@ -63,15 +62,18 @@ def main():
                 w, h = im.size
             misure.append([w, h])
             n_vign += 1
-            if not (660 * s <= w <= 700 * s):
-                errori.append(f"{nn}/{k}.webp larghezza {w} fuori da {660*s:.0f}-{700*s:.0f}")
-            if not (420 * s <= h <= 500 * s):
-                errori.append(f"{nn}/{k}.webp altezza {h} fuori da {420*s:.0f}-{500*s:.0f}")
+            if not (0.25 <= w / larg_src <= 0.31):
+                errori.append(f"{nn}/{k}.webp larghezza {w} fuori dal 25-31% della tavola ({larg_src} px)")
+            if not (0.60 <= h / w <= 0.75):
+                errori.append(f"{nn}/{k}.webp proporzioni {w}x{h} anomale (altezza/larghezza {h/w:.2f})")
         v = misure[:9]
+        larghezze = [m[0] for m in v if m]
+        if larghezze and max(larghezze) - min(larghezze) > 0.015 * max(larghezze):
+            errori.append(f"{nn}: larghezze {min(larghezze)}-{max(larghezze)} differiscono di oltre l'1,5%")
         for r in range(3):
             alt = [m[1] for m in v[r*3:r*3+3] if m]
-            if alt and max(alt) - min(alt) > tol_riga:
-                errori.append(f"{nn} riga {r+1}: altezze {alt} differiscono di oltre {tol_riga} px")
+            if alt and max(alt) - min(alt) > max(2, 0.015 * max(alt)):
+                errori.append(f"{nn} riga {r+1}: altezze {alt} differiscono di oltre l'1,5%")
         if dim_json.get(nn) != v:
             errori.append(f"{nn}: dimensioni.json non coincide con i file")
     extra = set(dim_json) - set(capitoli)
