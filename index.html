@@ -1400,6 +1400,17 @@ const riquadroVuoto = () => ({ i: [], c: '', s: null, h: ['', ''] });
 function stanzaNuova(cap, capitoli) {
   return { f: 1, cap, rev: capitoli[cap].rev, tit: '', cop: null, pro: null, mis: '', est: null, r: Array.from({ length: 9 }, riquadroVuoto) };
 }
+/* la serratura di una bozza dall'archivio, con il valore nella forma che l'editor si aspetta per il suo tipo
+   (un valore storto romperebbe l'editor: s.v.map, x.length): o → elenco di testi · u → { x, y, r } numerici o null ·
+   c, p → testo (un numero diventa testo) · k → testo o null. Tipo sconosciuto → null. */
+function serraturaRipresa(s) {
+  if (!s || typeof s !== 'object' || ['c', 'p', 'o', 'u', 'k'].indexOf(s.t) < 0) return null;
+  const v = s.v, num = x => typeof x === 'number' && isFinite(x);
+  if (s.t === 'o') return { t: 'o', v: Array.isArray(v) ? v.map(x => (typeof x === 'string' ? x : '')) : [] };
+  if (s.t === 'u') return { t: 'u', v: v && typeof v === 'object' && num(v.x) && num(v.y) && num(v.r) ? { x: v.x, y: v.y, r: v.r } : null };
+  if (s.t === 'k') return { t: 'k', v: typeof v === 'string' ? v : null };
+  return { t: s.t, v: typeof v === 'string' ? v : num(v) ? String(v) : '' };
+}
 /* una bozza tornata dall'archivio: la forma si ripara (9 riquadri, due spinte, indizi con le coordinate), il contenuto
    non si inventa mai. null se non è una stanza di un capitolo che esiste. */
 function completaStanza(st) {
@@ -1414,7 +1425,7 @@ function completaStanza(st) {
     if (!q || typeof q !== 'object' || Array.isArray(q)) { out.r.push(riquadroVuoto()); continue; }
     const i = (Array.isArray(q.i) ? q.i : []).filter(d => d && typeof d === 'object' && typeof d.x === 'number' && typeof d.y === 'number').slice(0, 3)
       .map(d => { const o = { x: d.x, y: d.y, t: testo(d.t) }; if (carta(d.k)) o.k = d.k; return o; });
-    const s = q.s && typeof q.s === 'object' && ['c', 'p', 'o', 'u', 'k'].indexOf(q.s.t) >= 0 ? JSON.parse(JSON.stringify(q.s)) : null;
+    const s = serraturaRipresa(q.s);
     const h = Array.isArray(q.h) ? q.h : [];
     const r = { i, c: testo(q.c), s, h: [testo(h[0]), testo(h[1])] };
     if (pos(q.p)) r.p = pos(q.p);
@@ -2714,7 +2725,7 @@ const Officina = (() => {
     centro(); aggiornaTesto(true);
     $('#of-centro').scrollTop = 0;
     const m = $('.of-modulo'); if (m) m.scrollTop = 0;
-    salva();                                                   // lasciare un riquadro salva la bozza
+    salvaBozza();                                                   // lasciare un riquadro salva la bozza
   }
   const campo = (id, et, val, max, spiega, extra = '') => `<div class="of-campo"><label class="etichetta" for="${id}">${et}</label>
     <div class="of-riga"><input id="${id}" maxlength="${max}" value="${esc(val)}" autocomplete="off" ${extra}><span class="of-cc" data-cc="${id}">${String(val || '').length} / ${max}</span></div>
@@ -2757,7 +2768,8 @@ const Officina = (() => {
         </section>
       </div>
       <div id="of-problemi"></div>
-      <div class="riga-btn" style="margin-top:0"><button class="btn primo" data-riq="0">Vai al riquadro 1${ic('freccia')}</button></div>
+      <div class="riga-btn" style="margin-top:0">${azioni.map(a => `<button class="btn${a.primo ? ' primo' : ''}" id="${a.id}">${a.icona ? ic(a.icona) : ''}${esc(a.testo)}</button>`).join('')}
+        <button class="btn primo" data-riq="0">Vai al riquadro 1${ic('freccia')}</button></div>
     </div>`;
   }
 
@@ -2803,7 +2815,7 @@ const Officina = (() => {
     const tipi = TIPI.map(([t, nome]) => `<button class="of-tipo" role="radio" aria-checked="${!!s && s.t === t}" data-tipo="${t}">${nome}<small>${cs[t]} di ${L.tipoMax}</small></button>`).join('');
     let val = '';
     if (s && s.t === 'c') val = campo('of-val', 'Il codice', s.v || '', L.codice[1], `Da ${L.codice[0]} a ${L.codice[1]} cifre.`, 'inputmode="numeric" pattern="[0-9]*"');
-    else if (s && s.t === 'p') val = campo('of-val', 'La parola segreta', s.v || '', 40, `Da ${L.parola[0]} a ${L.parola[1]} lettere: maiuscole, accenti, spazi e apostrofi non contano.`, 'autocapitalize="off" autocorrect="off" spellcheck="false"');
+    else if (s && s.t === 'p') val = campo('of-val', 'La parola segreta', s.v || '', L.parola[1] + 8 /* spazi, apostrofi e trattini non contano nelle lettere */, `Da ${L.parola[0]} a ${L.parola[1]} lettere: maiuscole, accenti, spazi e apostrofi non contano.`, 'autocapitalize="off" autocorrect="off" spellcheck="false"');
     else if (s && s.t === 'o') val = `<div class="of-campo"><span class="etichetta">I cartellini, nell'ordine giusto</span>
       <ol class="of-cartellini">${s.v.map((x, i) => `<li><div class="of-riga"><span class="g-n">${i + 1}</span><input id="of-cart-${i}" maxlength="${L.cartellino}" value="${esc(x)}" autocomplete="off" aria-label="Cartellino ${i + 1}">
         <span class="of-cc" data-cc="of-cart-${i}">${x.length} / ${L.cartellino}</span>${s.v.length > L.carte[0] ? `<button class="btn piccolo piano" data-via-cart="${i}" aria-label="Togli il cartellino ${i + 1}">Togli</button>` : ''}</div></li>`).join('')}</ol>
@@ -3140,16 +3152,16 @@ const Officina = (() => {
       return fatto;
     });
   }
-  /* Officina.salva() → Promise<boolean>: true solo se la stanza, così com'è adesso, è salvata nell'archivio */
-  function salva() {
+  /* salvaBozza (Officina.salva) → Promise<boolean>; si chiama così per non coprire la salva() globale di S: true solo se la stanza, così com'è adesso, è salvata nell'archivio */
+  function salvaBozza() {
     if (!st || !Rete.attiva) return Promise.resolve(false);
-    if (volo) return volo.then(() => (daSalvare(sv) && sv.stato !== 'non salvata' ? salva() : salvataOra()));
+    if (volo) return volo.then(() => (daSalvare(sv) && sv.stato !== 'non salvata' ? salvaBozza() : salvataOra()));
     if (!daSalvare(sv)) return Promise.resolve(salvataOra());
     volo = prepara().then(pronto => (pronto ? invio() : false)).catch(() => false).then(r => { volo = null; return r; });
     return volo;
   }
   /* il giro a tempo (CONFIG.BOZZA_OGNI_SECONDI): salva se ci sono modifiche, o ritenta se la rete era caduta */
-  function giro() { if (st && Rete.attiva && !Modale.aperta && daSalvare(sv)) salva(); }
+  function giro() { if (st && Rete.attiva && !Modale.aperta && !trascina && daSalvare(sv)) salvaBozza(); }   // mai a metà di un trascinamento
   /* prima di lasciare la schermata: se il codice non è ancora stato mostrato, lo si mostra qui (non sulla schermata dopo) */
   function primaSalva(poi) {
     if (st && Rete.attiva && daSalvare(sv) && !codiceVisto && !S.ritrovato && !Modale.aperta) mostraCodice(() => poi());
@@ -3178,7 +3190,7 @@ const Officina = (() => {
       <div id="rb-esito" aria-live="polite"></div>
       <div class="riga-btn"><button class="btn" data-chiudi>Chiudi</button></div>`, { larga: true });
     const campo = d.querySelector('#rb-campo'), esito = d.querySelector('#rb-esito'), bottone = d.querySelector('#rb-cerca');
-    let righe = [];
+    let righe = [], trovato = null;           // trovato = { codice, sids } dell'ultima ricerca riuscita
     const di = (testo, tipo) => { esito.innerHTML = `<p class="riquadro ${tipo}" style="margin-top:12px">${testo}</p>`; };
     const cercaBozze = () => {
       const c = codiceValido(campo.value);
@@ -3188,9 +3200,9 @@ const Officina = (() => {
         bottone.disabled = false;
         if (!document.contains(esito)) return;
         if (!x || !x.ok || !Array.isArray(x.stanze)) return di('L\'archivio non riconosce questo codice: ricontrolla come l\'hai scritto.', 'ambra');
-        // il codice scritto diventa quello in uso: le stanze trovate sono sue (S.mie)
-        S.codice = c; S.ritrovato = true; codiceVisto = true;
-        x.stanze.forEach(r => { const s = String(r.sid || ''); if (RE_SID_STANZA.test(s) && S.mie.indexOf(s) < 0) S.mie.push(s); });
+        // il codice NON si adotta qui: solo aprendo una riga (sotto). Chi cerca e poi chiude, o tocca «Resta», torna alla
+        // stanza aperta con il codice di prima, quello con cui è firmata (altrimenti ogni salvataggio darebbe altro-autore).
+        trovato = { codice: c, sids: x.stanze.map(r => String(r.sid || '')).filter(x => RE_SID_STANZA.test(x)) };
         righe = x.stanze.filter(r => r && RE_SID_STANZA.test(String(r.sid || '')) && CAPITOLI[+r.cap]).sort((a, b) => (+b.salvato || 0) - (+a.salvato || 0));
         if (!righe.length) return di('Con questo codice non c\'è ancora nessuna stanza salvata.', 'lago');
         esito.innerHTML = `<ul class="of-bozze">${righe.map((r, i) => {
@@ -3211,11 +3223,30 @@ const Officina = (() => {
       if (!s) return di('Questa bozza non si riesce a leggere: è rovinata. Avvisa il docente.', 'ambra');
       const o = { sid: String(r.sid), v: +r.v || 1, ora: +r.salvato ? oraMinuti(new Date(+r.salvato)) : '',
         nota: r.stato === 'rivedere' ? { nota: String(r.nota || ''), rivedere: String(r.rivedere || '') } : null };
-      if (!S.nick && r.nick) S.nick = pulisciNick(r.nick);
-      lascia(() => apri(s, o).then(() => avviso('Bozza ripresa: continua da dove eri rimasto.'))
+      const quale = trovato;
+      lascia(() => {
+        // aprendo la bozza il codice scritto diventa quello in uso: le stanze trovate sono sue (S.mie)
+        if (quale.codice !== S.codice) S.mie = [];
+        S.codice = quale.codice; S.ritrovato = true; codiceVisto = true;
+        quale.sids.forEach(x => { if (S.mie.indexOf(x) < 0) S.mie.push(x); });
+        if (!S.nick && r.nick) S.nick = pulisciNick(r.nick);
+        return apri(s, o).then(() => avviso('Bozza ripresa: continua da dove eri rimasto.'))
         .catch(() => Modale.apri(`<h2>Riprendi una bozza</h2><p class="riquadro ambra">Il testo del capitolo non si è caricato: controlla la rete e riprova.</p>
-          <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`)));
+          <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`));
+      });
     });
+  }
+
+  /* ---------- AGGANCIO PER IL TASK 12 (collaudo, invio, …): azioni registrate da fuori, senza allungare clic ----------
+     Officina.registraAzione({ id, testo, icona?, primo?, fai(stanza, { sid, v, salva }) }) aggiunge un pulsante alla riga
+     in fondo alla scheda della stanza (prima di «Vai al riquadro 1»); il clic su quel pulsante chiama fai con la stanza
+     aperta, il suo sid, la versione e salvaBozza (Promise<boolean>). id: minuscole, cifre e trattini, unico. */
+  const azioni = [];
+  function registraAzione(a) {
+    if (!a || !/^[a-z][a-z0-9-]*$/.test(String(a.id)) || typeof a.fai !== 'function' || azioni.some(x => x.id === a.id)) return false;
+    azioni.push(a);
+    if (st && dove === 'scheda' && $('#of-centro')) centro();
+    return true;
   }
 
   /* ---------- «Prova questo riquadro»: lo apre nel motore di gioco, poi si torna qui ---------- */
@@ -3233,6 +3264,8 @@ const Officina = (() => {
     if (!st) { if (b.id === 'of-riprendi') riprendi(); return; }
     if (d.riq !== undefined) return vai(d.riq === 'scheda' ? 'scheda' : +d.riq);
     if (d.tipo) return cambiaTipo(d.tipo);
+    const az = azioni.filter(x => x.id === b.id)[0];
+    if (az) return az.fai(st, { sid, v: ver, salva: salvaBozza });
     const k = dove;
     if (d.cartaInd !== undefined) { const i = +d.cartaInd; return scegliCarta(['personaggio', 'luogo'], 'La carta dell\'indizio ' + LETTERE[i], 'Chi trova l\'indizio ritrova la carta nel taccuino, con immagine e nome.', st.r[k].i[i].k, id => { st.r[k].i[i].k = id; cambiato(); centro(); }); }
     if (d.viaCarta !== undefined) { delete qui().i[+d.viaCarta].k; cambiato(); return centro(); }
@@ -3258,7 +3291,7 @@ const Officina = (() => {
       case 'of-tocchi': return tocchi(!T.tocchi);
       case 'of-cerca-su': return salta(-1);
       case 'of-cerca-giu': return salta(1);
-      case 'of-riprova': sv.tentata = -1; if (sv.salvata === sv.versione) modificato(sv); return salva();
+      case 'of-riprova': sv.tentata = -1; if (sv.salvata === sv.versione) modificato(sv); return salvaBozza();
     }
   }
   /* ogni campo di testo scrive subito nella stanza, su una riga (a capo e tabulazioni incollati diventano spazi) */
@@ -3308,11 +3341,11 @@ const Officina = (() => {
     $('#of-menu').addEventListener('click', () => primaSalva(() => mostra('menu')));
     document.addEventListener('schermo', e => {
       if (e.detail === 'officina') { if (st) { editor(); aggiornaTesto(true); } else inizio(); }
-      else if (st && Rete.attiva && daSalvare(sv)) salva();      // lasciare la schermata salva la bozza
+      else if (st && Rete.attiva) salvaBozza();      // lasciare la schermata salva la bozza (anche in coda a un salvataggio in volo)
     });
     addEventListener('resize', () => { if (schermoAttivo === 'officina') dimensionaVignetta($('#of-vig')); });
   }
-  return { avvia, apri, salva, get stanza() { return st; },
+  return { avvia, apri, salva: salvaBozza, registraAzione, get stanza() { return st; },
     get stato() { return sv.inVolo ? 'in corso' : salvataOra() ? 'salvata' : 'non salvata'; } };
 })();
 

@@ -71,6 +71,18 @@ t('il resto resta com’è (accenti, virgolette)', X.unaRiga('«Perché?» disse
   t('ripresa: consegna conservata, spinte a due', c.r[1].c === 'ciao' && J(c.r[1].h) === '["uno",""]');
   t('ripresa: indizi buoni conservati, spazzatura tolta', c.r[2].i.length === 1 && c.r[2].i[0].x === 10 && J(c.r[2].s) === '{"t":"c","v":"12"}' && J(c.r[2].h) === '["a","b"]');
   t('ripresa: titolo non testo = vuoto', c.tit === '' && c.cap === 2 && c.rev === X.CAPITOLI[2].rev);
+  // serrature con un valore della forma sbagliata: l'editor non deve rompersi (s.v.map, x.length)
+  const storte = { cap: 1, r: [{ s: { t: 'o', v: 'x' } }, { s: { t: 'u', v: { x: 'a' } } }, { s: { t: 'c', v: 12 } }, { s: { t: 'p', v: ['a'] } },
+    { s: { t: 'k', v: { id: 'pp1' } } }, { s: { t: 'o', v: ['uno', 3, null] } }, { s: { t: 'u', v: { x: 10.4, y: 20, r: 60, z: 1 } } }, { s: { t: 'k', v: 'pp1' } }, { s: { t: 'z', v: 'x' } }] };
+  const cs = X.completaStanza(storte).r.map(q => q.s);
+  t('ripresa: ordine non elenco → elenco vuoto', J(cs[0]) === '{"t":"o","v":[]}', cs[0]);
+  t('ripresa: punto con coordinate non numeriche → null', J(cs[1]) === '{"t":"u","v":null}', cs[1]);
+  t('ripresa: codice numero → testo', J(cs[2]) === '{"t":"c","v":"12"}', cs[2]);
+  t('ripresa: parola non testo → vuota', J(cs[3]) === '{"t":"p","v":""}', cs[3]);
+  t('ripresa: carta non testo → null', J(cs[4]) === '{"t":"k","v":null}', cs[4]);
+  t('ripresa: cartellini non testo → testo vuoto', J(cs[5]) === '{"t":"o","v":["uno","",""]}', cs[5]);
+  t('ripresa: punto buono conservato (solo x, y, r)', J(cs[6]) === '{"t":"u","v":{"x":10.4,"y":20,"r":60}}', cs[6]);
+  t('ripresa: carta buona e tipo sconosciuto', J(cs[7]) === '{"t":"k","v":"pp1"}' && cs[8] === null);
   t('ripresa: null se non è una stanza', X.completaStanza(null) === null && X.completaStanza('x') === null && X.completaStanza({ cap: 99 }) === null);
 }
 
