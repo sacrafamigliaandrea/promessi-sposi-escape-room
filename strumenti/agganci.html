@@ -106,6 +106,7 @@ async function mostraCapitolo(n) {
     const dx = el('div');
     const prec = i > 0 && C.agganci[i - 1] === ag ? ' · stesso capoverso della vignetta ' + i : '';
     dx.appendChild(el('div', 'meta', 'capoverso ' + ag + ' di ' + (T.capoversi.length - 1) + ' · ' + (T.capoversi[ag] || '').length + ' caratteri' + prec));
+    if ((C.fuori || []).includes(i + 1)) dx.appendChild(el('p', 'avviso', 'Questa scena è raccontata in un altro capitolo: il capoverso è solo il più vicino.'));
     if (T.capoversi[ag] === undefined) dx.appendChild(el('p', 'avviso', 'Aggancio fuori dal testo.'));
     else {
       dx.appendChild(el('div', 'capoverso', T.capoversi[ag]));

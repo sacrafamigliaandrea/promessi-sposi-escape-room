@@ -62,7 +62,8 @@ for (let n = 1; n <= 38; n++) {
   t(`cap ${n}: didascalie con apostrofi tipografici`, Array.isArray(C.didascalie) && C.didascalie.every(d => !d.includes("'")));
   const ag = C.agganci;
   t(`cap ${n}: 9 agganci interi`, Array.isArray(ag) && ag.length === 9 && ag.every(Number.isInteger));
-  t(`cap ${n}: agganci non decrescenti`, Array.isArray(ag) && ag.every((x, i) => i === 0 || x >= ag[i - 1]), ag);
+  // gli agganci seguono la scena di ogni vignetta, in qualunque ordine (la tavola puo' riordinare le scene)
+  t(`cap ${n}: fuori e' un array di vignette 1-9 distinte`, Array.isArray(C.fuori) && C.fuori.every(k => Number.isInteger(k) && k >= 1 && k <= 9) && new Set(C.fuori).size === C.fuori.length, C.fuori);
   t(`cap ${n}: agganci dentro il testo`, Array.isArray(ag) && ag.every(x => x >= 0 && x < T.capoversi.length), [ag, T.capoversi.length]);
   for (let k = 1; k <= 9; k++) t(`cap ${n}: vignetta ${k} esiste`, fs.existsSync(path.join(RADICE, 'vignette', String(n).padStart(2, '0'), k + '.webp')));
 }
