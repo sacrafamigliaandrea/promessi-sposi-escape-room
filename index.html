@@ -169,6 +169,153 @@ h3{font-size:24px;}
 
 /* ---------- area docente ---------- */
 .docente-box{max-width:620px;margin:30px auto 0;display:flex;flex-direction:column;gap:16px;}
+/* coda: indice a sinistra, lettura a destra (le due colonne scorrono da sole, come la bacheca) */
+#s-docente .corpo.do-pieno{padding:14px 20px 0;overflow:hidden;}
+#docente-corpo.do-pieno{height:100%;}
+.do-griglia{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;height:100%;}
+.do-indice{display:flex;flex-direction:column;gap:8px;min-height:0;padding:14px 12px 12px;margin-bottom:14px;}
+.do-conti{display:flex;flex-direction:column;gap:2px;font-size:16px;color:var(--inchiostro-2);padding-bottom:8px;border-bottom:1px solid var(--sabbia);}
+.do-conti b{font-family:var(--f-titoli);font-size:24px;color:var(--inchiostro);margin-right:4px;}
+.do-conti .ambra-testo b{color:var(--ambra);}
+.do-filtro-et{font-size:18px;}
+.do-filtro{min-height:46px;padding:6px 10px;border:1px solid var(--filetto);border-radius:var(--raggio);background:#FFFCF4;font-size:16px;}
+.do-scorri{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-right:4px;}
+.do-scorri .etichetta{font-size:18px;margin-top:8px;}
+.do-lista{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.do-voce{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;padding:7px 10px;text-align:left;cursor:pointer;touch-action:manipulation;
+  background:transparent;border:1px solid transparent;border-radius:var(--raggio);line-height:1.25;}
+.do-voce:hover{background:#FFF8E8;border-color:var(--sabbia);}
+.do-voce.scelta{background:var(--carta);border-color:var(--filetto);box-shadow:inset 4px 0 0 var(--bruno);}
+.do-voce-tit{font-weight:700;font-size:16px;}
+.do-voce-sotto{font-size:14px;color:var(--inchiostro-2);}
+.do-voce-elenco{flex-direction:row;align-items:center;justify-content:space-between;}
+.do-chip{display:inline-block;padding:1px 9px;font-size:13px;font-weight:700;border-radius:12px;border:1px solid var(--sabbia);background:var(--carta);color:var(--inchiostro-2);}
+.do-chip.oliva{background:var(--oliva-fondo);border-color:var(--oliva-filo);color:var(--oliva);}
+.do-chip.ambra{background:var(--ambra-fondo);border-color:var(--ambra-filo);color:var(--ambra);}
+.do-chip.lago{background:var(--lago-fondo);border-color:var(--lago-filo);color:var(--lago);}
+.do-vuoto{padding:4px 10px;}
+.do-indice-piede{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--sabbia);}
+.do-indice-piede .btn{padding:6px 10px;}
+.do-vista{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px;padding:2px 6px 0 2px;}
+.do-controllo{flex:none;padding:10px 16px 12px;}
+.do-controllo .etichetta{font-size:18px;margin-bottom:6px;}
+.do-controllo ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:lc;}
+.do-controllo li{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35;color:var(--inchiostro-2);padding-left:10px;border-left:3px solid var(--oliva-filo);}
+.do-controllo li b{font-size:16px;color:var(--inchiostro);}
+.do-fatto{margin-top:4px;}
+.do-stanza{display:flex;flex-direction:column;gap:12px;}
+.do-avviso{font-size:18px;}
+.do-testa{overflow:hidden;}
+.do-cop{display:block;width:100%;height:110px;object-fit:cover;object-position:center 45%;border-bottom:1px solid var(--filetto);background:var(--sabbia);}
+.do-testa-griglia{display:grid;grid-template-columns:200px minmax(0,1.1fr) minmax(0,1fr);gap:22px;padding:14px 18px 16px;align-items:start;}
+.do-pro{margin-top:-60px;}
+.do-pro img{box-shadow:var(--ombra);}
+.do-testa-testi{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.do-testa-testi h2{font-size:32px;}
+.do-firma{font-size:17px;}
+.do-verifica{font-size:16px;padding:8px 12px;}
+.do-etic{font-family:var(--f-testo);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--inchiostro-2);margin:0 0 3px;}
+.do-testa-testi .ing-missione{margin:0;font-size:19px;}
+.do-estratto .intestazione-testo{padding-bottom:6px;}
+.do-estratto .intestazione-testo img{width:96px;}
+.do-estratto .intestazione-testo .it-autore{font-size:18px;}
+.do-estratto .intestazione-testo .nota{font-size:13px;line-height:1.35;}
+.do-brano-est{max-height:230px;overflow:auto;font-size:16px;margin:8px 0 0;}
+.do-riquadri{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.do-riq{display:grid;grid-template-columns:250px minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:12px 14px;
+  background:var(--carta-chiara);border:1px solid var(--sabbia);border-radius:var(--raggio);font-size:16px;line-height:1.4;}
+.do-riq.segnato{border:2px solid var(--ambra-filo);background:#FBF0D2;box-shadow:inset 6px 0 0 var(--ambra-filo);}
+.do-riq.da-rivedere{box-shadow:inset 6px 0 0 var(--ambra-filo);}
+.do-riq-vig{display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
+.do-riq-num{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.do-riq-num .targhetta{font-size:18px;}
+.do-mini{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;touch-action:manipulation;}
+.do-vig{position:relative;display:block;width:100%;border:1px solid var(--filetto);background:var(--sabbia);line-height:0;}
+.do-vig img{display:block;width:100%;height:auto;}
+.do-segno{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(250,241,220,.95);
+  border:2px solid var(--oliva);color:var(--oliva);font-weight:700;font-size:12px;line-height:1;box-shadow:0 1px 4px rgba(58,36,18,.4);}
+.do-zona{border:2px dashed #FFFCF4;background:rgba(220,231,230,.3);box-shadow:0 0 0 2px var(--lago), inset 0 0 0 2px var(--lago);}
+.do-vig.grande .do-segno{width:38px;height:38px;font-size:18px;}
+.do-vig.grande .do-zona{border-width:3px;box-shadow:0 0 0 3px var(--lago), inset 0 0 0 3px var(--lago);}
+.do-sol.testo{font-family:var(--f-testo);font-size:16px;}
+.do-grande{margin:6px auto 10px;max-width:960px;}
+.do-dida{font-size:14px;line-height:1.3;color:var(--inchiostro-2);}
+.do-segna{margin-top:2px;}
+.do-segna.attivo{background:var(--ambra-fondo);border-color:var(--ambra-filo);color:var(--ambra);}
+.do-col{min-width:0;}
+.do-col .do-etic + *{margin-bottom:8px;}
+.do-indizi{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.do-indizi li{display:flex;gap:8px;align-items:flex-start;}
+.do-indizi .g-lettera{width:24px;height:24px;font-size:13px;}
+.do-carta{display:block;font-size:14px;font-weight:700;color:var(--lago);}
+.do-consegna{font-weight:700;}
+.do-sol{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:18px;font-weight:700;padding:3px 10px;display:inline-block;background:var(--oliva-fondo);border:1px solid var(--oliva-filo);border-radius:var(--raggio);}
+.do-sol-carta{display:flex;align-items:center;gap:10px;font-family:var(--f-testo);font-size:16px;}
+.do-sol-carta img{width:70px;aspect-ratio:690/460;object-fit:cover;object-position:top;border:1px solid var(--filetto);}
+.do-ordine{margin:0 0 0 22px;padding:4px 10px 4px 26px;font-weight:700;background:var(--oliva-fondo);border:1px solid var(--oliva-filo);border-radius:var(--raggio);}
+.do-spinte{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.do-brano{margin:0;padding:2px 0 2px 12px;border-left:3px solid var(--lago-filo);font-size:15px;line-height:1.5;max-height:210px;overflow:auto;}
+/* la decisione resta in fondo alla vista mentre si scorre */
+.do-decidi{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:12px 16px;margin-top:4px;box-shadow:0 -6px 16px rgba(58,36,18,.14);}
+.do-bottoni{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.do-spazio{flex:1;}
+.do-rimanda{background:var(--ambra-fondo);}
+.do-rimanda textarea{width:100%;min-height:64px;padding:8px 12px;border:1px solid var(--filetto);border-radius:var(--raggio);background:#FFFCF4;font-size:17px;resize:vertical;}
+.do-rimanda .riga-btn{margin-top:0;}
+.do-conta{font-size:14px;text-align:right;color:var(--inchiostro-2);margin-top:-6px;}
+.do-elenco-testa h2{font-size:30px;}
+.do-elenco{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.do-elenco-voce{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 14px;}
+.do-elenco-voce img{width:100%;height:96px;object-fit:cover;border:1px solid var(--filetto);background:var(--sabbia);}
+.do-elenco-voce h3{font-size:24px;}
+.do-elenco-btn{display:flex;gap:8px;}
+.do-nota-elenco{font-size:15px;margin-top:4px;}
+@media (max-width:1600px){
+  .do-riq{grid-template-columns:230px repeat(2,minmax(0,1fr));}
+  .do-riq-vig{grid-row:span 2;}
+  .do-controllo ol{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .do-testa-griglia{grid-template-columns:180px minmax(0,1fr);}
+  .do-estratto{grid-column:1 / -1;}
+}
+@media (max-width:1100px){
+  .do-griglia{grid-template-columns:240px minmax(0,1fr);gap:12px;}
+  #s-docente .corpo.do-pieno{padding:10px 12px 0;}
+  .do-riq{grid-template-columns:190px minmax(0,1fr);}
+  .do-riq-vig{grid-row:span 4;}
+  .do-controllo ol{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .do-testa-griglia{grid-template-columns:140px minmax(0,1fr);gap:14px;}
+  .do-elenco-voce{grid-template-columns:120px minmax(0,1fr);}
+  .do-elenco-btn{grid-column:1 / -1;justify-content:flex-end;}
+}
+@media (max-width:760px){
+  #s-docente .corpo.do-pieno{overflow:auto;}
+  #docente-corpo.do-pieno{height:auto;}
+  .do-griglia{grid-template-columns:1fr;height:auto;}
+  .do-vista{overflow:visible;}
+  .do-riq{grid-template-columns:1fr;} .do-riq-vig{grid-row:auto;}
+}
+/* ---------- rubrica (Area docente → Rubrica): sullo schermo e in stampa ---------- */
+.rubrica{max-width:1300px;margin:0 auto;padding-bottom:24px;display:flex;flex-direction:column;gap:16px;}
+.ru-barra{margin-top:0;justify-content:space-between;}
+.ru-sopra{font-family:var(--f-titoli);font-weight:700;font-size:18px;letter-spacing:.05em;color:var(--inchiostro-2);}
+.ru-testa h2{font-size:36px;}
+.ru-campi{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:6px 18px;margin-top:10px;font-size:16px;}
+.ru-campi span{display:flex;gap:6px;align-items:flex-end;white-space:nowrap;}
+.ru-campi i{flex:1;border-bottom:1px solid var(--inchiostro);min-width:40px;height:1.2em;}
+.ru-tab{width:100%;border-collapse:collapse;background:var(--carta-chiara);font-size:15px;line-height:1.4;}
+.ru-tab th,.ru-tab td{border:1px solid var(--filetto);padding:8px 10px;text-align:left;vertical-align:top;}
+.ru-tab thead th{font-family:var(--f-titoli);font-size:18px;background:var(--carta);}
+.ru-tab tbody th{width:17%;}
+.ru-tab tbody th b{display:block;font-size:17px;}
+.ru-tab tbody th span{display:block;font-weight:400;font-size:14px;color:var(--inchiostro-2);margin-top:2px;}
+.ru-casella{display:inline-block;width:14px;height:14px;margin:0 8px -2px 0;border:1.5px solid var(--inchiostro);border-radius:2px;vertical-align:baseline;flex:none;}
+.ru-due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.ru-sezione h3{font-size:24px;margin-bottom:4px;}
+.ru-lista{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:16px;}
+.ru-lista li{display:flex;align-items:flex-start;gap:0;}
+.ru-lista .ru-casella{margin-top:4px;}
+.ru-domande{margin:6px 0 0 24px;display:flex;flex-direction:column;gap:6px;font-size:16px;}
+@media (max-width:1100px){ .ru-due{grid-template-columns:1fr;} .ru-campi{grid-template-columns:1fr 1fr;} }
 
 /* ---------- modale e avvisi ---------- */
 #modale{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(58,36,18,.45);}
@@ -596,6 +743,34 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
 }
 
 @media (prefers-reduced-motion:reduce){*{transition:none !important;} .g-anello{animation:none;opacity:.7;}}
+
+/* ---------- stampa: solo la rubrica, su A4, inchiostro nero su bianco, niente fondi né navigazione ----------
+   (window.print dall'Area docente → Rubrica; se SPIN Safe Browser non stampa, la rubrica resta leggibile sullo schermo) */
+@media print{
+  @page{size:A4;margin:14mm 12mm;}
+  html,body{height:auto;overflow:visible;background:#fff none !important;color:#000;font-size:10.5pt;line-height:1.35;}
+  *{box-shadow:none !important;text-shadow:none !important;}
+  .schermo{display:none !important;}
+  #s-docente.attivo{display:block !important;height:auto;overflow:visible;}
+  #s-docente .testata,.no-stampa,#modale,#avviso,body > svg{display:none !important;}
+  #s-docente .corpo{overflow:visible;padding:0;}
+  .rubrica{max-width:none;gap:7pt;padding:0;}
+  .rubrica .nota{font-size:9pt;}
+  .rubrica *{background:transparent !important;color:#000 !important;border-color:#000 !important;}
+  .ru-testa h2{font-size:20pt;}
+  .ru-sopra{font-size:11pt;}
+  .ru-tab{font-size:9pt;line-height:1.3;}
+  .ru-tab th,.ru-tab td{padding:4pt 5pt;}
+  .ru-tab thead th{font-size:10.5pt;}
+  .ru-tab tbody th b{font-size:10.5pt;}
+  .ru-tab tbody th span{font-size:8.5pt;}
+  .ru-tab tr{break-inside:avoid;page-break-inside:avoid;}
+  .ru-due{grid-template-columns:1fr 1fr;gap:12pt;}
+  .ru-sezione{break-inside:avoid;page-break-inside:avoid;}
+  .ru-sezione h3{font-size:13pt;}
+  .ru-lista,.ru-domande{font-size:9.5pt;gap:3pt;}
+  .ru-campi{font-size:10pt;}
+}
 </style>
 </head>
 <body>
@@ -1775,6 +1950,192 @@ function datiStanza(r) {
 }
 /*AUTORE-FINE*/
 
+/* ---------- DOCENTE: la logica dell'area docente. JavaScript puro, niente DOM (lo prova strumenti/prova-docente.js). ----------
+   «Approvare è leggere» (sezione 9 del design): la coda mostra ogni stanza come la vedrà chi gioca, un riquadro per riga.
+   Qui: righe dell'azione coda ripulite (sono scritte da studenti: mai fidarsi), gruppi e filtro per capitolo, soluzione
+   detta in chiaro, riquadri da rivedere e nota, parametri di modera, errori tradotti, rubrica e liste (sezione 13).
+   «Approva» e «Rimanda» mandano il salvato della riga LETTA: se l'autore l'ha cambiata nel frattempo lo script risponde
+   «cambiata» e la coda si ricarica con AVVISO_CAMBIATA. Niente Casate, punti, classifica o azzeramenti. */
+/*DOCENTE-INIZIO*/
+const AVVISO_CAMBIATA = 'La stanza è cambiata da quando l\'hai aperta: rileggila';
+const STATI_CODA = ['attesa', 'rivedere', 'approvato', 'nascosto'];
+const NOMI_SERRATURA = { c: 'Codice', p: 'Parola', o: 'Ordine', u: 'Punto', k: 'Carta' };
+/* lista di controllo di chi approva (sezione 13): [voce, che cosa guardare] */
+const LISTA_DOCENTE = [
+  ['Fedele al romanzo', 'indizi, soluzioni e passi si ritrovano nel capitolo; le scene «fuori capitolo» sono dichiarate.'],
+  ['Non ambigua', 'ogni serratura ha una sola risposta possibile, e la consegna dice che cosa si chiede.'],
+  ['Spinte graduate', 'la prima orienta, la seconda avvicina: nessuna delle due dice già la soluzione.'],
+  ['Linguaggio adeguato', 'parole rispettose, nessun riferimento a compagni o persone reali.'],
+  ['Nickname e titolo a posto', 'un nome di fantasia, mai nome e cognome veri; un titolo che parla del capitolo.'],
+];
+/* rubrica di osservazione: quattro criteri su quattro livelli (i livelli della valutazione descrittiva) */
+const LIVELLI_RUBRICA = ['In via di prima acquisizione', 'Base', 'Intermedio', 'Avanzato'];
+const RUBRICA = [
+  { criterio: 'Fedeltà al testo', guarda: 'Indizi, soluzioni e passi del romanzo',
+    livelli: ['Molti indizi o soluzioni non si ritrovano nel capitolo, o lo contraddicono; i passi mancano.',
+      'Gran parte dei riquadri è fedele, ma alcuni indizi sono vaghi o presi da altri capitoli senza dirlo.',
+      'Tutti i riquadri sono fedeli al capitolo; quasi sempre il passo scelto contiene la soluzione.',
+      'Ogni indizio e ogni soluzione si ritrovano nel testo; i passi sono scelti con precisione e fanno capire la scena.'] },
+  { criterio: 'Chiarezza di indizi e consegne', guarda: 'Consegne, serrature, spinte',
+    livelli: ['Le consegne non dicono che cosa si chiede; più risposte aprono la stessa serratura; le spinte dicono la soluzione.',
+      'Le consegne sono comprensibili ma qualche serratura resta ambigua o le spinte non sono graduate.',
+      'Consegne chiare, una sola risposta per serratura, spinte che aiutano senza svelare.',
+      'Consegne precise e indizi che si completano a vicenda; le due spinte guidano a ragionare sul testo, passo dopo passo.'] },
+  { criterio: 'Taratura', guarda: 'Previsione dell\'autore contro i dati delle giocate',
+    livelli: ['Nessuna previsione motivata: difficoltà e riquadro critico scelti a caso.',
+      'La previsione c\'è ma i dati la smentiscono e l\'autore non sa dire perché.',
+      'La previsione è vicina ai dati (difficoltà o riquadro critico) e l\'autore ne spiega il motivo.',
+      'Difficoltà e riquadro critico previsti coincidono con i dati («Taratura riuscita») e l\'autore sa spiegare che cosa li ha resi tali.'] },
+  { criterio: 'Revisione sui dati', guarda: 'La versione successiva della stanza',
+    livelli: ['Nessuna revisione, oppure cambiamenti che non c\'entrano con i dati.',
+      'Revisione di dettagli (una parola, una spinta) senza un dato che la motivi.',
+      'La versione 2 cambia il riquadro dove i giocatori si fermavano, usando almeno un dato (errori, aiuti, abbandoni, pareri).',
+      'La versione 2 interviene dove i dati lo chiedevano, conserva ciò che funzionava e l\'autore ne verifica l\'effetto sulle nuove giocate.'] },
+];
+const DOMANDE_DISCUSSIONE = [
+  'Quale riquadro di un compagno vi ha costretto a tornare al testo? Che cosa avete riletto?',
+  'Che differenza c\'è tra un indizio che fa capire il capitolo e uno che fa solo indovinare la risposta?',
+  'Dove la vostra previsione di difficoltà ha sbagliato? Che cosa vi dicevano i dati che voi non vedevate?',
+  'Che cosa avete cambiato nella versione 2, e quale dato vi ha convinto a farlo?',
+  'Una scena della tavola raccontata in un altro capitolo: come l\'avete trattata nella vostra stanza?',
+  'Che cosa fa capire Manzoni, con le sue parole, che la vignetta da sola non mostra?',
+];
+
+/* la soluzione di una serratura detta al docente: { tipo, testo, voci (ordine), carta (id, solo carta) } */
+function soluzioneDocente(s) {
+  if (!s || typeof s !== 'object') return { tipo: 'Serratura mancante', testo: '', voci: [], carta: null };
+  const tipo = NOMI_SERRATURA[s.t];
+  if (!tipo) return { tipo: 'Serratura di tipo sconosciuto', testo: '', voci: [], carta: null };
+  if (s.t === 'o') {
+    const voci = Array.isArray(s.v) ? s.v.map(x => unaRiga(x)) : [];
+    return { tipo, testo: voci.map((x, i) => (i + 1) + '. ' + x).join(' · '), voci, carta: null };
+  }
+  if (s.t === 'u') return { tipo, testo: 'zona sulla vignetta', voci: [], carta: null };
+  if (s.t === 'k') {
+    const c = typeof s.v === 'string' && Object.prototype.hasOwnProperty.call(REPERTORIO, s.v) ? s.v : null;
+    return { tipo, testo: c ? REPERTORIO[c].nome : 'carta sconosciuta (' + unaRiga(s.v).slice(0, 20) + ')', voci: [], carta: c };
+  }
+  return { tipo, testo: unaRiga(s.v), voci: [], carta: null };
+}
+
+/* una riga dell'azione coda, campo per campo; null se non è una stanza inviata (bozza, sid storto, capitolo che non c'è).
+   stanza = la stanza decodificata e completata (forma riparata, contenuto mai inventato), null se illeggibile o di un
+   altro capitolo: la riga resta, per poterla nascondere o rimandare. */
+function rigaCoda(r) {
+  if (!r || typeof r !== 'object') return null;
+  const sid = String(r.sid || ''), v = Number(r.v), cap = Number(r.cap), stato = String(r.stato || '');
+  if (!RE_SID_STANZA.test(sid) || !(v >= 1 && v <= 99 && v === Math.floor(v)) || !CAPITOLI[cap] || STATI_CODA.indexOf(stato) < 0) return null;
+  const intero = x => { const n = Math.floor(Number(x)); return n >= 0 && isFinite(n) ? n : 0; };
+  const testo = (x, n) => unaRiga(x).slice(0, n);
+  const dati = typeof r.dati === 'string' ? r.dati : '';
+  let stanza = null;
+  try { stanza = completaStanza(decodificaStanza(dati)); } catch (e) { stanza = null; }
+  if (stanza && stanza.cap !== cap) stanza = null;
+  const ve = r.verifica && typeof r.verifica === 'object' ? { ok: r.verifica.ok === true, motivo: testo(r.verifica.motivo, 300),
+    indizi: intero(r.verifica.indizi), fedele: r.verifica.fedele === true } : null;
+  return { sid, v, cap, stato, chiave: sid + '~' + v, nick: testo(r.nick, 14), titolo: testo(r.titolo, CONFIG.LIMITI.titolo[1]),
+    diff: DIFFICOLTA.indexOf(r.diff) >= 0 ? r.diff : '', dati, salvato: intero(r.salvato), creato: intero(r.creato),
+    nota: testo(r.nota, 200), rivedere: /^[01]{9}$/.test(String(r.rivedere)) ? String(r.rivedere) : '000000000',
+    tarata: r.tarata === true, giocate: intero(r.giocate), uscite: intero(r.uscite), verifica: ve, stanza };
+}
+
+/* la coda divisa: attesa (in ordine d'arrivo: la più vecchia prima), bacheca (la più recente prima; sostituita = c'è una
+   versione approvata più alta), rimandate, nascoste. cap > 0 filtra ogni gruppo; totaleAttesa e capitoli (quelli con
+   stanze in attesa, con il conto) restano di tutta la coda, per il menu del filtro. */
+function gruppiCoda(righe, cap) {
+  const tutte = (righe || []).filter(Boolean), dentro = r => !(cap > 0) || r.cap === cap;
+  const per = stato => tutte.filter(r => r.stato === stato);
+  const conti = {};
+  per('attesa').forEach(r => { conti[r.cap] = (conti[r.cap] || 0) + 1; });
+  const bacheca = per('approvato').filter(dentro).sort((a, b) => b.salvato - a.salvato || b.v - a.v)
+    .map(r => Object.assign({}, r, { sostituita: sostituita(tutte, r) }));
+  return { attesa: per('attesa').filter(dentro).sort((a, b) => a.salvato - b.salvato), bacheca,
+    rimandate: per('rivedere').filter(dentro).sort((a, b) => b.salvato - a.salvato),
+    nascoste: per('nascosto').filter(dentro).sort((a, b) => b.salvato - a.salvato),
+    totaleAttesa: per('attesa').length,
+    capitoli: Object.keys(conti).map(Number).sort((a, b) => a - b).map(c => ({ cap: c, attesa: conti[c] })) };
+}
+
+/* riquadri da rivedere (indici 0-8) → i 9 caratteri 0/1 che vuole modera */
+function stringaRivedere(segnati) {
+  const b = '000000000'.split('');
+  (Array.isArray(segnati) ? segnati : []).forEach(k => { if (k >= 0 && k <= 8 && k === Math.floor(k)) b[k] = '1'; });
+  return b.join('');
+}
+/* la nota come la salva lo script (testo_ di promessisposi.gs, senza il taglio): la lunghezza si conta su questa */
+function notaPulita(s) {
+  return String(s == null ? '' : s).replace(/[\x00-\x1F\x7F]/g, ' ').replace(/[<>"\\]/g, '').replace(/^[\s=+\-@]+/, '').replace(/\s+/g, ' ').trim();
+}
+/* null se il rimando si può mandare, altrimenti che cosa manca (detto al docente) */
+function problemaRimando(segnati, nota) {
+  if (stringaRivedere(segnati).indexOf('1') < 0) return 'Tocca almeno un riquadro da rivedere.';
+  const n = notaPulita(nota).length;
+  if (n < 3) return 'Scrivi una nota di almeno 3 caratteri: all\'autore serve sapere che cosa cambiare.';
+  if (n > 200) return 'La nota è troppo lunga: al massimo 200 caratteri (ora ' + n + ').';
+  return null;
+}
+/* parametri dell'azione modera; { errore } se non si può mandare. salvato = quello della riga letta (approvato, rivedere) */
+function paramModera(chiave, riga, stato, segnati, nota) {
+  if (!riga || !RE_SID_STANZA.test(String(riga.sid || ''))) return { errore: 'Stanza non valida: ricarica la coda.' };
+  if (STATI_CODA.indexOf(stato) < 0) return { errore: 'Decisione sconosciuta.' };
+  const p = { action: 'modera', chiave, sid: riga.sid, v: riga.v, stato };
+  if (stato === 'approvato' || stato === 'rivedere') p.salvato = riga.salvato;
+  if (stato === 'rivedere') {
+    const no = problemaRimando(segnati, nota);
+    if (no) return { errore: no };
+    p.rivedere = stringaRivedere(segnati); p.nota = notaPulita(nota);
+  }
+  return p;
+}
+
+const attesaLeggibile = s => {
+  const n = Math.max(1, Math.ceil(Number(s) || 60)), m = Math.round(n / 60);
+  return n === 1 ? '1 secondo' : n + ' secondi' + (n >= 60 ? ' (circa ' + (m === 1 ? '1 minuto' : m + ' minuti') + ')' : '');
+};
+/* risposta negativa di coda o modera sulla chiave, detta in una riga di testo (si scrive con esc o textContent) */
+function erroreAccesso(d) {
+  if (!d) return 'Risposta vuota dall\'archivio: riprova.';
+  const e = unaRiga(d.errore).slice(0, 80);
+  if (e === 'chiave') { const n = Math.floor(Number(d.rimasti)) || 0;
+    return 'Chiave sbagliata.' + (n > 0 ? ' Ancora ' + n + ' ' + (n === 1 ? 'tentativo' : 'tentativi') + ', poi l\'area docente si chiude per qualche minuto.' : ''); }
+  if (e === 'bloccato') return 'Troppe chiavi sbagliate: l\'area docente è chiusa. Riprova fra ' + attesaLeggibile(d.attesa)
+    + ', oppure riaprila subito dal Foglio: menu Promessi Sposi Escape Room → Sblocca area docente.';
+  if (e === 'chiave-debole') return 'Nello script la chiave è ancora quella di esempio o è troppo corta: scegline una di almeno '
+    + (Math.floor(Number(d.minimo)) || 12) + ' caratteri in CHIAVE_DOCENTE e pubblica una nuova versione.';
+  return 'L\'archivio ha risposto con un errore: ' + (e || 'sconosciuto') + '.';
+}
+/* risposta negativa di modera: { testo, azione: 'ricarica' (la coda) · 'chiave' (si richiede la chiave) · 'resta', cambiata } */
+function erroreModera(d) {
+  if (!d) return { testo: 'L\'archivio non ha risposto: la decisione non è arrivata. Controlla la rete e riprova.', azione: 'resta', cambiata: false };
+  const e = String(d.errore || ''), motivo = unaRiga(d.motivo).slice(0, 300);
+  if (e === 'cambiata') return { testo: AVVISO_CAMBIATA, azione: 'ricarica', cambiata: true };
+  if (e === 'chiave' || e === 'bloccato' || e === 'chiave-debole') return { testo: erroreAccesso(d), azione: 'chiave', cambiata: false };
+  if (e === 'stato' || e === 'stanza non trovata' || e === 'bozza')
+    return { testo: 'La stanza non è più in attesa (forse l\'ha già decisa un collega o l\'autore l\'ha ripresa): ricarico la coda.', azione: 'ricarica', cambiata: false };
+  if (e === 'controllo') return { testo: 'Il server non la approva: ' + (motivo || 'la stanza non supera il controllo') + '. Puoi rimandarla all\'autore con una nota.', azione: 'resta', cambiata: false };
+  if (e === 'rivedere' || e === 'nota') return { testo: motivo ? motivo.charAt(0).toUpperCase() + motivo.slice(1) + '.' : 'Rimando non accettato.', azione: 'resta', cambiata: false };
+  return { testo: 'L\'archivio non ha accettato la decisione' + (e ? ' (' + unaRiga(e).slice(0, 80) + ')' : '') + ': riprova fra poco.', azione: 'resta', cambiata: false };
+}
+
+/* un brano [capoverso, inizio, fine] dai capoversi di testo/NN.js; preso a metà frase si apre e si chiude con i puntini. '' se non c'è */
+function branoDa(capoversi, pos) {
+  if (!Array.isArray(capoversi) || !Array.isArray(pos) || typeof capoversi[pos[0]] !== 'string') return '';
+  let t = capoversi[pos[0]].slice(pos[1], pos[2]);
+  if (!t) return '';
+  if (pos[1] > 0 && /^[a-zàèéìòù]/.test(t)) t = '…' + t;
+  if (!/[.!?”»…]$/.test(t)) t += '…';
+  return t;
+}
+/* la scena della vignetta k (0-8) è raccontata in un altro capitolo? (CAPITOLI[cap].fuori, vignette 1-9) */
+function fuoriCapitolo(cap, k) { const c = CAPITOLI[cap]; return !!c && Array.isArray(c.fuori) && c.fuori.indexOf(k + 1) >= 0; }
+/* esito del controllo del server rifatto all'apertura della coda: { tipo: oliva · ambra · lago, testo } */
+function verificaLeggibile(v) {
+  if (!v) return { tipo: 'lago', testo: 'Non ricontrollata in questa apertura: il server la ricontrolla comunque quando la approvi.' };
+  if (v.ok) return { tipo: 'oliva', testo: 'Controllo del server superato: ' + v.indizi + ' indizi' + (v.fedele ? ', passo del romanzo in tutti i riquadri.' : '.') };
+  return { tipo: 'ambra', testo: 'Controllo del server non superato: ' + (v.motivo || 'motivo non indicato') };
+}
+/*DOCENTE-FINE*/
+
 /* ---------- STANZA_ESEMPIO: la stanza d'esempio sul capitolo I, scritta a mano, che fa anche da tutorial. ----------
    Ogni indizio, risposta e passo è controllato su testo/01.js (capoversi indicati nei passi) e sulle vignette vignette/01/K.webp;
    strumenti/prova-gioco.js verifica che sia valida per problemiStanza e che ogni soluzione stia nel passo del suo riquadro.
@@ -2123,61 +2484,446 @@ const Menu = (() => {
 /* =====================================================================
    AREA DOCENTE — chiave scritta a mano, tenuta solo in memoria finché la pagina resta aperta; «Esci» la dimentica.
    Con ?docente=1 (il link della mail di avviso) l'app si apre direttamente qui, sulla richiesta della chiave.
-   La coda vera (approva, rimanda, nascondi) e la rubrica si aggiungono in questa schermata.
+   «Approvare è leggere» (sezioni 8, 9 e 13 del design): a sinistra l'indice (filtro per capitolo, stanze da approvare in
+   ordine d'arrivo, stanze in bacheca, rimandate, tolte), a destra la lista di controllo di chi approva e la stanza aperta:
+   in testa protagonista, missione ed estratto come li vedrà chi gioca, poi un riquadro per riga (vignetta con indizi e
+   zona del «punto», frammenti, consegna, soluzione, spinte, passo del romanzo). Sotto: Approva · Rimanda (si toccano i
+   riquadri da rivedere, si scrive la nota) · Nascondi · Prova (gioca la stanza senza mandare nulla all'archivio).
+   La logica pura (righe, gruppi, parametri, errori, rubrica) è nel blocco DOCENTE. Tutto ciò che arriva dalla coda è
+   scritto da studenti: passa sempre da esc() o textContent.
    ===================================================================== */
 const Docente = (() => {
-  let chiave = '', ultima = null;
+  let chiave = '', righe = [], sbagliati = 0, filtro = 0, vista = 'stanza', scelta = '', indiceDopo = -1;
+  let avvisoStanza = '', rimando = null, inVolo = false, bloccoFino = 0, giro = 0;
   const corpo = () => $('#docente-corpo');
-  const motivo = d => {
-    if (!d) return 'Risposta vuota dall\'archivio: riprova.';
-    if (d.errore === 'chiave') return 'Chiave sbagliata.' + (d.rimasti ? ` Ancora ${+d.rimasti} ${+d.rimasti === 1 ? 'tentativo' : 'tentativi'}, poi l'area si chiude per qualche minuto.` : '');
-    if (d.errore === 'bloccato') return `Troppe chiavi sbagliate: l'area docente è chiusa per ${Math.max(1, Math.ceil((+d.attesa || 60) / 60))} minuti. Si riapre subito dal Foglio, menu Promessi Sposi Escape Room → Sblocca area docente.`;
-    if (d.errore === 'chiave-debole') return `Nello script la chiave è ancora quella di esempio o è troppo corta: scegline una di almeno ${+d.minimo || 12} caratteri in CHIAVE_DOCENTE e pubblica una nuova versione.`;
-    return 'L\'archivio ha risposto con un errore: ' + esc(d.errore || 'sconosciuto') + '.';
-  };
+  /* la coda occupa tutta l'altezza e le sue due colonne scorrono da sole; chiave e rubrica scorrono con la pagina */
+  const pieno = si => { corpo().classList.toggle('do-pieno', si); corpo().parentElement.classList.toggle('do-pieno', si); };
+  const vignetta = (cap, k) => `vignette/${String(cap).padStart(2, '0')}/${k + 1}.webp`;
+  const lim = n => Math.max(0, Math.min(1000, Math.round(Number(n) || 0)));
+  const due = n => String(n).padStart(2, '0');
+  const quando = ms => { if (!ms) return ''; const d = new Date(ms); return `${due(d.getDate())}/${due(d.getMonth() + 1)} alle ${oraMinuti(d)}`; };
+  const DECISO = { approvato: 'Approvata: ora è in bacheca.', rivedere: 'Rimandata all\'autore con la nota.', nascosto: 'Tolta: non compare più in bacheca.', attesa: 'Rimessa in coda.' };
+
   function senzaArchivio() {
+    pieno(false);
     corpo().innerHTML = `<div class="docente-box filetto pannello">
       <h2>Area docente</h2>
       <p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> Senza l'Apps Script non arrivano stanze da approvare.</p>
       <p>Per collegarlo: incolla <b>promessisposi.gs</b> in un Foglio Google (Estensioni → Apps Script), cambia <b>CHIAVE_DOCENTE</b>, distribuisci come app web (Esegui come: Me · Accesso: Chiunque) e copia l'indirizzo che finisce con <b>/exec</b> in <b>CONFIG.URL_SCRIPT</b>.</p>
+      <div class="riga-btn"><button class="btn" id="do-rubrica">${ic('libro')}<span>Rubrica</span></button></div>
     </div>`;
+    $('#do-rubrica').onclick = rubrica;
   }
+
+  /* ---------- la chiave. Con il blocco attivo si vede il conto alla rovescia, ma «Entra» resta attivo: lo sblocco dal Foglio
+     vale subito, e durante il blocco lo script risponde «bloccato» senza contare il tentativo ---------- */
   function chiedi(errore) {
+    const bloccato = bloccoFino > Date.now();
+    pieno(false);
     corpo().innerHTML = `<form class="docente-box filetto pannello" id="do-form" autocomplete="off">
       <h2>Area docente</h2>
       <p>Scrivi la chiave impostata nell'Apps Script. Resta in memoria finché la pagina è aperta: non viene salvata.</p>
       <div class="campo"><input id="do-chiave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chiave del docente"><button class="btn primo" id="do-entra" type="submit">Entra</button></div>
-      ${errore ? `<p class="riquadro ambra" role="alert">${errore}</p>` : ''}
+      <p class="riquadro ambra" id="do-errore" role="alert"${errore ? '' : ' hidden'}></p>
+      <div class="riga-btn"><button class="btn piano" type="button" id="do-rubrica">${ic('libro')}<span>Rubrica</span></button></div>
     </form>`;
-    const campo = $('#do-chiave');
-    $('#do-form').addEventListener('submit', e => { e.preventDefault(); const k = campo.value.trim(); if (k) { chiave = k; carica(); } });
+    const campo = $('#do-chiave'), el = $('#do-errore');
+    el.textContent = errore || '';
+    $('#do-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const k = campo.value.trim(); if (k) { chiave = k; carica(); }
+    });
+    $('#do-rubrica').onclick = rubrica;
+    if (bloccato) contoAllaRovescia(el);
     setTimeout(() => campo.focus(), 0);
   }
+  function contoAllaRovescia(el) {
+    const passo = () => {
+      if (!document.contains(el)) return;
+      const resta = Math.ceil((bloccoFino - Date.now()) / 1000);
+      if (resta <= 0) { el.textContent = 'L\'area docente si è riaperta: puoi riprovare con la chiave.'; return; }
+      el.textContent = erroreAccesso({ errore: 'bloccato', attesa: resta });
+      setTimeout(passo, 1000);
+    };
+    passo();
+  }
+  const ricordaBlocco = d => { bloccoFino = d && d.errore === 'bloccato' ? Date.now() + Math.max(1, Number(d.attesa) || 60) * 1000 : 0; };
+
+  /* ---------- la coda ---------- */
   function carica() {
-    corpo().innerHTML = '<div class="docente-box filetto pannello"><h2>Area docente</h2><p class="riquadro lago">Controllo la chiave e carico le stanze…</p></div>';
-    Rete.jsonp({ action: 'coda', chiave }, 20000).then(d => {
-      if (!d || !d.ok) { chiave = ''; return chiedi(motivo(d)); }
-      ultima = d; disegna();
+    const g = ++giro;
+    pieno(false);
+    corpo().innerHTML = '<div class="docente-box filetto pannello"><h2>Area docente</h2><p class="riquadro lago" role="status">Controllo la chiave e carico le stanze…</p></div>';
+    Rete.jsonp({ action: 'coda', chiave }, 25000).then(d => {
+      if (g !== giro || schermoAttivo !== 'docente') return;
+      if (!d || !d.ok || !Array.isArray(d.stanze)) { ricordaBlocco(d); chiave = ''; righe = []; return chiedi(erroreAccesso(d)); }
+      bloccoFino = 0;
+      righe = d.stanze.map(rigaCoda).filter(Boolean);
+      sbagliati = Math.floor(Number(d.sbagliati)) || 0;
+      disegna();
     }).catch(() => {
+      if (g !== giro) return;
       corpo().innerHTML = `<div class="docente-box filetto pannello"><h2>Area docente</h2><p class="riquadro ambra">Archivio non raggiungibile. Controlla la rete e l'indirizzo in CONFIG.URL_SCRIPT.</p>
         <div class="riga-btn"><button class="btn primo" id="do-riprova">Riprova</button></div></div>`;
       $('#do-riprova').onclick = carica;
     });
   }
+  const trova = k => righe.filter(r => r.chiave === k)[0] || null;
+
   function disegna() {
-    const stanze = Array.isArray(ultima.stanze) ? ultima.stanze : [];
-    const attesa = stanze.filter(s => s.stato === 'attesa').length, bacheca = stanze.filter(s => s.stato === 'approvato').length;
-    const sbagliati = +ultima.sbagliati || 0;
-    corpo().innerHTML = `<div class="docente-box filetto pannello">
-      <h2>Area docente</h2>
-      ${sbagliati ? `<p class="riquadro ambra">Oggi qualcuno ha provato ${sbagliati} ${sbagliati === 1 ? 'volta' : 'volte'} a entrare con una chiave sbagliata.</p>` : ''}
-      <p class="riquadro oliva"><b>Chiave accettata.</b> Stanze da approvare: ${attesa} · in bacheca: ${bacheca}.</p>
-      <div class="riga-btn"><button class="btn" id="do-ricarica">Ricarica</button><button class="btn piano" id="do-esci">${ic('esci')}<span>Esci dall'area docente</span></button></div>
+    const g = gruppiCoda(righe, filtro);
+    const inBacheca = righe.filter(r => r.stato === 'approvato').length;
+    // la stanza aperta: quella scelta se c'è ancora (e passa il filtro); dopo una decisione, quella che ha preso il suo posto
+    let r = trova(scelta);
+    if (r && filtro > 0 && r.cap !== filtro) r = null;
+    if (!r && vista === 'stanza' && g.attesa.length) r = g.attesa[Math.max(0, Math.min(indiceDopo, g.attesa.length - 1))];
+    indiceDopo = -1;
+    scelta = r ? r.chiave : '';
+    if (rimando && rimando.chiave !== scelta) rimando = null;
+    const capitoli = Object.keys(CAPITOLI).map(Number).filter(c => righe.some(x => x.cap === c));
+    const conti = {}; g.capitoli.forEach(x => { conti[x.cap] = x.attesa; });
+    pieno(true);
+    const voce = x => `<li><button class="do-voce${vista === 'stanza' && x.chiave === scelta ? ' scelta' : ''}" data-apri="${esc(x.chiave)}"${vista === 'stanza' && x.chiave === scelta ? ' aria-current="true"' : ''}>
+        <span class="do-voce-tit">${esc(x.titolo || 'Stanza senza titolo')}</span>
+        <span class="do-voce-sotto">Cap. ${romano(x.cap)} · ${esc(x.nick)}${x.v > 1 ? ' · versione ' + x.v : ''}</span>
+        ${x.verifica ? `<span class="do-chip ${x.verifica.ok ? 'oliva' : 'ambra'}">${x.verifica.ok ? 'controllo superato' : 'controllo non superato'}</span>` : ''}</button></li>`;
+    const altra = (id, testo, n) => `<li><button class="do-voce do-voce-elenco${vista === id ? ' scelta' : ''}" data-vista="${id}"${vista === id ? ' aria-current="true"' : ''}><span class="do-voce-tit">${testo}</span><span class="ba-conta">${n}</span></button></li>`;
+    corpo().innerHTML = `<div class="do-griglia">
+      <nav class="do-indice filetto" aria-label="Coda del docente">
+        <div class="do-conti">
+          <p><b>${g.totaleAttesa}</b> ${g.totaleAttesa === 1 ? 'stanza da approvare' : 'stanze da approvare'}</p>
+          <p><b>${inBacheca}</b> in bacheca</p>
+          <p class="${sbagliati ? 'ambra-testo' : ''}"><b>${sbagliati}</b> ${sbagliati === 1 ? 'chiave sbagliata oggi' : 'chiavi sbagliate oggi'}</p>
+        </div>
+        <label class="etichetta do-filtro-et" for="do-filtro">Capitolo</label>
+        <select id="do-filtro" class="do-filtro">
+          <option value="0">Tutti i capitoli${g.totaleAttesa ? ` (${g.totaleAttesa} da approvare)` : ''}</option>
+          ${capitoli.map(c => `<option value="${c}"${c === filtro ? ' selected' : ''}>Capitolo ${romano(c)}${conti[c] ? ` (${conti[c]} da approvare)` : ''}</option>`).join('')}
+        </select>
+        <div class="do-scorri">
+          <h2 class="etichetta">Da approvare</h2>
+          ${g.attesa.length ? `<ol class="do-lista">${g.attesa.map(voce).join('')}</ol>` : `<p class="nota do-vuoto">${filtro ? 'Nessuna stanza in attesa in questo capitolo.' : 'Nessuna stanza in attesa.'}</p>`}
+          <h2 class="etichetta">Altre stanze</h2>
+          <ol class="do-lista">${altra('bacheca', 'In bacheca', g.bacheca.length)}${altra('rimandate', 'Rimandate all\'autore', g.rimandate.length)}${altra('nascoste', 'Tolte dalla bacheca', g.nascoste.length)}</ol>
+        </div>
+        <div class="do-indice-piede">
+          <button class="btn piccolo" id="do-ricarica">Ricarica</button>
+          <button class="btn piccolo" id="do-rubrica">${ic('libro')}<span>Rubrica</span></button>
+          <button class="btn piccolo piano" id="do-esci">${ic('esci')}<span>Esci</span></button>
+        </div>
+      </nav>
+      <section class="do-vista" id="do-vista" aria-label="Lettura"></section>
     </div>`;
-    $('#do-ricarica').onclick = carica;
-    $('#do-esci').onclick = esci;
+    const v = $('#do-vista');
+    if (vista === 'stanza') v.innerHTML = listaControllo() + (r ? stanzaHtml(r) : `<p class="riquadro oliva do-fatto">${filtro ? 'In questo capitolo non ci sono stanze da approvare.' : 'Non ci sono stanze da approvare. Quando ne arriva una, l\'archivio ti manda un avviso via mail (se gli avvisi sono attivi).'}</p>`);
+    else v.innerHTML = elencoHtml(vista, g);
+    agganci(r);
+    if (r) riempiTesti(r);
   }
-  function esci() { chiave = ''; ultima = null; mostra('menu'); avviso('Uscito: la chiave è stata dimenticata'); }
+
+  function listaControllo() {
+    return `<section class="do-controllo filetto" aria-labelledby="do-t-controllo">
+      <h2 class="etichetta" id="do-t-controllo">Prima di approvare, controlla</h2>
+      <ol>${LISTA_DOCENTE.map(([v, d]) => `<li><b>${esc(v)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+    </section>`;
+  }
+
+  /* ---------- una stanza, come la vedrà chi gioca, un riquadro per riga ---------- */
+  function stanzaHtml(r) {
+    const st = r.stanza, c = CAPITOLI[r.cap];
+    const testa = `<p class="nota">Capitolo ${romano(r.cap)} · ${esc(c.titolo)}</p>
+      <h2 id="do-t-stanza" tabindex="-1">${esc(r.titolo || (st && st.tit) || 'Stanza senza titolo')}</h2>
+      <p class="do-firma">di <b>${esc(r.nick)}</b> · versione ${r.v} · difficoltà dichiarata: <b>${esc(r.diff || 'non indicata')}</b>${r.salvato ? ' · inviata il ' + quando(r.salvato) : ''}</p>`;
+    const badge = [
+      r.stato === 'approvato' && r.tarata ? '<span class="ba-badge lago">Taratura riuscita</span>' : '',
+      r.verifica && r.verifica.fedele ? '<span class="ba-badge oliva">Fedele al testo</span>' : '',
+      sostituita(righe, r) ? '<span class="ba-badge">Sostituita da una versione più recente</span>' : '',
+      r.stato === 'approvato' ? `<span class="ba-badge">${r.giocate === 1 ? 'Giocata 1 volta' : 'Giocata ' + r.giocate + ' volte'}</span>` : '',
+    ].join('');
+    const stato = r.stato === 'attesa' ? (() => { const x = verificaLeggibile(r.verifica); return `<p class="riquadro ${x.tipo} do-verifica">${esc(x.testo)}</p>`; })()
+      : `<p class="riquadro lago do-verifica">${{ approvato: 'In bacheca: i compagni la possono giocare.', rivedere: 'Rimandata all\'autore: aspetta la sua correzione.', nascosto: 'Tolta dalla bacheca.' }[r.stato]}</p>`;
+    const riv = r.rivedere.split('').map((b, k) => (b === '1' ? k + 1 : 0)).filter(Boolean);
+    const nota = r.nota ? `<p class="riquadro ${r.stato === 'rivedere' ? 'ambra' : 'lago'}"><b>${r.stato === 'rivedere' ? 'Nota mandata all\'autore' : 'Rimandata in precedenza con la nota'}:</b> <span>${esc(r.nota)}</span>${riv.length ? ` (riquadri ${riv.join(', ')})` : ''}</p>` : '';
+    const avv = avvisoStanza ? `<p class="riquadro ambra do-avviso" role="alert"><b>${esc(avvisoStanza)}</b></p>` : '';
+    if (!st) {
+      return `<article class="do-stanza" aria-labelledby="do-t-stanza">${avv}<header class="filetto pannello do-testa">${testa}${stato}${nota}
+        <p class="riquadro ambra">I dati di questa stanza non si riescono a leggere (stanza rovinata o di un altro capitolo): non si può approvare né rimandare con i riquadri segnati: puoi toglierla.</p></header>
+        ${decisione(r, false)}</article>`;
+    }
+    const pro = REPERTORIO[st.pro], cop = st.cop && REPERTORIO[st.cop];
+    return `<article class="do-stanza" aria-labelledby="do-t-stanza">
+      ${avv}
+      <header class="filetto do-testa">
+        <img class="do-cop" src="${esc(cop ? cop.img : vignetta(r.cap, 0))}" alt="">
+        <div class="do-testa-griglia">
+          <figure class="ing-pro do-pro">${pro ? `<img src="${esc(pro.img)}" alt=""><figcaption><b>${esc(pro.nome)}</b><span>${esc(pro.ruolo)}</span></figcaption>`
+            : '<figcaption><b>Protagonista non scelto</b></figcaption>'}</figure>
+          <div class="do-testa-testi">
+            ${testa}
+            <div class="ba-badges">${badge}</div>
+            ${stato}${nota}
+            <h3 class="do-etic">La missione</h3>
+            <p class="ing-missione">${esc(st.mis) || '<span class="nota">(manca)</span>'}</p>
+          </div>
+          <div class="do-estratto" id="do-estratto"><h3 class="do-etic">Estratto d'ingresso</h3><p class="nota">Carico l'estratto del capitolo…</p></div>
+        </div>
+      </header>
+      <ol class="do-riquadri">${st.r.map((q, k) => riquadroHtml(r, q, k)).join('')}</ol>
+      ${decisione(r, true)}
+    </article>`;
+  }
+  /* vignetta in piccolo (o in grande) con gli indizi A B C e la zona del «punto» */
+  function vigHtml(cap, q, k, grande) {
+    const segni = q.i.map((d, i) => `<span class="do-segno" style="left:${lim(d.x) / 10}%;top:${lim(d.y) / 10}%">${'ABC'[i]}</span>`).join('');
+    const s = q.s, zona = s && s.t === 'u' && s.v ? `<span class="g-zona do-zona" style="left:${lim(s.v.x) / 10}%;top:${lim(s.v.y) / 10}%;width:${lim(s.v.r) / 5}%;height:${lim(s.v.r) / 5}%"></span>` : '';
+    return `<span class="do-vig${grande ? ' grande' : ''}"><img src="${vignetta(cap, k)}" alt="${grande ? 'Vignetta ' + (k + 1) + ' con gli indizi segnati' : ''}" ${grande ? '' : 'loading="lazy"'} decoding="async">${segni}${zona}</span>`;
+  }
+  function riquadroHtml(r, q, k) {
+    const c = CAPITOLI[r.cap], sol = soluzioneDocente(q.s), segnato = rimando && rimando.segnati.indexOf(k) >= 0;
+    const daRivedere = !rimando && r.rivedere[k] === '1' && r.nota;
+    const indizi = q.i.length ? `<ol class="do-indizi">${q.i.map((d, i) => `<li><span class="g-lettera">${'ABC'[i]}</span><span>${esc(d.t) || '<span class="nota">(frammento vuoto)</span>'}${d.k && REPERTORIO[d.k] ? `<span class="do-carta">carta: ${esc(REPERTORIO[d.k].nome)}</span>` : ''}</span></li>`).join('')}</ol>`
+      : '<p class="ambra-testo">Nessun indizio.</p>';
+    const soluzione = !q.s ? '<p class="ambra-testo">Manca la serratura.</p>'
+      : sol.voci.length ? `<ol class="do-ordine">${sol.voci.map(v => `<li>${esc(v)}</li>`).join('')}</ol>`
+      : sol.carta ? `<p class="do-sol do-sol-carta"><img src="${esc(REPERTORIO[sol.carta].img)}" alt="">${esc(sol.testo)}</p>`
+      : `<p class="do-sol${q.s.t === 'u' ? ' testo' : ''}">${esc(sol.testo) || '<span class="ambra-testo">(vuota)</span>'}</p>`;
+    return `<li class="do-riq${segnato ? ' segnato' : ''}${daRivedere ? ' da-rivedere' : ''}" data-riq="${k}">
+      <div class="do-riq-vig">
+        <p class="do-riq-num"><span class="targhetta">Riquadro ${k + 1}</span>${segnato ? '<span class="do-chip ambra">da rivedere</span>' : daRivedere ? '<span class="do-chip ambra">era da rivedere</span>' : ''}</p>
+        <button class="do-mini" data-ingrandisci="${k}" aria-label="Vignetta ${k + 1}: ${esc(c.didascalie[k])}. Ingrandisci">${vigHtml(r.cap, q, k, false)}</button>
+        <p class="do-dida">${esc(c.didascalie[k])}</p>
+        ${fuoriCapitolo(r.cap, k) ? '<p class="do-chip lago">scena raccontata in un altro capitolo</p>' : ''}
+        ${rimando ? `<button class="btn piccolo do-segna${segnato ? ' attivo' : ''}" data-segna="${k}" aria-pressed="${segnato}">${segnato ? ic('spunta') + 'Da rivedere' : 'Segna da rivedere'}</button>` : ''}
+      </div>
+      <div class="do-col"><h3 class="do-etic">Indizi</h3>${indizi}</div>
+      <div class="do-col"><h3 class="do-etic">Consegna</h3><p class="do-consegna">${esc(q.c) || '<span class="ambra-testo">(vuota)</span>'}</p>
+        <h3 class="do-etic">Serratura · ${esc(sol.tipo)}</h3>${soluzione}</div>
+      <div class="do-col"><h3 class="do-etic">Spinte</h3><ol class="do-spinte">${q.h.map((h, i) => `<li><b>${i + 1}.</b> ${esc(h) || '<span class="ambra-testo">(vuota)</span>'}</li>`).join('')}</ol></div>
+      <div class="do-col do-passo"><h3 class="do-etic">Passo del romanzo</h3>${q.p ? `<blockquote class="do-brano" data-passo="${k}"><span class="nota">Carico il passo…</span></blockquote>` : '<p class="nota">Nessun passo scelto.</p>'}</div>
+    </li>`;
+  }
+  /* i pulsanti della decisione, in fondo alla stanza (restano visibili scorrendo) */
+  function decisione(r, leggibile) {
+    const gioca = leggibile && stanzaGiocabile(decodificaStanza(r.dati), r.cap) ? `<button class="btn" id="do-prova">${ic('gioca')}<span>Prova</span></button>` : '';
+    if (rimando) {
+      const n = notaPulita(rimando.nota).length, segnati = rimando.segnati.slice().sort((a, b) => a - b).map(k => k + 1);
+      return `<div class="do-decidi do-rimanda filetto" id="do-decidi">
+        <p><b>Rimanda all'autore.</b> Tocca «Segna da rivedere» sui riquadri da correggere${segnati.length ? ` (segnati: ${segnati.join(', ')})` : ''} e scrivi che cosa cambiare.</p>
+        <label class="etichetta" for="do-nota">Nota per l'autore</label>
+        <textarea id="do-nota" rows="2" maxlength="400" placeholder="Per esempio: nel riquadro 3 la soluzione non è nel capitolo; rileggi la scena dell'incontro."></textarea>
+        <p class="do-conta"><span id="do-conta" class="${n > 200 ? 'ambra-testo' : ''}">${n} / 200</span></p>
+        <p class="riquadro ambra" id="do-esito" role="alert" hidden></p>
+        <div class="riga-btn"><button class="btn" id="do-annulla">Annulla</button><button class="btn primo" id="do-manda">Rimanda all'autore</button></div>
+      </div>`;
+    }
+    const bottoni = r.stato === 'attesa' ? `${gioca}<span class="do-spazio"></span><button class="btn" id="do-nascondi">Nascondi</button>
+        ${leggibile ? `<button class="btn" id="do-rimanda">${ic('penna')}<span>Rimanda</span></button>` : ''}
+        <button class="btn primo" id="do-approva"${leggibile ? '' : ' disabled'}>${ic('spunta')}<span>Approva</span></button>`
+      : r.stato === 'nascosto' ? `${gioca}<span class="do-spazio"></span><button class="btn" id="do-riattiva">Rimetti in coda</button>`
+      : `${gioca}<span class="do-spazio"></span><button class="btn" id="do-nascondi">Nascondi</button>`;
+    return `<div class="do-decidi filetto" id="do-decidi">
+      <p class="riquadro ambra" id="do-esito" role="alert" hidden></p>
+      <div class="do-bottoni">${bottoni}</div>
+    </div>`;
+  }
+
+  /* ---------- elenchi: in bacheca (con Nascondi), rimandate, tolte ---------- */
+  function elencoHtml(id, g) {
+    const voci = { bacheca: g.bacheca, rimandate: g.rimandate, nascoste: g.nascoste }[id] || [];
+    const titolo = { bacheca: 'In bacheca', rimandate: 'Rimandate all\'autore', nascoste: 'Tolte dalla bacheca' }[id];
+    const spiega = { bacheca: 'Le stanze che i compagni possono giocare. «Nascondi» le toglie dalla bacheca; si possono rimettere in coda.',
+      rimandate: 'Aspettano la correzione dell\'autore: quando la rinvia, tornano fra quelle da approvare.',
+      nascoste: 'Non compaiono in bacheca. «Rimetti in coda» le riporta fra quelle da approvare.' }[id];
+    return `<header class="do-elenco-testa"><h2 tabindex="-1" id="do-t-elenco">${titolo}</h2><p class="nota">${spiega}</p></header>
+      ${voci.length ? `<ul class="do-elenco">${voci.map(r => {
+        const cop = r.stanza && r.stanza.cop && REPERTORIO[r.stanza.cop];
+        return `<li class="filetto do-elenco-voce">
+          <img src="${esc(cop ? cop.img : vignetta(r.cap, 0))}" alt="" loading="lazy" decoding="async">
+          <div><h3>${esc(r.titolo || 'Stanza senza titolo')}</h3>
+            <p class="nota">Capitolo ${romano(r.cap)} · di ${esc(r.nick)} · versione ${r.v}${id === 'bacheca' ? ' · ' + (r.giocate === 1 ? 'giocata 1 volta' : 'giocata ' + r.giocate + ' volte') : ''}</p>
+            <p class="ba-badges">${r.tarata && id === 'bacheca' ? '<span class="ba-badge lago">Taratura riuscita</span>' : ''}${r.sostituita ? '<span class="ba-badge">Sostituita da una versione più recente</span>' : ''}</p>
+            ${r.nota && id === 'rimandate' ? `<p class="do-nota-elenco"><b>Nota:</b> ${esc(r.nota)}</p>` : ''}</div>
+          <div class="do-elenco-btn"><button class="btn piccolo" data-leggi="${esc(r.chiave)}">Leggi</button>
+            ${id === 'bacheca' ? `<button class="btn piccolo" data-nascondi="${esc(r.chiave)}">Nascondi</button>` : id === 'nascoste' ? `<button class="btn piccolo" data-riattiva="${esc(r.chiave)}">Rimetti in coda</button>` : ''}</div>
+        </li>`; }).join('')}</ul>` : `<p class="riquadro lago">Nessuna stanza${filtro ? ' in questo capitolo' : ''}.</p>`}`;
+  }
+
+  /* ---------- testi del romanzo: estratto d'ingresso e passi, da testo/NN.js ---------- */
+  function riempiTesti(r) {
+    if (!r.stanza) return;
+    const st = r.stanza;
+    Testo.capitolo(r.cap).then(d => {
+      const est = $('#do-estratto');
+      if (est && document.contains(est)) {
+        const t = branoDa(d.capoversi, st.est);
+        est.innerHTML = '<h3 class="do-etic">Estratto d\'ingresso</h3>';
+        est.appendChild(Testo.intestazione());
+        const q = document.createElement('blockquote'); q.className = 'brano do-brano-est';
+        q.textContent = t || '(manca: l\'estratto non è dentro un capoverso del capitolo)';
+        est.appendChild(q);
+      }
+      $$('[data-passo]', corpo()).forEach(el => { const k = +el.dataset.passo; el.textContent = branoDa(d.capoversi, st.r[k].p) || '(il passo non è dentro un capoverso del capitolo)'; });
+    }).catch(() => {
+      const est = $('#do-estratto'); if (est) est.innerHTML = '<p class="riquadro ambra">Il testo del capitolo non si è caricato: estratto e passi non si vedono. Ricarica.</p>';
+      $$('[data-passo]', corpo()).forEach(el => { el.textContent = '(testo non caricato)'; });
+    });
+  }
+
+  /* ---------- ascoltatori ---------- */
+  function agganci(r) {
+    const su = (id, f) => { const b = document.getElementById(id); if (b) b.addEventListener('click', f); };
+    $('#do-filtro').addEventListener('change', e => { filtro = +e.target.value || 0; rimando = null; avvisoStanza = ''; disegna(); });
+    $('.do-indice').addEventListener('click', e => {
+      const a = e.target.closest('[data-apri]'), v = e.target.closest('[data-vista]');
+      if (a) apriStanza(a.dataset.apri);
+      else if (v) { vista = v.dataset.vista; rimando = null; avvisoStanza = ''; disegna(); fuocoVista('#do-t-elenco'); }
+    });
+    su('do-ricarica', () => { avvisoStanza = ''; carica(); });
+    su('do-rubrica', rubrica);
+    su('do-esci', esci);
+    const v = $('#do-vista');
+    v.addEventListener('click', e => {
+      const t = e.target;
+      const ing = t.closest('[data-ingrandisci]'); if (ing && r) return ingrandisci(r, +ing.dataset.ingrandisci);
+      const sg = t.closest('[data-segna]'); if (sg && rimando) return segna(+sg.dataset.segna);
+      const le = t.closest('[data-leggi]'); if (le) return apriStanza(le.dataset.leggi);
+      const na = t.closest('[data-nascondi]'); if (na) return chiediNascondi(trova(na.dataset.nascondi));
+      const ri = t.closest('[data-riattiva]'); if (ri) return decidi(trova(ri.dataset.riattiva), 'attesa');
+    });
+    if (!r) return;
+    su('do-approva', () => decidi(r, 'approvato'));
+    su('do-rimanda', () => { rimando = { chiave: r.chiave, segnati: [], nota: '' }; ridisegnaStanza(r, '#do-riquadri-primo'); });
+    su('do-nascondi', () => chiediNascondi(r));
+    su('do-riattiva', () => decidi(r, 'attesa'));
+    su('do-prova', () => prova(r));
+    su('do-annulla', () => { rimando = null; ridisegnaStanza(r, '#do-rimanda'); });
+    su('do-manda', () => decidi(r, 'rivedere', rimando.segnati, rimando.nota));
+    const nota = $('#do-nota');
+    if (nota) {
+      nota.value = rimando.nota;
+      nota.addEventListener('input', () => {
+        rimando.nota = nota.value;
+        const n = notaPulita(nota.value).length, c = $('#do-conta');
+        c.textContent = n + ' / 200'; c.className = n > 200 ? 'ambra-testo' : '';
+      });
+    }
+  }
+  const fuocoVista = sel => { const h = $(sel); if (h) h.focus({ preventScroll: true }); };
+  function apriStanza(k) {
+    scelta = k; vista = 'stanza'; rimando = null; avvisoStanza = '';
+    disegna();
+    const v = $('#do-vista'); if (v) v.scrollTop = 0;
+    fuocoVista('#do-t-stanza');
+  }
+  /* ridisegno conservando lo scorrimento (segnare i riquadri, aprire o chiudere il rimando) */
+  function ridisegnaStanza(r, fuoco) {
+    const v = $('#do-vista'), su = v ? v.scrollTop : 0;
+    disegna();
+    const v2 = $('#do-vista'); if (v2) v2.scrollTop = su;
+    if (fuoco === '#do-riquadri-primo') { const b = $('[data-segna]'); if (b) b.focus({ preventScroll: true }); }
+    else if (fuoco) { const f = $(fuoco); if (f) f.focus({ preventScroll: true }); }
+  }
+  function segna(k) {
+    const i = rimando.segnati.indexOf(k);
+    if (i >= 0) rimando.segnati.splice(i, 1); else rimando.segnati.push(k);
+    ridisegnaStanza(trova(scelta));
+    const b = $(`[data-segna="${k}"]`); if (b) b.focus({ preventScroll: true });
+  }
+  function ingrandisci(r, k) {
+    const q = r.stanza.r[k], c = CAPITOLI[r.cap];
+    Modale.apri(`<h2>Riquadro ${k + 1} · ${esc(c.didascalie[k])}</h2>
+      <figure class="do-grande">${vigHtml(r.cap, q, k, true)}</figure>
+      <ol class="do-indizi">${q.i.map((d, i) => `<li><span class="g-lettera">${'ABC'[i]}</span><span>${esc(d.t)}</span></li>`).join('')}</ol>
+      ${q.s && q.s.t === 'u' ? '<p class="nota" style="margin-top:8px">Il cerchio azzurro tratteggiato è la zona del «punto»: chi gioca deve toccare lì.</p>' : ''}
+      <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`, { larga: true });
+  }
+  function chiediNascondi(r) {
+    if (!r) return;
+    const d = Modale.apri(`<h2>Togliere la stanza?</h2>
+      <p>«<span id="do-n-tit"></span>» ${r.stato === 'approvato' ? 'non sarà più giocabile in bacheca' : 'esce dalla coda e non andrà in bacheca'}. L'autore lo vede in Le mie stanze e può fare una versione nuova; tu puoi rimetterla in coda dall'elenco «Tolte dalla bacheca».</p>
+      <div class="riga-btn"><button class="btn" data-chiudi data-autofocus>Annulla</button><button class="btn primo" id="do-n-si">Nascondi</button></div>`);
+    d.querySelector('#do-n-tit').textContent = r.titolo || 'Stanza senza titolo';
+    d.querySelector('#do-n-si').onclick = () => { Modale.chiudi(); decidi(r, 'nascosto'); };
+  }
+  /* «Prova»: la stanza nel gioco vero, senza sid: non parte nessuna scrittura all'archivio */
+  function prova(r) {
+    const st = decodificaStanza(r.dati);
+    if (!stanzaGiocabile(st, r.cap)) return avviso('Questa stanza non si può giocare così com\'è: guarda il controllo del server.', 5000);
+    avvisoStanza = ''; rimando = null;
+    Gioco.apri(st, { docente: true, autore: r.nick, diff: r.diff, ritorno: 'docente' });
+  }
+
+  /* ---------- la decisione: modera con il salvato della riga letta ---------- */
+  function esito(testo) {
+    const el = $('#do-esito'); if (!el) return avviso(testo, 6000);
+    el.textContent = testo; el.hidden = false;
+    el.scrollIntoView({ block: 'nearest' });
+  }
+  function decidi(r, stato, segnati, nota) {
+    if (!r || inVolo) return;
+    const p = paramModera(chiave, r, stato, segnati, nota);
+    if (p.errore) { esito(p.errore); if (stato === 'rivedere') { const f = rimando && rimando.segnati.length ? $('#do-nota') : $('[data-segna]'); if (f) f.focus(); } return; }
+    // dopo una decisione dalla coda si apre la stanza che prende il suo posto (la successiva in ordine d'arrivo)
+    const lista = gruppiCoda(righe, filtro).attesa, i = lista.indexOf(r);
+    inVolo = true;
+    $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = true; });
+    Rete.jsonp(p, 25000).then(d => {
+      inVolo = false;
+      if (d && d.ok) {
+        rimando = null; avvisoStanza = '';
+        if (r.chiave === scelta && r.stato === 'attesa') { scelta = ''; indiceDopo = i; }
+        avviso(DECISO[stato], 4000);
+        return carica();
+      }
+      const e = erroreModera(d);
+      if (e.azione === 'chiave') { ricordaBlocco(d); chiave = ''; righe = []; return chiedi(e.testo); }
+      if (e.azione === 'ricarica') { rimando = null; avvisoStanza = e.testo; scelta = r.chiave; vista = 'stanza'; return carica(); }
+      $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = false; });
+      esito(e.testo);
+    }).catch(() => {
+      inVolo = false;
+      $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = false; });
+      esito(erroreModera(null).testo);
+    });
+  }
+
+  /* ---------- Rubrica: rubrica di osservazione, liste di controllo, domande; Stampa (A4, solo inchiostro) ---------- */
+  function rubrica() {
+    giro++;      // una coda che arriva adesso non deve coprire la rubrica
+    const casella = '<span class="ru-casella" aria-hidden="true"></span>';
+    pieno(false);
+    corpo().innerHTML = `<div class="rubrica">
+      <div class="riga-btn ru-barra no-stampa"><button class="btn" id="ru-torna">${ic('indietro')}<span>${chiave ? 'Torna alla coda' : 'Torna alla chiave'}</span></button>
+        <button class="btn primo" id="ru-stampa">Stampa</button></div>
+      <header class="ru-testa">
+        <p class="ru-sopra">Promessi Sposi Escape Room · Area docente</p>
+        <h2 id="ru-t">Rubrica di osservazione</h2>
+        <div class="ru-campi"><span>Autore (nickname): <i></i></span><span>Stanza: <i></i></span><span>Capitolo: <i></i></span><span>Data: <i></i></span></div>
+      </header>
+      <table class="ru-tab">
+        <caption class="solo-lettore">Quattro criteri su quattro livelli: segna il livello osservato</caption>
+        <thead><tr><th scope="col">Criterio</th>${LIVELLI_RUBRICA.map(l => `<th scope="col">${esc(l)}</th>`).join('')}</tr></thead>
+        <tbody>${RUBRICA.map(c => `<tr><th scope="row"><b>${esc(c.criterio)}</b><span>${esc(c.guarda)}</span></th>${c.livelli.map(l => `<td>${casella}${esc(l)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+      <div class="ru-due">
+        <section class="ru-sezione"><h3>Lista di controllo dell'autore</h3><p class="nota">Prima di inviare la stanza (nell'officina).</p>
+          <ul class="ru-lista">${LISTA_AUTORE.map(v => `<li>${casella}${esc(v)}</li>`).join('')}</ul></section>
+        <section class="ru-sezione"><h3>Lista di controllo di chi approva</h3><p class="nota">Sopra la coda, per ogni stanza.</p>
+          <ul class="ru-lista">${LISTA_DOCENTE.map(([v, d]) => `<li>${casella}<span><b>${esc(v)}</b>: ${esc(d)}</span></li>`).join('')}</ul></section>
+      </div>
+      <section class="ru-sezione"><h3>Domande per la discussione finale</h3>
+        <ol class="ru-domande">${DOMANDE_DISCUSSIONE.map(d => `<li>${esc(d)}</li>`).join('')}</ol></section>
+    </div>`;
+    $('#ru-torna').onclick = () => (chiave ? carica() : apri());
+    $('#ru-stampa').onclick = () => {
+      // SPIN Safe Browser può non avere la stampa: la rubrica resta comunque leggibile sullo schermo
+      try { if (typeof window.print === 'function') window.print(); else avviso('Stampa non disponibile su questo dispositivo: la rubrica si legge qui.', 5000); }
+      catch (e) { avviso('Stampa non disponibile su questo dispositivo: la rubrica si legge qui.', 5000); }
+    };
+    const t = $('#ru-t'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+  }
+
+  function esci() { giro++; chiave = ''; righe = []; scelta = ''; rimando = null; avvisoStanza = ''; vista = 'stanza'; mostra('menu'); avviso('Uscito: la chiave è stata dimenticata'); }
   function apri() {
     if (!Rete.attiva) return senzaArchivio();
     if (!chiave) return chiedi();
@@ -2369,7 +3115,7 @@ const Gioco = (() => {
      opz.ritorno = schermata a cui si torna uscendo (di solito la bacheca; 'mie' per «Gioca» di Le mie stanze). */
   const collaudo = () => typeof opz.collaudo === 'function';
   const ritorno = () => { if (collaudo() && opz.torna) return opz.torna(); mostra(opz.ritorno || 'bacheca'); };
-  const NOMI_RITORNO = { bacheca: 'Bacheca', mie: 'Le mie stanze' };
+  const NOMI_RITORNO = { bacheca: 'Bacheca', mie: 'Le mie stanze', docente: 'Area docente' };
   function apri(stanza, o = {}) {
     p = nuovaPartita(stanza); opz = o; U = nuovaU();
     if (solo()) { p.attivo = p.vista = p.aperti = opz.solo; }
@@ -2392,6 +3138,7 @@ const Gioco = (() => {
       : collaudo() ? `<div class="riquadro lago ing-guida"><b>Collaudo.</b> Gioca la tua stanza da capo, come la giocheranno i compagni, e apri da solo
         tutte e nove le serrature: le tue risposte accompagnano la stanza quando la invii. Se chiedi una soluzione, il collaudo non vale.
         Nulla va all'archivio.</div>`
+      : opz.docente ? `<div class="riquadro lago ing-guida"><b>Prova del docente.</b> Giochi la stanza come la vedranno i compagni: nulla va all'archivio, la stanza resta in coda.</div>`
       : opz.mia ? `<div class="riquadro lago ing-guida"><b>È una tua stanza.</b> Puoi giocarla quanto vuoi: questa giocata non manda dati all'archivio, così i numeri che ti tornano restano quelli dei compagni.</div>` : '';
     const d = Modale.apri(`<div class="ingresso">
       ${cop ? `<img class="ing-copertina" src="${esc(cop.img)}" alt="">` : ''}
@@ -2413,11 +3160,9 @@ const Gioco = (() => {
   /* un brano del romanzo [capoverso, inizio, fine] dentro el, con l'intestazione (Manzoni, edizione 1840) sopra e la firma sotto */
   function passoIn(el, pos, firma) {
     Testo.capitolo(cap()).then(d => {
-      let testo = Array.isArray(pos) && d.capoversi[pos[0]] ? d.capoversi[pos[0]].slice(pos[1], pos[2]) : '';
+      // un brano preso a metà frase si apre e si chiude con i puntini (branoDa, blocco DOCENTE)
+      const testo = branoDa(d.capoversi, pos);
       if (!testo) throw new Error('posizione');
-      // un brano preso a metà frase si apre e si chiude con i puntini
-      if (pos[1] > 0 && /^[a-zàèéìòù]/.test(testo)) testo = '…' + testo;
-      if (!/[.!?”»…]$/.test(testo)) testo += '…';
       el.innerHTML = '';
       const q = document.createElement('blockquote'); q.className = 'brano'; q.textContent = testo;
       const f = document.createElement('p'); f.className = 'brano-firma'; f.textContent = firma;
@@ -2728,7 +3473,7 @@ const Gioco = (() => {
           <li><b>${r.spinte}</b><span>${r.spinte === 1 ? 'spinta chiesta' : 'spinte chieste'}</span></li>
           <li><b>${r.soluzioni}</b><span>${r.soluzioni === 1 ? 'soluzione chiesta' : 'soluzioni chieste'}</span></li>
         </ul>
-        ${collaudo() ? fineCollaudo() : p.debrief && p.debrief.fatto ? fineDebrief() : `<form class="filetto pannello g-debrief" id="g-debrief">
+        ${collaudo() ? fineCollaudo() : (p.debrief && p.debrief.fatto) || opz.docente ? fineDebrief() : `<form class="filetto pannello g-debrief" id="g-debrief">
           <fieldset><legend id="d1-t">In quale riquadro hai dovuto ripensare al capitolo?</legend>${scelte('d1', nove)}</fieldset>
           <fieldset><legend id="d2-t">Che cosa ti ha sbloccato?</legend>${scelte('d2', SBLOCCHI)}</fieldset>
           <h3 class="g-per-autore">Un parere per l'autore</h3>
@@ -2775,14 +3520,14 @@ const Gioco = (() => {
   }
   function fineDebrief() {
     return `<div class="filetto pannello g-debrief">
-      <h3 id="g-fine" tabindex="-1">Grazie</h3>
-      <p>${opz.esempio ? 'La stanza d\'esempio non manda nulla all\'archivio: le tue risposte restano qui.'
+      <h3 id="g-fine" tabindex="-1">${opz.docente ? 'Fine della prova' : 'Grazie'}</h3>
+      <p>${opz.docente ? 'Prova del docente: la giocata non va all\'archivio e la stanza resta dov\'era.' : opz.esempio ? 'La stanza d\'esempio non manda nulla all\'archivio: le tue risposte restano qui.'
         : opz.mia ? 'È una tua stanza: questa giocata e le tue risposte non vanno all\'archivio.'
         : 'Il tuo parere arriva all\'autore della stanza, insieme ai numeri della giocata (mai il tuo nickname).'}</p>
       ${opz.esempio ? `<div class="riquadro lago g-guida"><b>Riassunto.</b> In ogni riquadro hai cercato gli indizi nella vignetta, aperto una serratura
         (codice, parola, ordine, punto o carta) e letto il passo di Manzoni da cui nasceva l'indizio. In Officina puoi costruire una stanza così
         su un altro capitolo: decidi tu dove nascondere gli indizi e quanto aiutare chi gioca.</div>` : ''}
-      <div class="riga-btn"><button class="btn" id="g-a-bacheca">${opz.ritorno === 'mie' ? ic('stanze') + 'Torna a Le mie stanze' : ic('bacheca') + 'Torna alla bacheca'}</button>
+      <div class="riga-btn"><button class="btn" id="g-a-bacheca">${opz.ritorno === 'mie' ? ic('stanze') + 'Torna a Le mie stanze' : opz.ritorno === 'docente' ? ic('chiave') + 'Torna all\'area docente' : ic('bacheca') + 'Torna alla bacheca'}</button>
         ${opz.esempio ? `<button class="btn primo" id="g-a-officina">${ic('officina')}Vai all'officina</button>` : ''}</div>
     </div>`;
   }
