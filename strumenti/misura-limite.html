@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misura del limite di richiesta</title>
+<style>
+  /* Strumento di misura (non va online). Pagina autonoma: non dipende da index.html. */
+  :root { --carta: #F4E8D0; --carta-chiara: #FAF1DC; --sabbia: #C8B79A; --filetto: #82623E; --inchiostro: #3A2412;
+          --verde: #5E7A2E; --ambra: #B7791F; --lago: #3D6E8F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--carta); color: var(--inchiostro); font: 17px/1.5 Georgia, 'Times New Roman', serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p { margin: 8px 0; }
+  .nota { color: var(--filetto); font-size: 15px; }
+  form { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  input[type=url] { flex: 1 1 420px; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--filetto); border-radius: 6px; background: var(--carta-chiara); color: var(--inchiostro); }
+  button { font: inherit; padding: 8px 18px; border: 0; border-radius: 6px; background: var(--inchiostro); color: var(--carta-chiara); cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; background: var(--carta-chiara); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--sabbia); vertical-align: top; }
+  th { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--filetto); font-weight: normal; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; color: #fff; white-space: nowrap; }
+  .arrivata { background: var(--verde); } .errore { background: var(--lago); } .persa { background: var(--ambra); } .attesa { background: var(--sabbia); color: var(--inchiostro); }
+  #verdetto { margin-top: 22px; padding: 14px 16px; border-left: 4px solid var(--filetto); background: var(--carta-chiara); display: none; }
+  code { font-size: 14px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Misura del limite di richiesta</h1>
+  <p>Chiama l'app web di Apps Script in JSONP con indirizzi lunghi 8.000, 10.500, 12.000 e 14.000 caratteri
+     (azione di base, più un parametro di riempimento che lo script ignora) e dice quali risposte arrivano.
+     Va aperta in questo browser, con l'account Google che si usa davvero: i cookie allungano l'intestazione.</p>
+  <p class="nota">Uso: <code>misura-limite.html?script=https://script.google.com/macros/s/.../exec</code>, oppure incollare qui l'indirizzo.
+     Sola lettura: l'azione di base non scrive nulla nel foglio.</p>
+  <form id="modulo">
+    <input type="url" id="indirizzo" placeholder="https://script.google.com/macros/s/.../exec" required>
+    <button id="via">Misura</button>
+  </form>
+  <table>
+    <thead><tr><th>Indirizzo</th><th>Esito</th><th>Tempo</th><th>Dettaglio</th></tr></thead>
+    <tbody id="righe"></tbody>
+  </table>
+  <div id="verdetto"></div>
+  <p class="nota" id="browser"></p>
+</main>
+<script>
+'use strict';
+const MISURE = [8000, 10500, 12000, 14000];       // 10.500 = CONFIG.LIMITI.richiesta: deve arrivare
+const ATTESA_MS = 20000;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('it-IT');
+$('browser').textContent = 'Browser: ' + navigator.userAgent;
+
+/* indirizzo lungo esattamente "lunghezza" caratteri: base + callback + riempimento di sole "x" (non si espandono) */
+function indirizzoLungo(script, cb, lunghezza) {
+  const base = script + (script.indexOf('?') >= 0 ? '&' : '?') + 'callback=' + cb + '&riempi=';
+  return base + 'x'.repeat(Math.max(0, lunghezza - base.length));
+}
+/* una chiamata JSONP: arrivata (con la risposta), persa (errore di rete o nessuna risposta entro ATTESA_MS) */
+function jsonp(url, cb) {
+  return new Promise(risolvi => {
+    const s = document.createElement('script'), t0 = performance.now();
+    let finito = false;
+    const fine = esito => { if (finito) return; finito = true; clearTimeout(timer); delete window[cb]; s.remove(); esito.ms = Math.round(performance.now() - t0); risolvi(esito); };
+    window[cb] = dati => fine({ arrivata: true, dati });
+    s.onerror = () => fine({ arrivata: false, motivo: 'la richiesta è stata rifiutata (errore di rete o HTTP, spesso 400 o 414 per indirizzo troppo lungo)' });
+    const timer = setTimeout(() => fine({ arrivata: false, motivo: 'nessuna risposta in ' + ATTESA_MS / 1000 + ' secondi' }), ATTESA_MS);
+    s.src = url;
+    document.head.appendChild(s);
+  });
+}
+function riga(n) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td class="num"></td><td><span class="badge attesa">in corso</span></td><td class="num"></td><td></td>';
+  tr.children[0].textContent = fmt(n) + ' caratteri';
+  $('righe').appendChild(tr);
+  return tr;
+}
+async function misura(script) {
+  $('righe').textContent = ''; $('verdetto').style.display = 'none'; $('via').disabled = true;
+  const esiti = {};
+  for (const n of MISURE) {
+    const tr = riga(n), cb = '__misura' + n + '_' + Date.now().toString(36);
+    const url = indirizzoLungo(script, cb, n), e = await jsonp(url, cb);
+    const badge = tr.children[1].firstChild;
+    tr.children[2].textContent = fmt(e.ms) + ' ms';
+    if (e.arrivata && e.dati && e.dati.ok !== false) { badge.className = 'badge arrivata'; badge.textContent = 'arrivata'; tr.children[3].textContent = 'Risposta: ' + JSON.stringify(e.dati).slice(0, 120); }
+    else if (e.arrivata) { badge.className = 'badge errore'; badge.textContent = 'arrivata con errore'; tr.children[3].textContent = 'Lo script ha risposto: ' + JSON.stringify(e.dati).slice(0, 120); }
+    else { badge.className = 'badge persa'; badge.textContent = 'non arrivata'; tr.children[3].textContent = e.motivo; }
+    tr.children[3].textContent += ' · indirizzo inviato: ' + fmt(url.length) + ' caratteri';
+    esiti[n] = e.arrivata;
+  }
+  const v = $('verdetto');
+  v.style.display = 'block';
+  const arrivate = MISURE.filter(n => esiti[n]), max = arrivate.length ? Math.max(...arrivate) : 0;
+  v.textContent = esiti[10500]
+    ? 'Esito: la richiesta da 10.500 caratteri arriva (la più lunga arrivata: ' + fmt(max) + '). Il tetto del progetto (dati 9.000, richiesta 10.500) regge in questo browser: un invio solo basta.'
+    : 'Esito: la richiesta da 10.500 caratteri NON arriva' + (max ? ' (la più lunga arrivata: ' + fmt(max) + ')' : '') + '. Serve l\'invio in due parti (riquadri 1-5 e 6-9) e va ripetuta la misura su un iPad.';
+  $('via').disabled = false;
+}
+$('modulo').addEventListener('submit', ev => { ev.preventDefault(); const s = $('indirizzo').value.trim(); if (s) misura(s); });
+const dallIndirizzo = new URLSearchParams(location.search).get('script');
+if (dallIndirizzo) { $('indirizzo').value = dallIndirizzo; misura(dallIndirizzo); }
+</script>
+</body>
+</html>
