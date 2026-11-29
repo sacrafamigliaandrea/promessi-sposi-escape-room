@@ -5,7 +5,8 @@ Per ogni tavola presente: 9 file K.webp + t.webp; le 9 vignette hanno la stessa 
 e quelle della stessa riga la stessa altezza (+-1,5%); le misure sono coerenti con la tavola sorgente
 (larghezza 25-31% di quella della tavola, altezza/larghezza fra 0,60 e 0,75, targhetta compresa), quindi
 valgono per qualunque layout e risoluzione; nessun file oltre 160 KB; dimensioni.json coerente con i
-file. Uscita 1 se qualcosa non torna. Solo libreria standard + Pillow.
+file. Le misure delle tavole sorgente (non presenti in git) vengono da sorgenti.json, scritto da
+ritaglia.py; se l'originale c'e' si controlla che coincida. Uscita 1 se qualcosa non torna. Solo libreria standard + Pillow.
 """
 import json, os, sys
 from PIL import Image
@@ -16,14 +17,15 @@ REP = os.path.join(RADICE, "repertorio")
 MAX_BYTE = 160 * 1024
 
 
-def larghezza_sorgente(nome):
-    """Larghezza della tavola originale (nome.png / .jpeg / .jpg; capitoli come 01 -> 1.png) o None."""
+def misure_sorgente_su_disco(nome):
+    """[larghezza, altezza] della tavola originale nella radice (N.png / .jpeg / .jpg), o None.
+    Gli originali sono fuori da git: serve solo come controllo incrociato quando ci sono."""
     for base in {nome, str(int(nome)) if nome.isdigit() else nome}:
         for est in ("png", "jpeg", "jpg"):
             p = os.path.join(RADICE, f"{base}.{est}")
             if os.path.exists(p):
                 with Image.open(p) as im:
-                    return im.size[0]
+                    return list(im.size)
     return None
 
 
@@ -38,11 +40,20 @@ def controlla(cartella, errori, bassa_ris):
     except (OSError, ValueError) as e:
         dim_json = {}
         errori.append(f"{nome_dir}/dimensioni.json mancante o illeggibile ({e})")
+    try:
+        with open(os.path.join(cartella, "sorgenti.json")) as f:
+            sorgenti = json.load(f)
+    except (OSError, ValueError) as e:
+        sorgenti = {}
+        errori.append(f"{nome_dir}/sorgenti.json mancante o illeggibile ({e})")
     for nn in tavole:
-        larg_src = larghezza_sorgente(nn)
-        if larg_src is None:
-            errori.append(f"{nome_dir}/{nn}: tavola sorgente non trovata nella radice (serve per le misure)")
-            larg_src = 2388
+        src = sorgenti.get(nn)
+        if src is None:
+            errori.append(f"{nome_dir}/{nn}: misure della tavola sorgente assenti in sorgenti.json")
+        disco = misure_sorgente_su_disco(nn)
+        if disco is not None and src is not None and disco != src:
+            errori.append(f"{nome_dir}/{nn}: sorgenti.json dice {src} ma la tavola originale misura {disco}")
+        larg_src = (src or disco or [2388, 1792])[0]
         if larg_src < 2000:
             bassa_ris.append(nn)
         misure = []
@@ -74,7 +85,7 @@ def controlla(cartella, errori, bassa_ris):
                 errori.append(f"{nome_dir}/{nn} riga {r+1}: altezze {alt} differiscono di oltre l'1,5%")
         if dim_json.get(nn) != v:
             errori.append(f"{nome_dir}/{nn}: dimensioni.json non coincide con i file")
-    extra = set(dim_json) - set(tavole)
+    extra = (set(dim_json) | set(sorgenti)) - set(tavole)
     if extra:
         errori.append(f"{nome_dir}/dimensioni.json contiene tavole senza cartella: {sorted(extra)}")
     return len(tavole), n_vign

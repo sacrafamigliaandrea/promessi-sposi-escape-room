@@ -18,7 +18,9 @@ risoluzione minore (es. 30.jpeg, 1152 px) sono gestite scalando le soglie con la
 
 Ogni ritaglio va dal filetto interno della cornice (+4 px) al bordo inferiore della targhetta
 (+4 px). Uscita: vignette/NN/K.webp (K = 1..9 in ordine di lettura, qualita' 82, dimensione nativa),
-vignette/NN/t.webp (tavola intera a 960 px) e vignette/dimensioni.json con le dimensioni di ogni vignetta.
+vignette/NN/t.webp (tavola intera a 960 px) e vignette/dimensioni.json con le dimensioni di ogni vignetta e
+vignette/sorgenti.json con larghezza e altezza di ogni tavola sorgente (le tavole originali non sono nel
+repository: la prova usa questo file).
 Repertorio: stesso procedimento, uscita in repertorio/<nome-tavola>/ e repertorio/dimensioni.json.
 """
 import json, os, sys
@@ -239,7 +241,7 @@ def ritaglia(n, percorso, base=None):
     t = im.resize((LARG_T, round(h * LARG_T / w)), Image.LANCZOS)
     t.save(os.path.join(cartella, "t.webp"), "WEBP", quality=QUALITA_T, method=6)
     print(f"Tavola {etich}: 9 vignette ({dims[0][0]}x{dims[0][1]} circa)")
-    return dims
+    return dims, [w, h]
 
 
 def main():
@@ -260,20 +262,25 @@ def main():
         tavole = trova_tavole(arg)
     os.makedirs(base, exist_ok=True)
     p_dim = os.path.join(base, "dimensioni.json")
-    try:
-        with open(p_dim) as f:
-            tutte = json.load(f)
-    except (OSError, ValueError):
-        tutte = {}
+    p_src = os.path.join(base, "sorgenti.json")
+    tutte, sorg = {}, {}
+    for percorso, dest in ((p_dim, tutte), (p_src, sorg)):
+        try:
+            with open(percorso) as f:
+                dest.update(json.load(f))
+        except (OSError, ValueError):
+            pass
     saltate = 0
     for n, p in tavole.items():
-        d = ritaglia(n, p, base)
-        if d is None:
+        r = ritaglia(n, p, base)
+        if r is None:
             saltate += 1
         else:
-            tutte[chiave(n)] = d
+            tutte[chiave(n)], sorg[chiave(n)] = r
     with open(p_dim, "w") as f:
         json.dump(dict(sorted(tutte.items())), f, separators=(",", ":"))
+    with open(p_src, "w") as f:   # misure delle tavole sorgente: servono a prova-ritaglio.py senza gli originali
+        json.dump(dict(sorted(sorg.items())), f, separators=(",", ":"))
     if saltate:
         print(f"{saltate} tavole saltate")
         sys.exit(1)
