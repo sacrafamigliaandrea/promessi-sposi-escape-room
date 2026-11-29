@@ -9,7 +9,7 @@ function taglia(nome) {
   return HTML.slice(a, b);
 }
 const SRC = ['CONFIG', 'CAPITOLI', 'REPERTORIO', 'REGOLE', 'GIOCO', 'BACHECA', 'STANZA-ESEMPIO'].map(taglia).join('\n');
-const NOMI = ['capitoliAperti', 'vocePulita', 'voceEsempio', 'raggruppaBacheca', 'registraGiocata', 'stanzaGiocabile', 'datiPasso', 'datiUscita',
+const NOMI = ['capitoliAperti', 'vocePulita', 'voceEsempio', 'raggruppaBacheca', 'registraGiocata', 'stanzaMia', 'stanzaGiocabile', 'datiPasso', 'datiUscita',
   'datiVoto', 'SBLOCCHI', 'PARERI', 'nuovaPartita', 'tocca', 'prova', 'aiuto', 'rispostaGiusta', 'codificaStanza', 'decodificaStanza',
   'STANZA_ESEMPIO', 'CAPITOLI', 'CONFIG'];
 const X = vm.runInContext(SRC + '\n({' + NOMI.join(',') + '})', vm.createContext({}));
@@ -65,6 +65,7 @@ t('senza voci (archivio irraggiungibile)', (r => r[0].stanze.length === 1 && r[0
 t('stanza di un compagno: si registra', X.registraGiocata(v0, []) === true && X.registraGiocata(v0, undefined) === true);
 t('stanza d’esempio: mai', X.registraGiocata(es, []) === false);
 t('stanza dell’autore: mai', X.registraGiocata(v0, ['Sxyz9999', 'Sabc1234']) === false);
+t('stanzaMia: solo una stanza vera nell’elenco dell’autore', X.stanzaMia(v0, ['Sabc1234']) === true && X.stanzaMia(v0, []) === false && X.stanzaMia(es, ['Sabc1234']) === false);
 t('sid storto: mai', X.registraGiocata({ sid: '../x' }, []) === false && X.registraGiocata(null, []) === false);
 
 // --- stanza scaricata: regge il motore?
@@ -74,6 +75,16 @@ t('capitolo diverso da quello della scheda', X.stanzaGiocabile(dec, 2) === false
 t('rovinata', X.stanzaGiocabile(null) === false && X.stanzaGiocabile({ ...dec, r: dec.r.slice(0, 8) }) === false
   && X.stanzaGiocabile({ ...dec, r: dec.r.map((q, i) => i === 4 ? { ...q, s: { t: 'z' } } : q) }) === false
   && X.stanzaGiocabile({ ...dec, r: dec.r.map((q, i) => i === 2 ? { ...q, i: [] } : q) }) === false);
+const conRiquadro = (k, f) => ({ ...dec, r: dec.r.map((q, i) => i === k ? f(q) : q) });
+t('codice senza valore', X.stanzaGiocabile(conRiquadro(0, q => ({ ...q, s: { t: 'c' } })), 1) === false);
+t('codice non di cifre', X.stanzaGiocabile(conRiquadro(0, q => ({ ...q, s: { t: 'c', v: 'abc' } })), 1) === false);
+t('spinte non testi', X.stanzaGiocabile(conRiquadro(1, q => ({ ...q, h: [1, { x: 2 }] })), 1) === false);
+t('passo del tipo sbagliato', X.stanzaGiocabile(conRiquadro(2, q => ({ ...q, p: 'capoverso 3' })), 1) === false
+  && X.stanzaGiocabile(conRiquadro(2, q => ({ ...q, p: [1, 2] })), 1) === false);
+t('ordine con cartellini non testi', X.stanzaGiocabile(conRiquadro(3, q => ({ ...q, s: { t: 'o', v: [1, 2, 3] } })), 1) === false);
+t('carta fuori dal repertorio', X.stanzaGiocabile(conRiquadro(2, q => ({ ...q, s: { t: 'k', v: 'zz9' } })), 1) === false);
+t('indizio con coordinate testo', X.stanzaGiocabile(conRiquadro(0, q => ({ ...q, i: [{ x: '1', y: 2, t: 'a' }, q.i[1]] })), 1) === false);
+t('dati che fanno inciampare problemiStanza: false, non un errore', (() => { try { return X.stanzaGiocabile({ ...dec, r: dec.r.map(() => ({ get i() { throw new Error('x'); } })) }, 1) === false; } catch (e) { return false; } })());
 
 // --- passo, uscita, voto su una partita vera
 const st = X.STANZA_ESEMPIO, p = X.nuovaPartita(st);

@@ -1214,14 +1214,21 @@ function raggruppaBacheca(voci, aperti, esempio) {
   });
 }
 /* la giocata va all'archivio? Mai per la stanza d'esempio, mai per una stanza dell'autore (falserebbe i suoi numeri).
-   mie = sid delle stanze firmate con il codice personale in uso (azione autore, o inviate in questa sessione). */
+   mie = sid delle stanze firmate con il codice personale in uso (S.mie). OGGI lo riempie solo «Ne ho già uno» del menu,
+   con i sid dell'azione autore; le stanze salvate o inviate dall'officina in questa sessione NON ci sono ancora:
+   aggiungerle a S.mie è compito dei Task 11/12 (officina, invio). */
 function registraGiocata(voce, mie) {
   if (!voce || voce.esempio || !RE_SID_STANZA.test(String(voce.sid || ''))) return false;
   return !(Array.isArray(mie) && mie.indexOf(voce.sid) >= 0);
 }
-/* una stanza arrivata dall'archivio (decodificaStanza) regge il motore di gioco? */
+/* una stanza vera (non l'esempio) firmata con il codice in uso: la scheda dice «La tua stanza» e la giocata non si registra */
+function stanzaMia(voce, mie) { return registraGiocata(voce, []) && !registraGiocata(voce, mie); }
+/* una stanza arrivata dall'archivio (decodificaStanza) regge il motore di gioco?
+   Oltre alla forma minima chiede problemiStanza vuoto: una stanza approvata l'ha già superato sul server, quindi
+   qualunque problema vuol dire dati rovinati (meglio il riquadro ambra «Stanza non disponibile» di un errore a metà gioco). */
 function stanzaGiocabile(st, cap) {
   if (!st || typeof st !== 'object' || !Array.isArray(st.r) || st.r.length !== 9) return false;
+  try { if (problemiStanza(st).length) return false; } catch (e) { return false; }
   if (typeof st.cap !== 'number' || !CAPITOLI[st.cap] || (cap != null && st.cap !== cap) || typeof st.tit !== 'string') return false;
   return st.r.every(q => q && Array.isArray(q.i) && q.i.length >= 1 && q.i.every(d => d && typeof d.x === 'number' && typeof d.y === 'number')
     && typeof q.c === 'string' && Array.isArray(q.h) && q.h.length === 2 && q.s && typeof q.s === 'object' && ['c','p', 'o', 'u', 'k'].indexOf(q.s.t) >= 0);
@@ -1336,8 +1343,9 @@ const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slic
 
 /* ---------- S: stato della sessione. Vive solo in memoria: salva() resta vuota come in Houses Dash ----------
    nick = la firma (nome di fantasia) · codice = codice personale (firma di autore). Niente Casate, punti o classifica.
-   mie = sid delle stanze firmate con il codice in uso (dall'azione autore quando si riprende un codice; l'officina vi
-   aggiunge quelle inviate): una stanza giocata dal suo autore non manda dati all'archivio (registraGiocata). */
+   mie = sid delle stanze firmate con il codice in uso: una stanza giocata dal suo autore non manda dati all'archivio
+   (registraGiocata). OGGI la riempie solo «Ne ho già uno» (Menu, azione autore); le stanze salvate o inviate
+   dall'officina in questa sessione vanno aggiunte dai Task 11/12: finché non lo fanno, non ci sono. */
 const S = { nick: '', codice: nuovoCodice(), ritrovato: false, mie: [] };
 function salva() {}
 const firmaCompleta = () => pulisciNick(S.nick).length >= 3;
@@ -1698,7 +1706,7 @@ const Bacheca = (() => {
 
   /* la scheda: copertina, protagonista, titolo, firma, missione, difficoltà dichiarata, badge, giocate */
   function scheda(v, i) {
-    const cop = v.cop && REPERTORIO[v.cop], pro = v.pro && REPERTORIO[v.pro], mia = registraGiocata(v, []) && !registraGiocata(v, S.mie);
+    const cop = v.cop && REPERTORIO[v.cop], pro = v.pro && REPERTORIO[v.pro], mia = stanzaMia(v, S.mie);
     const fondo = cop ? cop.img : `vignette/${String(v.cap).padStart(2, '0')}/1.webp`;
     const badge = [
       v.diff ? `<span class="ba-badge">Difficoltà dichiarata: ${esc(DIFF_TESTO[v.diff])}</span>` : '',
@@ -1754,7 +1762,7 @@ const Bacheca = (() => {
           return;
         }
         const diff = DIFFICOLTA.indexOf(x.diff) >= 0 ? x.diff : v.diff;
-        Gioco.apri(st, { autore: pulisciNick(x.nick) || v.nick, diff, sid: v.sid, v: v.v, registra: registraGiocata(v, S.mie), mia: !registraGiocata(v, S.mie) });
+        Gioco.apri(st, { autore: pulisciNick(x.nick) || v.nick, diff, sid: v.sid, v: v.v, registra: registraGiocata(v, S.mie), mia: stanzaMia(v, S.mie) });
       }).catch(() => {
         if (g !== giroStanza || !document.contains(d)) return;
         const e = Modale.apri(`<h2>${esc(v.titolo)}</h2><p class="riquadro ambra">L'archivio non risponde: la stanza non si è aperta. Controlla la rete e riprova.</p>
