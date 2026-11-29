@@ -14,8 +14,8 @@ function taglia(nome) {
   return HTML.slice(a + ('/*' + nome + '-INIZIO*/').length, b);
 }
 const ctx = vm.createContext({});
-vm.runInContext(taglia('TRAILER') + '\n' + taglia('TRAILER-TEMPI') + '\nthis.TRAILER = TRAILER; this.tempiTrailer = tempiTrailer; this.cueAttivo = cueAttivo;', ctx);
-const { TRAILER, tempiTrailer, cueAttivo } = ctx;
+vm.runInContext(taglia('TRAILER') + '\n' + taglia('TRAILER-TEMPI') + '\nthis.TRAILER = TRAILER; this.tempiTrailer = tempiTrailer; this.cueAttivo = cueAttivo; this.avanzaTempo = avanzaTempo;', ctx);
+const { TRAILER, tempiTrailer, cueAttivo, avanzaTempo } = ctx;
 
 let ok = 0, ko = 0;
 const t = (nome, cond, extra) => { if (cond) ok++; else { ko++; console.log('  FALLITO:', nome, extra === undefined ? '' : JSON.stringify(extra)); } };
@@ -95,6 +95,26 @@ t('cueAttivo coincide con la ricerca lineare su tutto il trailer', [...Array(700
   const x = k / 10, lin = base.quadri.reduce((m, q, i) => (q.t <= x ? i : m), -1);
   return cueAttivo(base.quadri, x) === lin;
 }));
+
+// ---------- orologio: pausa e ripresa (avanzaTempo)
+const S0 = { modo: 'orologio', fermo: false, tAudio: 0, finita: false, voce: 62, orologio: 10, dopoVoce: 0 };
+const ap = avanzaTempo(S0, 0.05);
+t('orologio: avanza di dt', Math.abs(ap.t - 10.05) < 1e-9 && Math.abs(ap.orologio - 10.05) < 1e-9);
+t('orologio: dt limitato a 0,1 s (scatti, pagina nascosta)', Math.abs(avanzaTempo(S0, 5).t - 10.1) < 1e-9);
+t('orologio: dt negativo o mancante = fermo', avanzaTempo(S0, -1).t === 10 && avanzaTempo(S0).t === 10);
+t('pausa (orologio): niente avanza', avanzaTempo({ ...S0, fermo: true }, 0.1).t === 10 && avanzaTempo({ ...S0, fermo: true }, 0.1).orologio === 10);
+// ripresa dallo stesso punto: 30 passi fermi in mezzo non spostano il tempo
+let st = { ...S0 }; for (let k = 0; k < 20; k++) st = { ...st, ...avanzaTempo(st, 0.05) };
+const prima = st.orologio; for (let k = 0; k < 30; k++) st = { ...st, ...avanzaTempo({ ...st, fermo: true }, 0.1) };
+t('pausa e ripresa: si riparte dallo stesso istante', st.orologio === prima && Math.abs(avanzaTempo(st, 0.05).t - (prima + 0.05)) < 1e-9);
+const SV = { modo: 'voce', fermo: false, tAudio: 33.2, finita: false, voce: 58, orologio: 0, dopoVoce: 0 };
+t('voce: il tempo è quello dell\'audio', avanzaTempo(SV, 0.05).t === 33.2);
+t('voce in pausa: resta sul punto dell\'audio', avanzaTempo({ ...SV, fermo: true }, 0.1).t === 33.2);
+t('voce finita: la coda conta da sé', Math.abs(avanzaTempo({ ...SV, finita: true, dopoVoce: 1 }, 0.05).t - 59.05) < 1e-9);
+t('voce quasi alla fine (20 ms): si passa alla coda', avanzaTempo({ ...SV, tAudio: 57.99 }, 0.05).t > 58);
+t('coda in pausa: ferma', avanzaTempo({ ...SV, finita: true, dopoVoce: 1, fermo: true }, 0.1).t === 59);
+t('attesa: tempo 0', avanzaTempo({ ...S0, modo: 'attesa' }, 0.1).t === 0);
+t('avanzaTempo non modifica lo stato ricevuto', (() => { const x = { ...S0 }; avanzaTempo(x, 0.1); return x.orologio === 10; })());
 
 // ---------- immagini sul disco (solo del progetto)
 const immagini = new Set();

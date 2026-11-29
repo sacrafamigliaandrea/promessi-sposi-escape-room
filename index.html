@@ -827,14 +827,18 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
 .tr-cornice{position:absolute;inset:18px;border:1px solid rgba(200,183,154,.55);box-shadow:inset 0 0 0 4px rgba(28,19,9,.15), inset 0 0 0 5px rgba(200,183,154,.35);pointer-events:none;z-index:5;}
 .tr-barra{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(28,19,9,.35);z-index:6;}
 .tr-barra span{display:block;height:100%;background:var(--ambra-filo);transform-origin:0 50%;transform:scaleX(0);}
-.tr-comandi{position:absolute;top:30px;right:34px;display:flex;gap:12px;z-index:7;}
+.tr-comandi{position:absolute;top:30px;right:34px;display:flex;gap:12px;z-index:9;}
 .tr-btn{min-height:52px;background:rgba(28,19,9,.72);border-color:rgba(244,232,208,.6);color:#FAF1DC;}
 .tr-btn:hover{background:rgba(28,19,9,.9);}
 .tr-btn .ic{width:26px;height:26px;}
-.tr-sottotitoli{position:absolute;left:50%;bottom:4.6vh;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(1560px,86vw);margin:0;
+.tr-sottotitoli{position:absolute;left:50%;bottom:4.6vh;transform:translateX(-50%);z-index:9;width:max-content;max-width:min(1560px,86vw);margin:0;
   padding:.32em .9em .38em;font-family:var(--f-testo);font-weight:700;font-size:clamp(22px,1.95vw,46px);line-height:1.3;text-align:center;
   color:#FFF8EA;background:rgba(24,15,7,.84);border:1px solid rgba(200,183,154,.6);border-radius:var(--raggio);box-shadow:0 6px 24px rgba(0,0,0,.35);text-wrap:balance;}
 .tr-sottotitoli:empty{display:none;}
+/* «Riprendi»: compare quando la voce si è fermata da fuori o WebKit vuole un tocco per ripartire */
+.btn.primo.tr-riprendi{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:8;min-height:96px;padding:18px 48px;font-size:clamp(28px,2.6vw,48px);
+  font-family:var(--f-titoli);letter-spacing:.05em;box-shadow:inset 0 0 0 3px var(--bruno), inset 0 0 0 4px rgba(250,241,220,.45), 0 0 0 100vmax rgba(20,12,4,.68), 0 12px 40px rgba(0,0,0,.5);}
+.btn.primo.tr-riprendi .ic{width:1em;height:1em;}
 .tr-sottotitoli i{font-style:italic;}
 @media (max-width:1100px){ .tr-comandi{top:24px;right:26px;} .tr-cornice{inset:12px;} .tr-btn{min-height:48px;padding:8px 16px;} }
 
@@ -930,6 +934,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
     <button class="btn tr-btn" id="tr-salta">Salta<svg class="ic" aria-hidden="true"><use href="#i-freccia"/></svg></button>
   </div>
   <p class="tr-sottotitoli" id="tr-sottotitoli" aria-live="polite"></p>
+  <button class="btn primo tr-riprendi" id="tr-riprendi" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Riprendi</button>
 </section>
 
 <section class="schermo" id="s-menu" aria-labelledby="t-menu">
@@ -1403,6 +1408,20 @@ function tempiTrailer(T, durataAudio) {
     frasi: T.frasi.map(x => { const c = copia(x); c.t = s(x.t); return c; }),
     quadri: T.quadri.map(x => { const c = copia(x); c.t = s(x.t); if (x.passi) c.passi = x.passi.map(s); return c; }),
   };
+}
+/* avanzaTempo(s, dt): un passo dell'orologio del trailer, senza effetti collaterali.
+   s = { modo: 'attesa' | 'voce' | 'orologio', fermo, tAudio, finita (la voce è finita), voce (fine della voce, s), orologio, dopoVoce }.
+   dt è limitato a 0..0,1 s. fermo (pausa: pagina nascosta, audio fermato da fuori) = niente avanza, si riprende dallo stesso punto.
+   voce = il tempo è quello dell'audio fino alla fine della voce, poi la coda conta da sé; orologio = conta da sé; attesa = 0.
+   Restituisce { t, orologio, dopoVoce }. */
+function avanzaTempo(s, dt) {
+  const d = s.fermo ? 0 : Math.min(0.1, Math.max(0, dt || 0));
+  let orologio = s.orologio, dopoVoce = s.dopoVoce, t = 0;
+  if (s.modo === 'voce') {
+    if (!s.finita && s.tAudio < s.voce - 0.02) t = s.tAudio;
+    else { dopoVoce += d; t = s.voce + dopoVoce; }
+  } else if (s.modo === 'orologio') { orologio += d; t = orologio; }
+  return { t, orologio, dopoVoce };
 }
 function cueAttivo(lista, t) {
   let a = 0, b = lista.length - 1, r = -1;
@@ -4946,8 +4965,15 @@ const Musica = (() => {
     const g = generazione; setTimeout(() => { if (g === generazione && !suona && ctx.suspend) { const r = ctx.suspend(); if (r && r.catch) r.catch(() => {}); } }, 800);
   }
   function sotto(si) { if (si !== voce) { voce = si; porta(livello(), 0.4); } }
+  // pausa del trailer: l'orologio di AudioContext si ferma con suspend, quindi le note già fissate ripartono al loro posto
+  function pausa() { if (!ctx || !suona) return; clearInterval(timer); if (ctx.suspend) { const r = ctx.suspend(); if (r && r.catch) r.catch(() => {}); } }
+  function riprendi() {
+    if (!ctx || !suona) return;
+    if (ctx.resume) { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+    prossimo = Math.max(prossimo, ctx.currentTime + 0.05); clearInterval(timer); timer = setInterval(programma, 100); programma();
+  }
   function interruttore() { accesa = !accesa; porta(livello(), 0.3); return accesa; }
-  return { avvia, ferma, sotto, interruttore, get accesa() { return accesa; } };
+  return { avvia, ferma, sotto, pausa, riprendi, interruttore, get accesa() { return accesa; } };
 })();
 
 /* =====================================================================
@@ -4968,6 +4994,7 @@ const Trailer = (() => {
   let tl = null, attivo = false, raf = 0, modo = 'attesa', audio = null, poi = null, lento = false;
   let orologio = 0, dopoVoce = 0, ultimo = 0, attesaDal = 0, iq = -1, ifr = -1, strati = [];
   let senzaVoce = false;   // il file della voce non c'è (errore di caricamento): nelle repliche non lo si chiede più
+  let fermo = false, motivo = '', tAttuale = 0;   // pausa: 'nascosta' (pagina in background) o 'esterna' (audio fermato da fuori)
   const caricate = new Set();
 
   /* ---------- costruzione dei quadri (solo createElement e textContent: i testi vengono dai dati) */
@@ -5145,13 +5172,43 @@ const Trailer = (() => {
 
   /* ---------- orologio e ciclo */
   function adesso(dt) {
-    if (modo === 'voce') {
-      if (!audio.ended && audio.currentTime < tl.voce - 0.02) return audio.currentTime;
-      dopoVoce += dt; return tl.voce + dopoVoce;
-    }
-    if (modo === 'orologio') { orologio += dt; return orologio; }
-    return 0;
+    const r = avanzaTempo({ modo, fermo, tAudio: audio ? audio.currentTime : 0, finita: !audio || audio.ended, voce: tl.voce, orologio, dopoVoce }, dt);
+    orologio = r.orologio; dopoVoce = r.dopoVoce; return r.t;
   }
+  /* ---------- pausa e ripresa. Pagina nascosta: si ferma tutto (voce, musica, orologio) e al ritorno si riparte dallo
+     stesso punto; se WebKit rifiuta play() senza un tocco, compare «Riprendi». Audio fermato da fuori (telefonata, schermo
+     di blocco, comandi di sistema) con la pagina visibile: si ferma tutto e compare «Riprendi» (niente blocco silenzioso). */
+  function pausa(perche) {
+    if (!attivo) return;
+    if (!fermo) { fermo = true; cancelAnimationFrame(raf); if (audio && !audio.paused) audio.pause(); Musica.pausa(); }
+    if (perche === 'esterna' || motivo !== 'esterna') motivo = perche;
+    if (motivo === 'esterna') mostraRiprendi(true);
+  }
+  function mostraRiprendi(si) {
+    const b = $('#tr-riprendi'); b.hidden = !si;
+    if (si) b.focus({ preventScroll: true });
+  }
+  function riprendi(daTocco) {
+    if (!attivo || !fermo) return;
+    if (motivo === 'esterna' && !daTocco) return;          // dopo un fermo esterno si riparte solo dal tocco
+    const vai = () => {
+      if (!attivo || !fermo) return;
+      fermo = false; motivo = ''; mostraRiprendi(false); Musica.riprendi();
+      if (daTocco) $('#tr-salta').focus({ preventScroll: true });
+      ultimo = performance.now(); attesaDal = ultimo; raf = requestAnimationFrame(passo);
+    };
+    if (audio && (modo === 'voce' || modo === 'attesa') && !audio.ended) {
+      let pr; try { pr = audio.play(); } catch (e) { pr = null; }
+      if (pr && pr.then) pr.then(vai, () => { if (modo === 'attesa') { vai(); } else { motivo = 'esterna'; mostraRiprendi(true); } });
+      else vai();
+    } else vai();
+  }
+  function alPausaAudio() {
+    // ignorate: le pause nostre (fermo già attivo), la fine della voce, l'attesa iniziale
+    if (!attivo || fermo || modo !== 'voce' || !audio || audio.ended) return;
+    pausa(document.hidden ? 'nascosta' : 'esterna');
+  }
+  function alMeta() { if (audio && !audio.paused) vaiVoce(); }
   function vaiOrologio(e) {
     if (e && e.type === 'error') senzaVoce = true;
     if (modo !== 'attesa') return;
@@ -5172,10 +5229,11 @@ const Trailer = (() => {
       if (audio && !audio.paused && audio.currentTime > 0) { modo = 'voce'; tl = tempiTrailer(TRAILER, 0); dopoVoce = 0; }
       else vaiOrologio();
     }
-    const t = adesso(dt);
+    const t = adesso(dt); tAttuale = t;
     if (t >= tl.fine) { fine(); return; }
     const q = cueAttivo(tl.quadri, t); if (q !== iq) cambiaQuadro(q);
-    const f = cueAttivo(tl.frasi, t); if (f !== ifr) cambiaFrase(f);
+    // durante l'attesa della voce (metadati, al massimo 2,5 s) si vede già la prima frase
+    const f = modo === 'attesa' ? 0 : cueAttivo(tl.frasi, t); if (f !== ifr) cambiaFrase(f);
     anima(t);
     avanza.style.transform = 'scaleX(' + cl(t / tl.fine).toFixed(4) + ')';
     Musica.sotto(modo === 'voce' && !audio.paused && !audio.ended);
@@ -5187,6 +5245,7 @@ const Trailer = (() => {
     if (attivo) return;
     poi = dopo || (() => mostra('menu'));
     lento = calmo(); tl = tempiTrailer(TRAILER, 0); modo = 'attesa'; orologio = 0; dopoVoce = 0; iq = -1; ifr = -1;
+    fermo = false; motivo = ''; tAttuale = 0; mostraRiprendi(false);
     strati = []; scena.textContent = ''; sott.textContent = ''; avanza.style.transform = 'scaleX(0)';
     attivo = true;
     mostra('trailer');
@@ -5197,7 +5256,8 @@ const Trailer = (() => {
       audio = new Audio(); audio.preload = 'auto';
       audio.addEventListener('error', vaiOrologio);
       audio.addEventListener('playing', vaiVoce);
-      audio.addEventListener('loadedmetadata', () => { if (!audio.paused) vaiVoce(); });
+      audio.addEventListener('loadedmetadata', alMeta);
+      audio.addEventListener('pause', alPausaAudio);
       audio.src = TRAILER.audio;
       const pr = audio.play(); if (pr && pr.catch) pr.catch(() => vaiOrologio());
     } catch (e) { audio = null; vaiOrologio(); }
@@ -5210,9 +5270,11 @@ const Trailer = (() => {
     attivo = false; cancelAnimationFrame(raf);
     if (audio) {
       audio.removeEventListener('error', vaiOrologio); audio.removeEventListener('playing', vaiVoce);
+      audio.removeEventListener('loadedmetadata', alMeta); audio.removeEventListener('pause', alPausaAudio);
       audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) {} audio = null;
     }
     Musica.ferma();
+    fermo = false; motivo = ''; mostraRiprendi(false);
     strati = []; scena.textContent = ''; sott.textContent = '';
     return true;
   }
@@ -5225,11 +5287,13 @@ const Trailer = (() => {
   function avviaComandi() {
     $('#tr-salta').addEventListener('click', fine);
     $('#tr-musica').addEventListener('click', () => { Musica.interruttore(); aggiornaMusica(); });
+    $('#tr-riprendi').addEventListener('click', () => riprendi(true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pausa('nascosta'); else riprendi(false); });
     addEventListener('keydown', e => { if (attivo && e.key === 'Escape' && !Modale.aperta) { e.preventDefault(); fine(); } });
     // se un'altra schermata prende il posto del trailer (non dovrebbe succedere), il trailer si ferma senza portare altrove
     document.addEventListener('schermo', e => { if (e.detail !== 'trailer' && attivo) { chiudi(); poi = null; } });
   }
-  return { avvia, avviaComandi, get attivo() { return attivo; } };
+  return { avvia, avviaComandi, get attivo() { return attivo; }, get fermo() { return fermo; } };
 })();
 
 /* =====================================================================
