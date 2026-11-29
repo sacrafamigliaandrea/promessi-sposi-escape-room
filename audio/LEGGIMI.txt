@@ -1,0 +1,2 @@
+Qui va la voce del trailer d'apertura: trailer.mp3 (MP3 mono, generato con Azure AI Speech dal copione docs/trailer-copione.md).
+Finche' il file manca, il trailer funziona con i soli sottotitoli. Con il file, i tagli si regolano da soli sulla sua durata.

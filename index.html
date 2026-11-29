@@ -160,6 +160,7 @@ h3{font-size:24px;}
 .carta-azione b{display:block;font-family:var(--f-titoli);font-size:30px;line-height:1.05;letter-spacing:.03em;}
 .carta-azione .d{display:block;font-size:17px;color:var(--inchiostro-2);margin-top:2px;}
 .carta-azione .vai{color:var(--filetto);}
+.piede-destra{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;}
 .piede{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 28px 12px;border-top:1px solid rgba(130,98,62,.5);background:rgba(250,241,220,.5);}
 .piede .btn{flex:none;white-space:nowrap;}
 
@@ -745,6 +746,98 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
 
 @media (prefers-reduced-motion:reduce){*{transition:none !important;} .g-anello{animation:none;opacity:.7;}}
 
+/* ---------- trailer d'apertura (Task 13b) ----------
+   Ogni quadro è uno strato .tr-quadro dentro #tr-scena; i movimenti li scrive Trailer a ogni fotogramma (requestAnimationFrame)
+   solo con transform e opacity, niente transizioni CSS (con «riduci movimento» il CSS le spegne tutte: le dissolvenze
+   le fa comunque il JS). Le vignette hanno la didascalia stampata in basso: le immagini a tutto schermo sono ancorate in alto
+   e larghe almeno 176vh, così la didascalia resta sempre fuori dall'inquadratura (anche ingrandendo). */
+#s-trailer{position:relative;background:#1C1309;color:var(--carta-chiara);}
+.tr-scena{position:absolute;inset:0;overflow:hidden;}
+.tr-quadro{position:absolute;inset:0;overflow:hidden;}
+.tr-foto .tr-fondo{position:absolute;inset:0;overflow:hidden;will-change:transform;}
+.tr-foto .tr-fondo img{position:absolute;left:50%;top:0;width:max(100%,176vh);height:auto;max-width:none;transform:translateX(-50%);}
+.tr-foto .tr-velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, rgba(20,12,4,.15) 0%, rgba(20,12,4,.55) 75%, rgba(20,12,4,.8) 100%),
+  linear-gradient(rgba(20,12,4,.2), rgba(20,12,4,.35));}
+.tr-foto.scuro .tr-velo{background:radial-gradient(ellipse at 50% 45%, rgba(20,12,4,.45) 0%, rgba(20,12,4,.8) 80%), rgba(20,12,4,.3);}
+.tr-carta{background:var(--carta);background-image:radial-gradient(ellipse at 20% 10%, rgba(255,250,235,.8), transparent 55%),
+  radial-gradient(ellipse at 85% 90%, rgba(200,183,154,.45), transparent 60%);color:var(--inchiostro);}
+.tr-carta .tr-velato{position:absolute;left:0;top:0;z-index:0 !important;width:100%;height:118%;object-fit:cover;object-position:50% 0;opacity:.14;filter:sepia(.6) saturate(.6);}
+.tr-carta::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(244,232,208,.85) 0%, rgba(244,232,208,.45) 55%, rgba(200,183,154,.35) 100%);}
+.tr-carta > *{z-index:1;}
+
+/* la parola chiave: maiuscoletto con grazie, grande, una per quadro; filetti ai lati della riga piccola */
+.tr-parole{position:absolute;left:6vw;right:6vw;top:40%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6vh;z-index:2;}
+.tr-parole.alto{top:13%;}
+.tr-sopra{display:flex;align-items:center;gap:18px;font-family:var(--f-testo);font-weight:700;font-size:clamp(16px,1.4vw,30px);letter-spacing:.28em;text-transform:uppercase;}
+.tr-sopra::before,.tr-sopra::after{content:'';width:clamp(30px,5vw,110px);height:1px;background:currentColor;opacity:.7;transform:scaleX(var(--filo,1));}
+.tr-parola{font-family:var(--f-titoli);font-weight:700;font-size:clamp(56px,7.6vw,168px);line-height:1;letter-spacing:.02em;will-change:transform,opacity;}
+.tr-parole.media .tr-parola{font-size:clamp(46px,5.8vw,128px);}
+.tr-parole.grande .tr-parola{font-size:clamp(70px,10.5vw,230px);}
+.tr-foto .tr-parole{color:#FFF6E2;text-shadow:0 2px 3px rgba(0,0,0,.45), 0 6px 34px rgba(0,0,0,.6);}
+.tr-carta .tr-parole{color:var(--inchiostro);}
+.tr-carta .tr-sopra{color:var(--inchiostro-2);}
+.tr-scrivi{display:inline-block;-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);}
+
+/* timbro: «Pubblicata», verde oliva (mai rosso) */
+.tr-timbro{position:absolute;left:50%;top:63%;z-index:3;padding:.12em .55em .18em;font-family:var(--f-titoli);font-weight:700;font-size:clamp(48px,6.4vw,140px);letter-spacing:.06em;
+  color:#E9EFC9;background:rgba(79,91,30,.88);border:3px solid #C9D38F;box-shadow:inset 0 0 0 6px rgba(79,91,30,.88), inset 0 0 0 8px #C9D38F, 0 10px 40px rgba(0,0,0,.45);opacity:0;}
+
+/* griglie 3×3 (Manzoni, tavole dei compagni) e la tavola delle serrature; altezza fissata con padding-top (niente aspect-ratio: iPad vecchi) */
+.tr-griglia{position:absolute;left:50%;top:max(10vh,86px);display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vh;width:min(124vh,86vw);transform:translateX(-50%);z-index:1;}
+.tr-griglia.tavole{width:min(92vh,76vw);top:max(9vh,82px);}
+.tr-griglia.serr{width:min(114vh,82vw);top:max(9vh,82px);padding:1.2vh;background:var(--carta-chiara);border:1px solid var(--filetto);
+  box-shadow:inset 0 0 0 4px var(--carta-chiara), inset 0 0 0 5px rgba(130,98,62,.55), 0 10px 40px rgba(58,36,18,.25);}
+.tr-cella{position:relative;padding-top:57.2%;overflow:hidden;border:1px solid var(--filetto);background:var(--sabbia);box-shadow:0 4px 14px rgba(58,36,18,.2);opacity:0;}
+.tr-griglia.tavole .tr-cella{padding-top:75%;}
+.tr-griglia.serr .tr-cella{opacity:1;box-shadow:none;}
+.tr-cella img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
+.tr-griglia.tavole .tr-cella img{object-fit:contain;background:var(--carta-chiara);}
+.tr-chiuso{position:absolute;inset:0;display:grid;place-items:center;background:rgba(28,19,9,.74);opacity:0;}
+.tr-chiuso svg{grid-area:1/1;width:34%;height:auto;max-height:60%;fill:none;stroke:#F4E8D0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.tr-chiuso .tr-aperto{opacity:0;}
+.tr-luce{position:absolute;inset:0;border:3px solid var(--ambra-filo);box-shadow:inset 0 0 22px rgba(192,138,42,.75);opacity:0;}
+.tr-fatto{position:absolute;right:6%;top:8%;display:grid;place-items:center;width:22%;padding-top:22%;border-radius:50%;background:var(--oliva);border:2px solid #E4E3C0;opacity:0;}
+.tr-fatto svg{position:absolute;inset:18%;width:64%;height:64%;fill:none;stroke:#FAF1DC;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+.tr-anello{position:absolute;inset:0;border:5px solid var(--ambra-filo);box-shadow:0 0 0 3px rgba(246,226,176,.8), inset 0 0 26px rgba(192,138,42,.8);opacity:0;}
+
+/* nastro di tavole che scorre */
+.tr-nastro{position:absolute;left:0;top:26vh;display:flex;gap:3vh;will-change:transform;z-index:1;}
+.tr-nastro img{display:block;height:54vh;width:auto;border:1px solid var(--filetto);box-shadow:0 10px 30px rgba(58,36,18,.3);background:var(--carta-chiara);}
+
+/* trittico: tre ritratti con la targhetta */
+.tr-trittico{position:absolute;left:4vw;right:4vw;top:max(23vh,96px);display:flex;justify-content:center;gap:2.4vw;z-index:1;}
+.tr-ritratto{flex:0 1 29vw;max-width:70vh;display:flex;flex-direction:column;align-items:center;gap:1.4vh;opacity:0;will-change:transform,opacity;}
+.tr-ritratto .tr-cella{width:100%;opacity:1;padding-top:57.2%;}
+.tr-ritratto .targhetta{font-size:clamp(24px,2.5vw,52px);padding:.05em .6em .1em;}
+
+/* titolo finale: il cartiglio dell'avvio, più grande; «Entra» sotto */
+.tr-titolo{position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3.2vh;z-index:1;}
+.tr-titolo .tr-sigillo{display:grid;place-items:center;width:clamp(64px,6vw,120px);height:clamp(64px,6vw,120px);border-radius:50%;border:2px solid var(--filetto);background:var(--carta-chiara);color:var(--inchiostro);}
+.tr-titolo .tr-sigillo svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.tr-titolo .cartiglio{font-size:clamp(46px,6.2vw,128px);padding:.18em .9em .24em;}
+.tr-titolo .cartiglio small{display:block;font-size:.48em;letter-spacing:.22em;margin-top:.08em;color:var(--inchiostro-2);}
+.tr-titolo .cartiglio::before,.tr-titolo .cartiglio::after{width:.7em;top:.22em;bottom:-.22em;}
+.tr-titolo .cartiglio::before{left:-.5em;} .tr-titolo .cartiglio::after{right:-.5em;}
+.tr-entra{display:inline-flex;align-items:center;gap:.4em;padding:.25em 1.1em .3em;font-family:var(--f-titoli);font-weight:700;font-size:clamp(34px,3.4vw,72px);letter-spacing:.06em;
+  color:var(--carta-chiara);background:var(--bruno);border:1px solid var(--inchiostro);border-radius:var(--raggio);box-shadow:inset 0 0 0 3px var(--bruno), inset 0 0 0 4px rgba(250,241,220,.45);opacity:0;}
+.tr-entra svg{width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* sopra a tutti i quadri: cornice a filetto, barra d'avanzamento, comandi, sottotitoli */
+.tr-cornice{position:absolute;inset:18px;border:1px solid rgba(200,183,154,.55);box-shadow:inset 0 0 0 4px rgba(28,19,9,.15), inset 0 0 0 5px rgba(200,183,154,.35);pointer-events:none;z-index:5;}
+.tr-barra{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(28,19,9,.35);z-index:6;}
+.tr-barra span{display:block;height:100%;background:var(--ambra-filo);transform-origin:0 50%;transform:scaleX(0);}
+.tr-comandi{position:absolute;top:30px;right:34px;display:flex;gap:12px;z-index:7;}
+.tr-btn{min-height:52px;background:rgba(28,19,9,.72);border-color:rgba(244,232,208,.6);color:#FAF1DC;}
+.tr-btn:hover{background:rgba(28,19,9,.9);}
+.tr-btn .ic{width:26px;height:26px;}
+.tr-sottotitoli{position:absolute;left:50%;bottom:4.6vh;transform:translateX(-50%);z-index:6;width:max-content;max-width:min(1560px,86vw);margin:0;
+  padding:.32em .9em .38em;font-family:var(--f-testo);font-weight:700;font-size:clamp(22px,1.95vw,46px);line-height:1.3;text-align:center;
+  color:#FFF8EA;background:rgba(24,15,7,.84);border:1px solid rgba(200,183,154,.6);border-radius:var(--raggio);box-shadow:0 6px 24px rgba(0,0,0,.35);text-wrap:balance;}
+.tr-sottotitoli:empty{display:none;}
+.tr-sottotitoli i{font-style:italic;}
+@media (max-width:1100px){ .tr-comandi{top:24px;right:26px;} .tr-cornice{inset:12px;} .tr-btn{min-height:48px;padding:8px 16px;} }
+
 /* ---------- stampa: solo la rubrica, su A4, inchiostro nero su bianco, niente fondi né navigazione ----------
    (window.print dall'Area docente → Rubrica; se SPIN Safe Browser non stampa, la rubrica resta leggibile sullo schermo) */
 @media print{
@@ -798,6 +891,9 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   <symbol id="i-mirino" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol>
   <symbol id="i-carte" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="1"/><path d="M8 3h12v15"/></symbol>
   <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-muto" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></symbol>
 </svg>
 
 <!-- =====================================================================
@@ -820,6 +916,20 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
     <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
     <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
   </div>
+</section>
+
+<!-- trailer d'apertura: parte dopo «Entra» alla prima apertura della pagina, si rivede dal menu («Guarda il trailer»).
+     I quadri li costruisce Trailer dentro #tr-scena; «Salta» (o Esc) porta al menu. -->
+<section class="schermo" id="s-trailer" aria-labelledby="t-trailer">
+  <h1 id="t-trailer" class="solo-lettore" tabindex="-1">Trailer di Promessi Sposi Escape Room</h1>
+  <div class="tr-scena" id="tr-scena" aria-hidden="true"></div>
+  <div class="tr-cornice" aria-hidden="true"></div>
+  <div class="tr-barra" aria-hidden="true"><span id="tr-avanza"></span></div>
+  <div class="tr-comandi">
+    <button class="btn tr-btn" id="tr-musica" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-musica"/></svg><span>Musica</span></button>
+    <button class="btn tr-btn" id="tr-salta">Salta<svg class="ic" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+  </div>
+  <p class="tr-sottotitoli" id="tr-sottotitoli" aria-live="polite"></p>
 </section>
 
 <section class="schermo" id="s-menu" aria-labelledby="t-menu">
@@ -863,7 +973,8 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
       <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
       <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
     </div>
-    <button class="btn piccolo piano" data-vai="docente"><svg class="ic" aria-hidden="true"><use href="#i-chiave"/></svg>Area docente</button>
+    <span class="piede-destra"><button class="btn piccolo piano" id="b-trailer"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Guarda il trailer</button>
+    <button class="btn piccolo piano" data-vai="docente"><svg class="ic" aria-hidden="true"><use href="#i-chiave"/></svg>Area docente</button></span>
   </footer>
 </section>
 
@@ -1201,6 +1312,104 @@ const MANZONI = [
   { img: 'manzoni/9.webp', didascalia: 'Il cordoglio nazionale e il mito letterario (1873)' },
 ];
 /*MANZONI-FINE*/
+
+/* ---------- TRAILER: la sequenza del trailer d'apertura (Task 13b). Solo dati: la logica è in Trailer (più sotto).
+   Copione: docs/trailer-copione.md. Le frasi sono il «Testo semplice», parola per parola (*…* = corsivo).
+   Tempi in secondi dall'inizio della voce, stimati sull'SSML (circa 2,6 parole al secondo più le pause «break»):
+   i tagli cadono sulle pause. Se audio/trailer.mp3 esiste, tutti i tempi (t e passi) si scalano sulla sua durata vera
+   (tempiTrailer): così il montaggio resta a tempo anche se la voce è un po' più veloce o più lenta della stima.
+   Quadri: foto (immagine a tutto schermo, moto = avvicina | allontana | destra | sinistra | punto verso fx,fy),
+   carta (parola cinetica sulla pergamena, fondo = immagine velata), griglia (9 immagini che entrano a cadenza dal passo 0),
+   nastro (tavole che scorrono), serrature (la tavola: passi = scene, chiusura, apertura; modo 'fermati' = dove si sono
+   fermati i compagni), trittico (tre ritratti ai tre passi), titolo (cartiglio, «Entra» al passo 0).
+   parola = la parola chiave grande (una per quadro), sopra/sotto = la riga piccola, misura = 'media' | 'grande'.
+   Prova: node strumenti/prova-trailer.js */
+/*TRAILER-INIZIO*/
+const TRAILER = {
+  audio: 'audio/trailer.mp3',
+  durata: 62.0,      // durata stimata della voce: i tempi qui sotto valgono per questa durata
+  coda: 3.5,         // secondi sul titolo dopo la voce, poi il menu (la coda non si scala)
+  frasi: [
+    { t: 0.3, testo: 'Milano, 1628.' },
+    { t: 2.6, testo: "Un lago, due ragazzi, un matrimonio che *non s'ha da fare*." },
+    { t: 7.9, testo: 'Duecento anni fa Alessandro Manzoni ha scritto una storia che parla ancora di noi:' },
+    { t: 13.7, testo: 'la paura e il coraggio, i potenti e chi non ha voce, la peste, la fuga, il perdono.' },
+    { t: 22.1, testo: "L'Italia ha imparato a leggere su queste pagine." },
+    { t: 25.6, testo: 'Adesso tocca a te.' },
+    { t: 28.0, testo: 'Scegli un capitolo che hai letto.' },
+    { t: 30.6, testo: 'La sua tavola ha nove scene: trasformale in nove serrature.' },
+    { t: 35.2, testo: 'Scegli chi deve uscire: Renzo, Lucia, fra Cristoforo.' },
+    { t: 39.5, testo: 'Nascondi gli indizi nei dettagli, scrivi gli enigmi, prova tu per primo la tua stanza.' },
+    { t: 46.4, testo: 'Il docente la legge e la pubblica.' },
+    { t: 49.4, testo: 'Poi la giocano i tuoi compagni.' },
+    { t: 52.0, testo: 'E tu scopri dove si sono fermati.' },
+    { t: 55.6, testo: 'Leggi bene.' },
+    { t: 56.9, testo: 'Nascondi meglio.' },
+    { t: 58.6, testo: 'Promessi Sposi Escape Room.' },
+    { t: 60.7, testo: 'Entra.' },
+  ],
+  quadri: [
+    { t: 0, tipo: 'foto', img: 'repertorio/scenari2/4.webp', moto: 'avvicina', parola: 'Milano', sotto: '1628', entra: 'dissolvenza' },
+    { t: 2.6, tipo: 'foto', img: 'vignette/01/1.webp', moto: 'destra', parola: 'Un lago' },
+    { t: 3.5, tipo: 'foto', img: 'vignette/06/8.webp', moto: 'sinistra', parola: 'Due ragazzi' },
+    { t: 4.3, tipo: 'foto', img: 'vignette/01/5.webp', moto: 'avvicina', sopra: 'Un matrimonio che', parola: '«non s’ha da fare»', misura: 'media' },
+    { t: 7.9, tipo: 'foto', img: 'manzoni/5.webp', moto: 'allontana', sopra: 'Duecento anni fa', parola: 'Alessandro Manzoni', misura: 'media' },
+    { t: 11.8, tipo: 'carta', fondo: 'manzoni/7.webp', sopra: 'Una storia che parla', parola: 'ancora di noi' },
+    { t: 13.7, tipo: 'foto', img: 'vignette/01/6.webp', moto: 'avvicina', parola: 'La paura' },
+    { t: 14.6, tipo: 'foto', img: 'vignette/06/2.webp', moto: 'destra', parola: 'Il coraggio' },
+    { t: 15.8, tipo: 'foto', img: 'vignette/05/5.webp', moto: 'sinistra', parola: 'I potenti' },
+    { t: 17.0, tipo: 'foto', img: 'vignette/28/3.webp', moto: 'avvicina', parola: 'Chi non ha voce', misura: 'media' },
+    { t: 18.7, tipo: 'foto', img: 'vignette/32/4.webp', moto: 'destra', parola: 'La peste' },
+    { t: 19.6, tipo: 'foto', img: 'vignette/08/8.webp', moto: 'sinistra', parola: 'La fuga' },
+    { t: 20.6, tipo: 'foto', img: 'vignette/35/8.webp', moto: 'avvicina', parola: 'Il perdono' },
+    { t: 22.1, tipo: 'griglia', imgs: ['manzoni/1.webp', 'manzoni/2.webp', 'manzoni/3.webp', 'manzoni/4.webp', 'manzoni/5.webp',
+      'manzoni/6.webp', 'manzoni/7.webp', 'manzoni/8.webp', 'manzoni/9.webp'], passi: [22.2], cadenza: 0.2 },
+    { t: 25.6, tipo: 'carta', fondo: 'vignette/01/t.webp', sopra: 'Adesso', parola: 'Tocca a te', misura: 'grande' },
+    { t: 28.0, tipo: 'nastro', imgs: ['vignette/01/t.webp', 'vignette/04/t.webp', 'vignette/08/t.webp', 'vignette/12/t.webp',
+      'vignette/21/t.webp', 'vignette/23/t.webp', 'vignette/31/t.webp'], parola: '38 capitoli', misura: 'media' },
+    { t: 30.6, tipo: 'serrature', imgs: ['vignette/01/1.webp', 'vignette/01/2.webp', 'vignette/01/3.webp', 'vignette/01/4.webp',
+      'vignette/01/5.webp', 'vignette/01/6.webp', 'vignette/01/7.webp', 'vignette/01/8.webp', 'vignette/01/9.webp'], passi: [30.9, 33.1, 34.5] },
+    { t: 35.2, tipo: 'carta', fondo: 'repertorio/ambienti1/5.webp', sopra: 'Scegli', parola: 'Chi deve uscire' },
+    { t: 37.0, tipo: 'trittico', imgs: ['repertorio/personaggi_principali/1.webp', 'repertorio/personaggi_principali/2.webp',
+      'repertorio/personaggi_principali/4.webp'], nomi: ['Renzo', 'Lucia', 'Fra Cristoforo'], passi: [37.0, 37.6, 38.3] },
+    { t: 39.5, tipo: 'foto', img: 'vignette/03/5.webp', moto: 'punto', fx: 0.56, fy: 0.6, sopra: 'Nascondi gli indizi', parola: 'nei dettagli' },
+    { t: 41.6, tipo: 'carta', fondo: 'repertorio/scenari1/2.webp', sopra: 'Scrivi gli', parola: 'enigmi', effetto: 'scrivi', misura: 'grande' },
+    { t: 43.0, tipo: 'foto', img: 'repertorio/ambienti3/8.webp', moto: 'avvicina', sopra: 'Prova tu per primo', parola: 'la tua stanza' },
+    { t: 46.4, tipo: 'foto', img: 'repertorio/ambienti3/9.webp', moto: 'destra', sopra: 'Il docente la legge', timbro: 'Pubblicata', passi: [47.9] },
+    { t: 49.4, tipo: 'griglia', tavole: true, imgs: ['vignette/02/t.webp', 'vignette/05/t.webp', 'vignette/08/t.webp', 'vignette/12/t.webp',
+      'vignette/21/t.webp', 'vignette/28/t.webp', 'vignette/31/t.webp', 'vignette/35/t.webp', 'vignette/38/t.webp'], passi: [49.5], cadenza: 0.15 },
+    { t: 52.0, tipo: 'serrature', modo: 'fermati', imgs: ['vignette/08/1.webp', 'vignette/08/2.webp', 'vignette/08/3.webp', 'vignette/08/4.webp',
+      'vignette/08/5.webp', 'vignette/08/6.webp', 'vignette/08/7.webp', 'vignette/08/8.webp', 'vignette/08/9.webp'], passi: [52.3] },
+    { t: 55.6, tipo: 'carta', fondo: 'vignette/03/5.webp', parola: 'Leggi bene', misura: 'grande' },
+    { t: 56.9, tipo: 'foto', img: 'repertorio/scenari2/6.webp', moto: 'avvicina', scuro: true, parola: 'Nascondi meglio', misura: 'grande' },
+    { t: 58.6, tipo: 'titolo', fondo: 'vignette/01/t.webp', passi: [60.7] },
+  ],
+};
+/*TRAILER-FINE*/
+
+/* ---------- TRAILER-TEMPI: JavaScript puro, niente DOM (provato da strumenti/prova-trailer.js) ----------
+   tempiTrailer(T, durataAudio): copia di T con tutti i tempi (frasi, quadri, passi) moltiplicati per durataAudio / T.durata.
+   Senza audio (0, NaN, Infinity) il fattore è 1. voce = fine della voce (= durataAudio), fine = voce + coda (non scalata).
+   cueAttivo(lista, t): indice dell'ultimo elemento con inizio <= t (lista ordinata per t), -1 se t viene prima di tutti. */
+/*TRAILER-TEMPI-INIZIO*/
+function tempiTrailer(T, durataAudio) {
+  const vera = typeof durataAudio === 'number' && isFinite(durataAudio) && durataAudio > 0;
+  const f = vera ? durataAudio / T.durata : 1;
+  const s = x => (f === 1 ? x : Math.round(x * f * 1000) / 1000);
+  const copia = o => { const c = {}; Object.keys(o).forEach(k => { c[k] = o[k]; }); return c; };
+  const voce = vera ? durataAudio : T.durata;
+  return {
+    fattore: f, voce, fine: voce + T.coda,
+    frasi: T.frasi.map(x => { const c = copia(x); c.t = s(x.t); return c; }),
+    quadri: T.quadri.map(x => { const c = copia(x); c.t = s(x.t); if (x.passi) c.passi = x.passi.map(s); return c; }),
+  };
+}
+function cueAttivo(lista, t) {
+  let a = 0, b = lista.length - 1, r = -1;
+  while (a <= b) { const m = (a + b) >> 1; if (lista[m].t <= t) { r = m; a = m + 1; } else b = m - 1; }
+  return r;
+}
+/*TRAILER-TEMPI-FINE*/
 
 /* ---------- REGOLE: JavaScript puro, niente DOM. Lo stesso identico blocco gira nel gioco e in Apps Script (V8). ----------
    Vincoli di portabilità (Apps Script non ha TextEncoder, TextDecoder, btoa, atob, window, document, crypto):
@@ -4674,6 +4883,356 @@ const Mie = (() => {
 })();
 
 /* =====================================================================
+   MUSICA del trailer: tappeto sintetizzato con Web Audio (nessun file). Accordi lenti (Re minore, Si bemolle, Fa, Do)
+   con un battito morbido e un arpeggio leggero a 84 battiti al minuto, tutto dietro un passa-basso, a volume basso.
+   Sotto la voce si abbassa (sotto(true)). Si accende solo dentro un tocco (avvia), così WebKit sblocca l'audio.
+   Il programmatore guarda 0,3 s avanti ogni 100 ms (setInterval): le note sono fissate sull'orologio di AudioContext.
+   ===================================================================== */
+const Musica = (() => {
+  const BPM = 84, B = 60 / BPM, ACCORDI = [[50, 53, 57, 62], [46, 50, 53, 58], [41, 48, 53, 57], [48, 52, 55, 60]];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  let ctx = null, master = null, filtro = null, timer = 0, prossimo = 0, battito = 0, generazione = 0;
+  let accesa = true, voce = false, suona = false;
+  const livello = () => (!accesa || !suona ? 0 : voce ? 0.32 : 0.55);
+  function porta(v, tempo) { if (ctx) { const o = ctx.currentTime; master.gain.cancelScheduledValues(o); master.gain.setValueAtTime(master.gain.value, o); master.gain.linearRampToValueAtTime(v, o + tempo); } }
+  function nota(tipo, f, t0, durata, gain, attacco, rilascio, dove) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain, t0 + attacco);
+    g.gain.setValueAtTime(gain, t0 + Math.max(attacco, durata - rilascio)); g.gain.linearRampToValueAtTime(0, t0 + durata);
+    o.connect(g); g.connect(dove || filtro); o.start(t0); o.stop(t0 + durata + 0.05);
+    return o;
+  }
+  function colpo(t0) {   // battito: seno che scende di tono, breve
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(92, t0); o.frequency.exponentialRampToValueAtTime(44, t0 + 0.16);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.35);
+  }
+  function programma() {
+    if (!ctx || !suona) return;
+    while (prossimo < ctx.currentTime + 0.3) {
+      const t0 = prossimo, acc = ACCORDI[Math.floor(battito / 4) % ACCORDI.length];
+      if (battito % 4 === 0) acc.forEach((m, i) => {    // l'accordo: triangolo + dente di sega leggermente stonato
+        nota('triangle', hz(m), t0, B * 4 + 0.6, 0.03, 0.9, 1.2);
+        nota('sawtooth', hz(m) * 1.004, t0, B * 4 + 0.6, i ? 0.008 : 0.012, 1.1, 1.2);
+      });
+      if (battito % 2 === 0 || battito % 8 === 7) colpo(t0);
+      [0, 0.5].forEach(k => {                            // arpeggio a ottavi, un'ottava sopra, piano
+        const m = acc[(battito * 2 + k * 2) % acc.length] + 12;
+        nota('triangle', hz(m), t0 + k * B, B * 0.45, 0.022, 0.01, 0.2);
+      });
+      battito++; prossimo += B;
+    }
+  }
+  function avvia() {
+    try {
+      if (!ctx) {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        ctx = new C(); master = ctx.createGain(); master.gain.value = 0;
+        filtro = ctx.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 1500; filtro.Q.value = 0.4;
+        filtro.connect(master); master.connect(ctx.destination);
+      }
+      if (ctx.resume) { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+      generazione++; suona = true; voce = false; battito = 0; prossimo = ctx.currentTime + 0.12;
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(livello(), ctx.currentTime + 1.6);
+      clearInterval(timer); timer = setInterval(programma, 100); programma();
+    } catch (e) { suona = false; }
+  }
+  function ferma() {
+    if (!ctx || !suona) return;
+    suona = false; clearInterval(timer); porta(0, 0.6);
+    const g = generazione; setTimeout(() => { if (g === generazione && !suona && ctx.suspend) { const r = ctx.suspend(); if (r && r.catch) r.catch(() => {}); } }, 800);
+  }
+  function sotto(si) { if (si !== voce) { voce = si; porta(livello(), 0.4); } }
+  function interruttore() { accesa = !accesa; porta(livello(), 0.3); return accesa; }
+  return { avvia, ferma, sotto, interruttore, get accesa() { return accesa; } };
+})();
+
+/* =====================================================================
+   TRAILER d'apertura: legge TRAILER (dati) e tempiTrailer/cueAttivo (tempi), costruisce un quadro alla volta e lo anima
+   a ogni fotogramma. Orologio: se audio/trailer.mp3 suona, il tempo è audio.currentTime e i tempi sono scalati sulla
+   durata del file (la voce comanda i tagli); se il file manca o non parte entro 2,5 s, un orologio interno (fermo
+   quando la pagina è nascosta: passo massimo 0,1 s per fotogramma). Dopo la voce, la coda sul titolo, poi il menu.
+   Niente Fullscreen API, niente window.open, niente memoria sul dispositivo (SPIN Safe Browser).
+   «Riduci movimento»: niente zoom né carrellate, i quadri si danno il cambio in dissolvenza e le parole compaiono piano.
+   ===================================================================== */
+const Trailer = (() => {
+  const scena = $('#tr-scena'), sott = $('#tr-sottotitoli'), avanza = $('#tr-avanza');
+  const calmo = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const fuori = x => 1 - Math.pow(1 - x, 3);                       // ease-out cubica
+  const dentroFuori = x => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+  const rimbalzo = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };  // ease-out-back
+  let tl = null, attivo = false, raf = 0, modo = 'attesa', audio = null, poi = null, lento = false;
+  let orologio = 0, dopoVoce = 0, ultimo = 0, attesaDal = 0, iq = -1, ifr = -1, strati = [];
+  let senzaVoce = false;   // il file della voce non c'è (errore di caricamento): nelle repliche non lo si chiede più
+  const caricate = new Set();
+
+  /* ---------- costruzione dei quadri (solo createElement e textContent: i testi vengono dai dati) */
+  function el(tag, cls, testo) { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; }
+  function img(src, cls) { const i = el('img', cls); i.alt = ''; i.decoding = 'async'; i.src = src; return i; }
+  function icona(nome, cls) {
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls);
+    u.setAttribute('href', '#i-' + nome); s.appendChild(u); return s;
+  }
+  function parole(q) {
+    if (!q.parola && !q.sopra && !q.sotto) return null;
+    const box = el('div', 'tr-parole' + (q.misura ? ' ' + q.misura : '') + (q.tipo === 'nastro' ? ' alto' : ''));
+    if (q.sopra) box.appendChild(el('div', 'tr-sopra', q.sopra));
+    if (q.parola) {
+      const p = el('div', 'tr-parola');
+      if (q.effetto === 'scrivi') p.appendChild(el('span', 'tr-scrivi', q.parola)); else p.textContent = q.parola;
+      box.appendChild(p);
+    }
+    if (q.sotto) box.appendChild(el('div', 'tr-sopra', q.sotto));
+    return box;
+  }
+  function cella(src) { const c = el('div', 'tr-cella'); c.appendChild(img(src)); return c; }
+  function costruisci(q) {
+    const tipoFondo = q.tipo === 'foto' ? 'tr-foto' : 'tr-carta';
+    const box = el('div', 'tr-quadro ' + tipoFondo + (q.scuro ? ' scuro' : '')), R = { box };
+    if (q.tipo === 'foto') {
+      R.fondo = el('div', 'tr-fondo'); R.fondo.appendChild(img(q.img));
+      if (q.moto === 'punto') R.fondo.style.transformOrigin = (q.fx * 100) + '% ' + (q.fy * 100) + '%';
+      box.append(R.fondo, el('div', 'tr-velo'));
+      if (q.timbro) { R.timbro = el('div', 'tr-timbro', q.timbro); box.appendChild(R.timbro); }
+    } else if (q.fondo) box.appendChild(img(q.fondo, 'tr-velato'));
+    if (q.tipo === 'griglia' || q.tipo === 'serrature') {
+      R.griglia = el('div', 'tr-griglia' + (q.tavole ? ' tavole' : '') + (q.tipo === 'serrature' ? ' serr' : ''));
+      R.celle = q.imgs.map((src, i) => {
+        const c = cella(src), r = { c };
+        if (q.tipo === 'serrature') {
+          r.luce = el('div', 'tr-luce'); r.chiuso = el('div', 'tr-chiuso');
+          r.lucchetto = icona('lucchetto'); r.aperto = icona('aperto', 'tr-aperto');
+          r.chiuso.append(r.lucchetto, r.aperto); c.append(r.luce, r.chiuso);
+          if (q.modo === 'fermati') {
+            r.fatto = el('div', 'tr-fatto'); r.fatto.appendChild(icona('spunta')); c.appendChild(r.fatto);
+            if (i === 5) { r.anello = el('div', 'tr-anello'); c.appendChild(r.anello); }
+          }
+        }
+        R.griglia.appendChild(c); return r;
+      });
+      box.appendChild(R.griglia);
+    }
+    if (q.tipo === 'nastro') { R.nastro = el('div', 'tr-nastro'); q.imgs.forEach(src => R.nastro.appendChild(img(src))); box.appendChild(R.nastro); }
+    if (q.tipo === 'trittico') {
+      const fila = el('div', 'tr-trittico');
+      R.ritratti = q.imgs.map((src, i) => { const r = el('div', 'tr-ritratto'); r.append(cella(src), el('span', 'targhetta', q.nomi[i])); fila.appendChild(r); return r; });
+      box.appendChild(fila);
+    }
+    if (q.tipo === 'titolo') {
+      const t = el('div', 'tr-titolo'), sig = el('div', 'tr-sigillo'), w = el('div', 'cartiglio-wrap'), c = el('span', 'cartiglio', 'Promessi Sposi');
+      sig.appendChild(icona('lucchetto')); c.appendChild(el('small', '', 'Escape Room')); w.appendChild(c);
+      R.entra = el('span', 'tr-entra', 'Entra'); R.entra.appendChild(icona('freccia'));
+      R.sigillo = sig; R.cartiglio = w; t.append(sig, w, R.entra); box.appendChild(t);
+    }
+    R.parole = parole(q); if (R.parole) { box.appendChild(R.parole); R.parola = R.parole.querySelector('.tr-parola'); R.scrivi = R.parole.querySelector('.tr-scrivi'); }
+    return R;
+  }
+  function precarica(i) {
+    for (let k = i; k < i + 3 && k < tl.quadri.length; k++) {
+      const q = tl.quadri[k];
+      [q.img, q.fondo].concat(q.imgs || []).forEach(src => { if (src && !caricate.has(src)) { caricate.add(src); new Image().src = src; } });
+    }
+  }
+
+  /* ---------- cambio di quadro: taglio netto, oppure dissolvenza (primo quadro, «riduci movimento») */
+  function cambiaQuadro(i) {
+    iq = i; if (i < 0) return;
+    const q = tl.quadri[i], R = costruisci(q);
+    const fine = i + 1 < tl.quadri.length ? tl.quadri[i + 1].t : tl.fine;
+    const L = { q, R, t0: q.t, t1: fine, sfuma: lento || q.entra === 'dissolvenza', nato: null };
+    if (L.sfuma) R.box.style.opacity = '0'; else { strati.forEach(s => s.R.box.remove()); strati = []; }
+    scena.appendChild(R.box); strati.push(L);
+    precarica(i + 1);
+  }
+  function cambiaFrase(i) {
+    ifr = i; sott.textContent = '';
+    if (i < 0) return;
+    // *…* = corsivo, costruito con nodi di testo (niente innerHTML)
+    tl.frasi[i].testo.split('*').forEach((pezzo, k) => { if (pezzo) sott.appendChild(k % 2 ? el('i', '', pezzo) : document.createTextNode(pezzo)); });
+  }
+
+  /* ---------- animazione di un fotogramma */
+  function anima(t) {
+    strati.forEach(L => animaQuadro(L, t));
+    // dissolvenze in corso: le parole del quadro che se ne va spariscono nella prima metà, quelle nuove arrivano dopo
+    strati.slice().forEach(L => {
+      const n = strati.indexOf(L);
+      if (!L.sfuma || n < 0) return;
+      const k = cl((t - L.t0) / (lento ? 0.55 : 0.8));
+      L.R.box.style.opacity = String(k);
+      strati.slice(0, n).forEach(v => { if (v.R.parole) v.R.parole.style.opacity = String(Math.min(+v.R.parole.style.opacity || 0, 1 - cl(k * 2))); });
+      if (k >= 1) { L.sfuma = false; L.R.box.style.opacity = ''; strati.slice(0, n).forEach(v => v.R.box.remove()); strati = strati.slice(n); }
+    });
+  }
+  function animaQuadro(L, t) {
+    const { q, R } = L, e = t - L.t0, p = cl(e / Math.max(0.1, L.t1 - L.t0));
+    if (R.fondo) {
+      let s = 1.06, x = 0;
+      if (!lento) {
+        if (q.moto === 'avvicina') s = 1.03 + 0.15 * p;
+        else if (q.moto === 'allontana') s = 1.18 - 0.15 * p;
+        else if (q.moto === 'destra') { s = 1.14; x = -5 + 10 * p; }
+        else if (q.moto === 'sinistra') { s = 1.14; x = 5 - 10 * p; }
+        else if (q.moto === 'punto') s = 1.02 + 0.9 * dentroFuori(p);
+      }
+      R.fondo.style.transform = 'translate3d(' + x.toFixed(3) + '%,0,0) scale(' + s.toFixed(4) + ')';
+    }
+    if (R.parole) {
+      const k = cl((e - (lento ? 0.3 : q.tipo === 'foto' ? 0.12 : 0.05)) / (lento ? 0.6 : 0.42)), f = fuori(k);
+      R.parole.style.opacity = String(f);
+      R.parole.style.setProperty('--filo', String(f));
+      if (R.parola) R.parola.style.transform = lento ? '' : 'translate3d(0,' + ((1 - p) * 10).toFixed(2) + 'px,0) scale(' + (1.16 - 0.16 * f + 0.03 * p).toFixed(4) + ')';
+      if (R.scrivi) { const w = cl((e - 0.1) / 0.9); const v = 'inset(-10% ' + ((1 - fuori(w)) * 100).toFixed(2) + '% -10% 0)'; R.scrivi.style.clipPath = v; R.scrivi.style.webkitClipPath = v; }
+    }
+    if (R.timbro) {
+      const k = cl((t - q.passi[0]) / 0.38);
+      R.timbro.style.opacity = String(cl(k * 2));
+      R.timbro.style.transform = 'translate(-50%,-50%) rotate(-7deg) scale(' + (lento ? 1 : (1.9 - 0.9 * rimbalzo(k))).toFixed(4) + ')';
+    }
+    if (R.celle && q.tipo === 'griglia') {
+      const cad = q.cadenza || 0.18;
+      R.celle.forEach((r, i) => {
+        const k = cl((t - q.passi[0] - i * cad) / 0.32);
+        r.c.style.opacity = String(fuori(k));
+        r.c.style.transform = lento ? '' : 'scale(' + (0.82 + 0.18 * rimbalzo(k)).toFixed(4) + ')';
+      });
+      R.griglia.style.transform = 'translateX(-50%) scale(' + (lento ? 1 : 1.04 - 0.04 * p).toFixed(4) + ')';
+    }
+    if (R.celle && q.tipo === 'serrature') animaSerrature(q, R, t, p);
+    if (R.nastro) R.nastro.style.transform = 'translate3d(' + (lento ? -4 : 12 - 70 * p).toFixed(3) + 'vw,0,0)';
+    if (R.ritratti) R.ritratti.forEach((r, i) => {
+      const k = cl((t - q.passi[i]) / 0.4);
+      r.style.opacity = String(fuori(k));
+      r.style.transform = lento ? '' : 'translate3d(0,' + ((1 - fuori(k)) * 60).toFixed(1) + 'px,0) scale(' + (0.92 + 0.08 * fuori(k) + 0.03 * p).toFixed(4) + ')';
+    });
+    if (R.entra) {
+      const a = fuori(cl(e / 0.6)), k = cl((t - q.passi[0]) / 0.4);
+      R.cartiglio.style.opacity = String(a); R.sigillo.style.opacity = String(a);
+      if (!lento) { R.cartiglio.style.transform = 'scale(' + (1.08 - 0.08 * a + 0.02 * p).toFixed(4) + ')'; R.sigillo.style.transform = 'translateY(' + ((1 - a) * -24).toFixed(1) + 'px)'; }
+      R.entra.style.opacity = String(fuori(k));
+      R.entra.style.transform = lento ? '' : 'scale(' + (0.7 + 0.3 * rimbalzo(k)).toFixed(4) + ')';
+    }
+  }
+  /* la tavola: modo normale = le nove scene si accendono (passo 0), si chiudono una a una con il lucchetto (passo 1),
+     si riaprono (passo 2). modo 'fermati' = i compagni aprono le prime cinque, la sesta resta chiusa con l'anello ambra. */
+  function animaSerrature(q, R, t, p) {
+    R.griglia.style.transform = 'translateX(-50%) scale(' + (lento ? 1 : 1 + 0.035 * p).toFixed(4) + ')';
+    R.celle.forEach((r, i) => {
+      if (q.modo === 'fermati') {
+        const k = cl((t - q.passi[0] - i * 0.3) / 0.3), apre = i < 5;
+        r.chiuso.style.opacity = apre ? String(1 - fuori(k)) : '1';
+        r.aperto.style.opacity = apre ? String(fuori(k)) : '0'; r.lucchetto.style.opacity = apre ? String(1 - fuori(k)) : '1';
+        if (apre) { r.fatto.style.opacity = String(fuori(cl((t - q.passi[0] - i * 0.3 - 0.2) / 0.3))); r.fatto.style.transform = lento ? '' : 'scale(' + (0.5 + 0.5 * rimbalzo(cl((t - q.passi[0] - i * 0.3 - 0.2) / 0.3))).toFixed(3) + ')'; }
+        if (r.anello) {
+          const a = cl((t - q.passi[0] - 5 * 0.3) / 0.4);
+          r.anello.style.opacity = lento ? String(a) : String(a * (0.65 + 0.35 * Math.sin((t - q.passi[0]) * 6)));
+        }
+        return;
+      }
+      const luce = t - q.passi[0] - i * 0.2;
+      r.luce.style.opacity = String(luce < 0 ? 0 : cl(1 - Math.abs(luce - 0.25) / 0.45) * 0.9 + (luce > 0.25 ? 0.1 : 0) * (t < q.passi[1] ? 1 : 0));
+      const kc = cl((t - q.passi[1] - i * 0.1) / 0.25), ka = cl((t - q.passi[2] - i * 0.05) / 0.3);
+      r.chiuso.style.opacity = String(fuori(kc) * (1 - fuori(ka) * 0.92));
+      r.lucchetto.style.opacity = String(1 - fuori(ka)); r.aperto.style.opacity = String(fuori(ka));
+      r.lucchetto.style.transform = lento ? '' : 'scale(' + (1.6 - 0.6 * fuori(kc)).toFixed(3) + ')';
+    });
+  }
+
+  /* ---------- orologio e ciclo */
+  function adesso(dt) {
+    if (modo === 'voce') {
+      if (!audio.ended && audio.currentTime < tl.voce - 0.02) return audio.currentTime;
+      dopoVoce += dt; return tl.voce + dopoVoce;
+    }
+    if (modo === 'orologio') { orologio += dt; return orologio; }
+    return 0;
+  }
+  function vaiOrologio(e) {
+    if (e && e.type === 'error') senzaVoce = true;
+    if (modo !== 'attesa') return;
+    modo = 'orologio'; tl = tempiTrailer(TRAILER, 0); orologio = 0;
+    if (audio) { audio.pause(); }
+  }
+  function vaiVoce() {
+    if (modo !== 'attesa' || !audio || !(audio.duration > 0) || !isFinite(audio.duration)) return;
+    modo = 'voce'; tl = tempiTrailer(TRAILER, audio.duration); dopoVoce = 0;
+    // i quadri già costruiti hanno i tempi stimati: si riparte dal quadro giusto con i tempi della voce
+    iq = -1; ifr = -1; strati.forEach(s => s.R.box.remove()); strati = [];
+  }
+  function passo(ora) {
+    if (!attivo) return;
+    const dt = Math.min(0.1, Math.max(0, (ora - ultimo) / 1000)); ultimo = ora;
+    if (modo === 'attesa' && ora - attesaDal > 2500) {
+      // la voce suona ma la durata non si sa (flusso senza durata): si va sulla voce con i tempi stimati
+      if (audio && !audio.paused && audio.currentTime > 0) { modo = 'voce'; tl = tempiTrailer(TRAILER, 0); dopoVoce = 0; }
+      else vaiOrologio();
+    }
+    const t = adesso(dt);
+    if (t >= tl.fine) { fine(); return; }
+    const q = cueAttivo(tl.quadri, t); if (q !== iq) cambiaQuadro(q);
+    const f = cueAttivo(tl.frasi, t); if (f !== ifr) cambiaFrase(f);
+    anima(t);
+    avanza.style.transform = 'scaleX(' + cl(t / tl.fine).toFixed(4) + ')';
+    Musica.sotto(modo === 'voce' && !audio.paused && !audio.ended);
+    raf = requestAnimationFrame(passo);
+  }
+
+  /* avvia(dopo): da chiamare dentro un tocco (Entra, Guarda il trailer): play() e AudioContext partono dal gesto. */
+  function avvia(dopo) {
+    if (attivo) return;
+    poi = dopo || (() => mostra('menu'));
+    lento = calmo(); tl = tempiTrailer(TRAILER, 0); modo = 'attesa'; orologio = 0; dopoVoce = 0; iq = -1; ifr = -1;
+    strati = []; scena.textContent = ''; sott.textContent = ''; avanza.style.transform = 'scaleX(0)';
+    attivo = true;
+    mostra('trailer');
+    $('#tr-salta').focus({ preventScroll: true });
+    aggiornaMusica();
+    precarica(0);
+    if (senzaVoce) { audio = null; vaiOrologio(); } else try {
+      audio = new Audio(); audio.preload = 'auto';
+      audio.addEventListener('error', vaiOrologio);
+      audio.addEventListener('playing', vaiVoce);
+      audio.addEventListener('loadedmetadata', () => { if (!audio.paused) vaiVoce(); });
+      audio.src = TRAILER.audio;
+      const pr = audio.play(); if (pr && pr.catch) pr.catch(() => vaiOrologio());
+    } catch (e) { audio = null; vaiOrologio(); }
+    Musica.avvia();
+    ultimo = performance.now(); attesaDal = ultimo;
+    raf = requestAnimationFrame(passo);
+  }
+  function chiudi() {
+    if (!attivo) return false;
+    attivo = false; cancelAnimationFrame(raf);
+    if (audio) {
+      audio.removeEventListener('error', vaiOrologio); audio.removeEventListener('playing', vaiVoce);
+      audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) {} audio = null;
+    }
+    Musica.ferma();
+    strati = []; scena.textContent = ''; sott.textContent = '';
+    return true;
+  }
+  function fine() { if (chiudi()) { const f = poi; poi = null; f(); } }
+  function aggiornaMusica() {
+    const b = $('#tr-musica'), si = Musica.accesa;
+    b.setAttribute('aria-pressed', String(si));
+    b.innerHTML = ic(si ? 'musica' : 'muto') + '<span>' + (si ? 'Musica' : 'Musica spenta') + '</span>';
+  }
+  function avviaComandi() {
+    $('#tr-salta').addEventListener('click', fine);
+    $('#tr-musica').addEventListener('click', () => { Musica.interruttore(); aggiornaMusica(); });
+    addEventListener('keydown', e => { if (attivo && e.key === 'Escape' && !Modale.aperta) { e.preventDefault(); fine(); } });
+    // se un'altra schermata prende il posto del trailer (non dovrebbe succedere), il trailer si ferma senza portare altrove
+    document.addEventListener('schermo', e => { if (e.detail !== 'trailer' && attivo) { chiudi(); poi = null; } });
+  }
+  return { avvia, avviaComandi, get attivo() { return attivo; } };
+})();
+
+/* =====================================================================
    AVVIO
    ===================================================================== */
 (function avvio() {
@@ -4688,7 +5247,12 @@ const Mie = (() => {
   Mie.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
-  $('#b-entra').addEventListener('click', () => mostra('menu'));
+  // «Entra»: alla prima apertura della pagina passa dal trailer (il tocco sblocca l'audio), poi il menu.
+  // Niente memoria sul dispositivo: ricaricando la pagina il trailer riparte. «Guarda il trailer» (menu) lo rivede.
+  let trailerVisto = false;
+  Trailer.avviaComandi();
+  $('#b-entra').addEventListener('click', () => { if (trailerVisto) return mostra('menu'); trailerVisto = true; Trailer.avvia(() => mostra('menu')); });
+  $('#b-trailer').addEventListener('click', () => Trailer.avvia(() => mostra('menu')));
   if (PARAMETRI.get('docente') === '1') mostra('docente');
   else $('#b-entra').focus({ preventScroll: true });
 })();

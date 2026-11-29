@@ -16,7 +16,7 @@ const RADICE = path.resolve(__dirname, '..');
 const GS = path.join(RADICE, 'promessisposi.gs');
 const CHIAVE = 'prova-chiave-lunga', RIGA_CHIAVE = "const CHIAVE_DOCENTE = 'cambiami';";
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
+  '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
 
 let ambiente = null;

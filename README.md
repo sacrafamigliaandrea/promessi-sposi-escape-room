@@ -14,6 +14,7 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 | `index.html` | Tutta l'app. |
 | `vignette/NN/K.webp` | Vignetta K (1–9) del capitolo NN, ritagliata dalle tavole. |
 | `testo/NN.js` | Il capitolo NN diviso in capoversi. |
+| `audio/trailer.mp3` | Voce del trailer d'apertura (copione in `docs/trailer-copione.md`, Azure AI Speech). Se manca, il trailer va con i soli sottotitoli; se c'è, i tagli si scalano sulla sua durata. |
 | `promessisposi.gs` | Apps Script dell'archivio (Foglio Google). Non va online. |
 | `strumenti/` | Ritaglio, preparazione del testo, prove, server di prova. Non vanno online. |
 | `stampabili/` | Etichette per il codice personale, rubrica. Non vanno online. |
