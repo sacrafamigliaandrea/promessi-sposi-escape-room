@@ -28,7 +28,7 @@
                                         CONTROLLO A MONTE (vedi controlla_): se la stanza non lo supera la risposta è
                                         { ok:false, errore:"controllo", motivo:"..." } e non si scrive nulla; altrimenti { ok, stato:"attesa" }
                                         Si inviano solo righe nuove, bozze e stanze rimandate: errori in-attesa · approvata · nascosta ·
-                                        versione (una versione alla volta, la nuova solo dopo l'approvazione della precedente)
+                                        versione (una versione alla volta, la nuova solo dopo l'approvazione o il nascondimento della precedente)
    ?action=stanze&callback=             bacheca: per ogni stanza la versione approvata più recente, SENZA dati
    ?action=stanza&sid=&v=&callback=     una stanza intera (solo approvata e sulla revisione attuale del capitolo)
    ?action=autore&codice=&callback=     tutte le righe di chi possiede quel codice, complete, con nota, rivedere, crediti
@@ -43,6 +43,13 @@
                                         a 200 caratteri; "approvato" è accettato solo se la stanza supera il controllo: altrimenti
                                         errore "controllo" con "motivo"
    ?action=azzera&chiave=               (docente) azzera la classifica
+   ?action=ritira&codice=&sid=&v=&cosa= segna un premio come ritirato → { ok, nuovo }. cosa: p pubblicazione (stanza approvata) ·
+                                        v versione 2 o successiva approvata · t taratura (solo se la difficoltà dichiarata è centrata)
+   DATI DI GIOCO (pixel GET, rispondono { ok } ma nessuno le legge; valgono solo per stanze approvate sulla revisione attuale):
+   ?action=entra&sid=&v=                giocate + 1
+   ?action=passo&sid=&v=&r=&e=&s=&l=    riquadro r (0-8): aperture + 1, errori + e, spinte + s, soluzioni + l (e, s, l tagliati fra 0 e 50)
+   ?action=uscita&sid=&v=&s=&l=         uscite + 1, aiuti + s + l (s, l fra 0 e 50)
+   ?action=voto&sid=&v=&voto=&m=&q=&k=  parere f·g·d; più riuscito + 1 sul riquadro m (0-8); ripensato + 1 su q (0-8); sblocchi[k-1] + 1 (k 1-5)
    Errori delle azioni del docente: "chiave" (con "rimasti") · "bloccato" (con "attesa" in secondi) · "chiave-debole"
    Ogni azione: una richiesta più lunga di LIMITI.richiesta caratteri, o un campo dati più lungo di LIMITI.dati, è
    rifiutata con errore "pesante" PRIMA di decifrare qualunque cosa.
@@ -67,7 +74,7 @@ const MODERAZIONE = true;                 // true: una stanza va in bacheca solo
 const AVVISI_OGNI_MINUTI = 5;             // avvisi via mail: ogni quanti minuti si guarda se è arrivata una stanza da approvare (1, 5, 10, 15 o 30)
 const MAIL_AVVISI = '';                   // a chi scrivere; vuoto = all'account Google proprietario del foglio. Si legge quando si esegue attivaAvvisi
 const MAX_AVVISI_AL_GIORNO = 30;          // tetto di mail al giorno (Gmail ne concede 100): oltre, le stanze nuove finiscono nell'avviso del giorno dopo
-const INDIRIZZO_GIOCO = '';               // DA COMPILARE quando l'app è online (indirizzo Vercel): compare nelle mail
+const INDIRIZZO_GIOCO = 'https://promessi-sposi-escape-room.vercel.app';   // PROVVISORIO: da confermare con l'indirizzo vero dell'app (Vercel). Compare nelle mail, senza barra finale
 const AZZERA_OGNI_NOTTE = true;           // la classifica riparte ogni mezzanotte (ora italiana)
 const CASE = ['aquila', 'cero', 'tasso', 'quercia'];
 const MAX_PUNTI = 2000;                   // tetto di sicurezza per giocatore e giorno
@@ -108,6 +115,8 @@ function doGet(e) {
       case 'coda': out = coda_(p); break;
       case 'modera': out = modera_(p); break;
       case 'azzera': out = azzera_(p); break;
+      case 'ritira': out = ritira_(p); break;
+      case 'entra': case 'passo': case 'uscita': case 'voto': out = gioco_(p); break;
       default: out = { ok: true, servizio: 'Promessi Sposi Escape Room', avvisi: avvisiAttivi_() };
     }
   } catch (err) {
@@ -226,6 +235,7 @@ function testo_(s, max) {
 function versione_(v) { const n = parseInt(v, 10); return String(n) === String(v).trim() && n >= 1 && n <= 99 ? n : 0; }
 function trova_(valori, chiave) { for (let k = valori.length - 1; k >= 0; k--) if (String(valori[k][C.chiave]) === chiave) return k; return -1; }
 const haCapitolo_ = cap => Object.prototype.hasOwnProperty.call(CAPITOLI, cap);
+const nomeCarta_ = id => carta_(id, 'personaggio') ? String(REPERTORIO[id].nome || '') : '';      // solo i personaggi hanno il nome nella copia del server
 const carta_ = (id, tipo) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(REPERTORIO, id) && REPERTORIO[id].tipo === tipo ? id : null;
 function numeri_(testo, lettera, n) {
   const out = String(testo || '').replace(new RegExp('^' + lettera), '').split('.').map(Number).filter(function (x) { return x >= 0; });
@@ -288,7 +298,7 @@ function rigaNuova_(f, stato, diff, scia, deb, ora) {
 }
 /* dentro il blocco: la stanza appartiene a un altro autore? quante righe ha questo autore? dov'è la riga sid~v?
    VERSIONI: una alla volta (v al massimo una oltre la più alta di quel sid) e una nuova solo se la precedente è
-   stata approvata: altrimenti errore "versione". */
+   stata approvata o nascosta dal docente (una versione nascosta non è un vicolo cieco): altrimenti errore "versione". */
 function situazione_(r, f) {
   let miei = 0, massima = 0, precedente = '';
   for (let k = 0; k < r.valori.length; k++) {
@@ -301,7 +311,7 @@ function situazione_(r, f) {
     if (String(q[C.aid]) === f.aid) miei++;
   }
   const i = trova_(r.valori, f.chiave);
-  if (i < 0 && (f.v > massima + 1 || (f.v > 1 && precedente !== 'approvato'))) return { errore: 'versione' };
+  if (i < 0 && (f.v > massima + 1 || (f.v > 1 && precedente !== 'approvato' && precedente !== 'nascosto'))) return { errore: 'versione' };
   return { miei: miei, i: i };
 }
 /* "salvato" cresce a ogni scrittura della riga, anche due nello stesso millisecondo: modera lo usa per sapere
@@ -434,6 +444,69 @@ function autore_(p) {
   return { ok: true, stanze: out };
 }
 
+/* un premio si ritira una volta sola: lo ricorda il foglio (colonna crediti), perché il dispositivo non ricorda nulla.
+   p = pubblicazione (stanza approvata) · v = versione 2 o successiva approvata · t = taratura (difficoltà dichiarata centrata:
+   previsioneCentrata, la stessa regola del gioco, sui dati della riga). Solo l'autore, con il suo codice. */
+function ritira_(p) {
+  const aid = aidDi(String(p.codice || '')), sid = String(p.sid || ''), v = versione_(p.v), cosa = String(p.cosa || '');
+  if (!aid || !RE_SID.test(sid) || !v || cosa.length !== 1 || 'pvt'.indexOf(cosa) < 0) return { ok: false, errore: 'richiesta non valida' };
+  return conBlocco_(function () {
+    const sh = stanzeSh_(), r = righe_(sh, N_COL), i = trova_(r.valori, sid + '~' + v);
+    if (i < 0 || String(r.valori[i][C.aid]) !== aid) return { ok: false, errore: 'stanza non trovata' };
+    const q = r.valori[i];
+    if (String(q[C.stato]) !== 'approvato' || (cosa === 'v' && v < 2)) return { ok: true, nuovo: false };
+    if (cosa === 't' && !previsioneCentrata({ giocate: Number(q[C.giocate]) || 0, uscite: Number(q[C.uscite]) || 0, aiuti: Number(q[C.aiuti]) || 0, diff: String(q[C.diff]) })) return { ok: true, nuovo: false };
+    const gia = String(q[C.crediti] || '');
+    if (gia.indexOf(cosa) >= 0) return { ok: true, nuovo: false };
+    sh.getRange(r.prima + i, C.crediti + 1).setValue(gia + cosa);
+    return { ok: true, nuovo: true };
+  });
+}
+
+/* ---------- dati di gioco ----------
+   entra, passo, uscita, voto arrivano come pixel GET: nessuno legge la risposta, quindi non lanciano mai errori al client e
+   non scrivono altro che questi contatori. Valgono solo per una stanza approvata e sulla revisione attuale del capitolo
+   (altrimenti si ignorano); ogni valore è tagliato a un intervallo fisso, così un dispositivo malevolo non sposta le cifre
+   più di quanto potrebbe una giocata vera. */
+const MAX_CONTEGGIO = 50;                      // errori, spinte e soluzioni che una singola richiesta può aggiungere
+const conta_ = x => Math.max(0, Math.min(MAX_CONTEGGIO, parseInt(x, 10) || 0));
+const indice_ = (x, n) => { const s = String(x == null ? '' : x).trim(), k = parseInt(s, 10); return String(k) === s && k >= 0 && k < n ? k : -1; };
+function gioco_(p) {
+  try {
+    const sid = String(p.sid || ''), v = versione_(p.v), azione = String(p.action);
+    if (!RE_SID.test(sid) || !v) return { ok: false };
+    return conBlocco_(function () {
+      const sh = stanzeSh_(), r = righe_(sh, N_COL), i = trova_(r.valori, sid + '~' + v);
+      if (i < 0) return { ok: false };
+      const q = r.valori[i], riga = r.prima + i;
+      if (String(q[C.stato]) !== 'approvato' || !attuale_(decodificaStanza(String(q[C.dati])), q[C.cap])) return { ok: false };
+      const somma = function (col, n) { sh.getRange(riga, col + 1).setValue((Number(q[col]) || 0) + n); };
+      const riquadri = function () { return numeri_(q[C.riquadri], 'r', 54); };
+      const scrivi = function (n) { sh.getRange(riga, C.riquadri + 1).setValue('r' + n.join('.')); };
+      if (azione === 'entra') {
+        somma(C.giocate, 1);
+      } else if (azione === 'passo') {
+        const k = indice_(p.r, 9);
+        if (k < 0) return { ok: false };
+        const n = riquadri();
+        n[k * 6] += 1; n[k * 6 + 1] += conta_(p.e); n[k * 6 + 2] += conta_(p.s); n[k * 6 + 3] += conta_(p.l);
+        scrivi(n);
+      } else if (azione === 'uscita') {
+        somma(C.uscite, 1);
+        sh.getRange(riga, C.aiuti + 1).setValue((Number(q[C.aiuti]) || 0) + conta_(p.s) + conta_(p.l));
+      } else if (azione === 'voto') {
+        const col = { f: C.f, g: C.g, d: C.d }[String(p.voto)];
+        if (col == null) return { ok: false };
+        somma(col, 1);
+        const m = indice_(p.m, 9), pensato = indice_(p.q, 9), k = indice_(p.k, 6);
+        if (m >= 0 || pensato >= 0) { const n = riquadri(); if (m >= 0) n[m * 6 + 4] += 1; if (pensato >= 0) n[pensato * 6 + 5] += 1; scrivi(n); }
+        if (k >= 1) { const s = numeri_(q[C.sblocchi], 's', 5); s[k - 1] += 1; sh.getRange(riga, C.sblocchi + 1).setValue('s' + s.join('.')); }
+      } else return { ok: false };
+      return { ok: true };
+    });
+  } catch (e) { return { ok: false }; }      // un pixel non deve mai produrre un errore visibile al gioco
+}
+
 /* ---------- docente ----------
    Tre difese attorno alla chiave:
    1. se è ancora quella di esempio, o è più corta di CHIAVE_MINIMA, l'area docente non si apre affatto;
@@ -547,7 +620,8 @@ function modera_(p) {
    DESTINATARIO: l'account proprietario del foglio, oppure MAIL_AVVISI se compilato. Si decide quando si esegue
    attivaAvvisi e resta memorizzato anche reincollando lo script.
    PER SMETTERE: disattivaAvvisi, dall'editor o dallo stesso menu.
-   NELLA MAIL: titolo, nickname di fantasia, Casata, difficoltà. Mai la chiave docente, mai i codici. */
+   NELLA MAIL: titolo, capitolo, protagonista, missione, nickname di fantasia, Casata, difficoltà, versione e il link all'area
+   docente (INDIRIZZO_GIOCO + /?docente=1). Mai la chiave docente, mai i codici personali o le firme. */
 const RE_MAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
 const MAX_SEGNATI = 200;                  // chiavi tenute nella proprietà "avvisi" (un valore non può superare 9 KB)
 const MAX_RIGHE_MAIL = 20;                // stanze elencate per gruppo: oltre, "e altre N"
@@ -633,7 +707,7 @@ function mailAvviso_(nuove, vecchie, ultimoDiOggi) {
   return mail_('Promessi Sposi Escape Room: ' + quante_(n) + ' in attesa di approvazione',
     n === 1 ? 'C\'è 1 stanza in attesa di approvazione.' : 'Ci sono ' + n + ' stanze in attesa di approvazione.',
     [{ titolo: vecchie.length ? 'Nuove' : '', voci: nuove }, { titolo: 'Già in coda', voci: vecchie }],
-    ['Per leggerle e approvarle apri il gioco ed entra nell\'area docente con la tua chiave.']
+    ['Per leggerle e pubblicarle apri l\'area docente del gioco (il link qui sotto) e inserisci la tua chiave.']
       .concat(ultimoDiOggi ? ['Questo è l\'ultimo avviso di oggi (il tetto è ' + MAX_AVVISI_AL_GIORNO + ' al giorno): le stanze che arrivano da adesso le trovi nell\'avviso di domani.'] : []));
 }
 function mailDiProva_(coda) {
@@ -642,30 +716,52 @@ function mailDiProva_(coda) {
     ['Da adesso ricevi una mail a questo indirizzo quando una stanza aspetta la tua approvazione. Il foglio controlla ' + ogniQuanto_() + ' e raggruppa in una sola mail le stanze arrivate nel frattempo.',
      coda.length ? 'Per approvare quelle elencate qui sopra: area docente del gioco, con la tua chiave.' : 'In questo momento nessuna stanza aspetta l\'approvazione.']);
 }
+/* capitolo in numeri romani (1-38) */
+function romano_(n) {
+  const T = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let out = '';
+  T.forEach(function (t) { while (n >= t[0]) { out += t[1]; n -= t[0]; } });
+  return out;
+}
+/* di una stanza in coda, per la mail: capitolo, protagonista e missione (dalla stanza decodificata: nessun dato personale) */
+function dettagliMail_(o) {
+  const st = decodificaStanza(o.dati), ok = !!st && typeof st === 'object' && !Array.isArray(st);
+  return { capitolo: 'capitolo ' + (o.cap >= 1 ? romano_(o.cap) : o.cap),
+           protagonista: ok ? nomeCarta_(st.pro) : '', missione: ok && typeof st.mis === 'string' ? testo_(st.mis, LIMITI.missione[1]) : '' };
+}
+/* una stanza nella mail: titolo in grassetto, poi righe di dettaglio. Mai la chiave docente, mai codici o firme degli autori */
+function voceMail_(o) {
+  const d = dettagliMail_(o);
+  return { titolo: '«' + o.titolo + '»', righe: [
+    d.capitolo + (d.protagonista ? ' · protagonista: ' + d.protagonista : ''),
+    d.missione ? 'missione: ' + d.missione : '',
+    'di ' + o.nick + ' · Casata ' + conMaiuscola_(o.casa) + ' · difficoltà ' + o.diff + ' · versione ' + o.v ].filter(Boolean) };
+}
+const linkDocente_ = () => INDIRIZZO_GIOCO ? INDIRIZZO_GIOCO.replace(/\/+$/, '') + '/?docente=1' : '';
 /* gruppi = [{ titolo, voci }]: i gruppi vuoti si saltano; paragrafi = righe di testo sotto l'elenco */
 function mail_(oggetto, apertura, gruppi, paragrafi) {
   const piede = 'Avviso automatico del foglio Promessi Sposi Escape Room: al massimo una mail ' + ogniQuanto_() + ' e ' + MAX_AVVISI_AL_GIORNO + ' al giorno. ' +
                 'Per non riceverne più: nel Foglio, menu Promessi Sposi Escape Room → Disattiva gli avvisi via mail.';
-  const voce = function (o) { return ['«' + o.titolo + '»', ' di ' + o.nick + ' · ' + conMaiuscola_(o.casa) + ' · capitolo ' + o.cap + ' · ' + o.diff + (o.v > 1 ? ' · versione ' + o.v : '')]; };
-  const testo = [apertura], html = [];
+  const testo = [apertura], html = [], link = linkDocente_();
   gruppi.forEach(function (g) {
     if (!g.voci.length) return;
-    const mostrate = g.voci.slice(0, MAX_RIGHE_MAIL), altre = g.voci.length - mostrate.length;
+    const mostrate = g.voci.slice(0, MAX_RIGHE_MAIL), altre = g.voci.length - mostrate.length, voci = mostrate.map(voceMail_);
     const coda = altre > 0 ? '… e ' + (altre === 1 ? 'un\'altra' : 'altre ' + altre) : '';
-    testo.push((g.titolo ? g.titolo.toUpperCase() + '\n' : '') + mostrate.map(function (o) { return '- ' + voce(o).join(''); }).join('\n') + (coda ? '\n' + coda : ''));
+    testo.push((g.titolo ? g.titolo.toUpperCase() + '\n' : '') + voci.map(function (v) { return '- ' + v.titolo + '\n  ' + v.righe.join('\n  '); }).join('\n') + (coda ? '\n' + coda : ''));
     if (g.titolo) html.push('<p style="margin:16px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#82623E">' + html_(g.titolo) + '</p>');
-    html.push('<ul style="margin:0 0 4px;padding-left:20px">' + mostrate.map(function (o) { const v = voce(o); return '<li><b>' + html_(v[0]) + '</b>' + html_(v[1]) + '</li>'; }).join('') + '</ul>' +
-              (coda ? '<p style="margin:0 0 4px 20px;color:#82623E">' + html_(coda) + '</p>' : ''));
+    html.push('<ul style="margin:0 0 4px;padding-left:20px">' + voci.map(function (v) {
+      return '<li style="margin-bottom:8px"><b>' + html_(v.titolo) + '</b>' + v.righe.map(function (r) { return '<br>' + html_(r); }).join('') + '</li>'; }).join('') + '</ul>' +
+      (coda ? '<p style="margin:0 0 4px 20px;color:#82623E">' + html_(coda) + '</p>' : ''));
   });
-  const link = INDIRIZZO_GIOCO ? '<p style="margin:18px 0"><a href="' + html_(INDIRIZZO_GIOCO) + '" style="display:inline-block;background:#3A2412;color:#FAF1DC;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Apri il gioco</a>' +
-          '<span style="display:block;margin-top:6px;font-size:12px;color:#82623E">' + html_(INDIRIZZO_GIOCO) + '</span></p>' : '';
+  const pulsante = link ? '<p style="margin:18px 0"><a href="' + html_(link) + '" style="display:inline-block;background:#3A2412;color:#FAF1DC;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:8px">Apri l\'area docente</a>' +
+          '<span style="display:block;margin-top:6px;font-size:12px;color:#82623E">' + html_(link) + '</span></p>' : '';
   return {
     oggetto: oggetto,
-    testo: testo.concat(paragrafi, INDIRIZZO_GIOCO ? [INDIRIZZO_GIOCO] : [], ['--\n' + piede]).join('\n\n'),
+    testo: testo.concat(paragrafi, link ? ['Area docente: ' + link] : [], ['--\n' + piede]).join('\n\n'),
     html: '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#3A2412;max-width:560px">' +
           '<p style="margin:0 0 4px;font-size:13px;font-weight:bold;letter-spacing:.08em;color:#82623E">PROMESSI SPOSI ESCAPE ROOM</p>' +
           '<p style="margin:0 0 12px;font-size:18px;font-weight:bold">' + html_(apertura) + '</p>' + html.join('') +
-          paragrafi.map(function (p) { return '<p style="margin:14px 0 0">' + html_(p) + '</p>'; }).join('') + link +
+          paragrafi.map(function (p) { return '<p style="margin:14px 0 0">' + html_(p) + '</p>'; }).join('') + pulsante +
           '<p style="margin:0;padding-top:10px;border-top:1px solid #C8B79A;font-size:12px;color:#82623E">' + html_(piede) + '</p></div>',
   };
 }
@@ -717,13 +813,13 @@ const CAPITOLI = {
   37: { rev: 1, capoversi: [748,578,2120,519,835,478,600,1241,457,58,40,7,136,23,15,137,913,147,102,224,228,615,814,517,272,69,15,488,27,223,175,1283,296,119,264,1263,337,198,861,207,801,1185,663,259,918,939,171,515,294,1649,52,402,762,898,192,74] },
   38: { rev: 1, capoversi: [163,840,116,153,554,537,659,284,440,592,570,194,187,135,1565,253,71,375,159,26,9,379,185,952,44,784,64,73,37,92,380,794,32,1106,88,109,48,72,48,548,80,221,543,958,332,64,34,302,102,16,59,378,1432,271,1290,47,137,72,209,992,269,198,467,621,250,565,760,578,1193,215,953,226,671,1014,1342,386,1180,528,671,510,502,494,200] },
 };
-/* per carta: solo il tipo (da REPERTORIO di index.html) */
+/* per carta: il tipo, e il nome dei personaggi (da REPERTORIO di index.html) */
 const REPERTORIO = {
-  pp1: { tipo: 'personaggio' }, pp2: { tipo: 'personaggio' }, pp3: { tipo: 'personaggio' }, pp4: { tipo: 'personaggio' }, pp5: { tipo: 'personaggio' }, pp6: { tipo: 'personaggio' },
-  pp7: { tipo: 'personaggio' }, pp8: { tipo: 'personaggio' }, pp9: { tipo: 'personaggio' }, ps1: { tipo: 'personaggio' }, ps2: { tipo: 'personaggio' }, ps3: { tipo: 'personaggio' },
-  ps4: { tipo: 'personaggio' }, ps5: { tipo: 'personaggio' }, ps6: { tipo: 'personaggio' }, ps7: { tipo: 'personaggio' }, ps8: { tipo: 'personaggio' }, ps9: { tipo: 'personaggio' },
-  ap1: { tipo: 'personaggio' }, ap2: { tipo: 'personaggio' }, ap3: { tipo: 'personaggio' }, ap4: { tipo: 'personaggio' }, ap5: { tipo: 'personaggio' }, ap6: { tipo: 'personaggio' },
-  ap7: { tipo: 'personaggio' }, ap8: { tipo: 'personaggio' }, ap9: { tipo: 'personaggio' }, a11: { tipo: 'luogo' }, a12: { tipo: 'luogo' }, a13: { tipo: 'luogo' },
+  pp1: { tipo: 'personaggio', nome: "Renzo Tramaglino" }, pp2: { tipo: 'personaggio', nome: "Lucia Mondella" }, pp3: { tipo: 'personaggio', nome: "Don Abbondio" }, pp4: { tipo: 'personaggio', nome: "Fra Cristoforo" }, pp5: { tipo: 'personaggio', nome: "Don Rodrigo" }, pp6: { tipo: 'personaggio', nome: "Agnese" },
+  pp7: { tipo: 'personaggio', nome: "L’Innominato" }, pp8: { tipo: 'personaggio', nome: "Cardinale Federigo Borromeo" }, pp9: { tipo: 'personaggio', nome: "La Monaca di Monza (Gertrude)" }, ps1: { tipo: 'personaggio', nome: "I Bravi (il Griso e Nibbio)" }, ps2: { tipo: 'personaggio', nome: "Perpetua" }, ps3: { tipo: 'personaggio', nome: "Azzecca-garbugli" },
+  ps4: { tipo: 'personaggio', nome: "Il Conte Attilio" }, ps5: { tipo: 'personaggio', nome: "Egidio" }, ps6: { tipo: 'personaggio', nome: "Il sarto del villaggio" }, ps7: { tipo: 'personaggio', nome: "Tonio" }, ps8: { tipo: 'personaggio', nome: "Il dottore Tadino" }, ps9: { tipo: 'personaggio', nome: "Il Griso nella peste" },
+  ap1: { tipo: 'personaggio', nome: "Il Padre Provinciale" }, ap2: { tipo: 'personaggio', nome: "Il Conte Zio" }, ap3: { tipo: 'personaggio', nome: "Il Podestà di Lecco" }, ap4: { tipo: 'personaggio', nome: "La vecchia del castello" }, ap5: { tipo: 'personaggio', nome: "Bortolo Tramaglino" }, ap6: { tipo: 'personaggio', nome: "La mercantessa" },
+  ap7: { tipo: 'personaggio', nome: "Il vecchio servitore" }, ap8: { tipo: 'personaggio', nome: "Il monatto" }, ap9: { tipo: 'personaggio', nome: "Don Ferrante e Donna Prassede" }, a11: { tipo: 'luogo' }, a12: { tipo: 'luogo' }, a13: { tipo: 'luogo' },
   a14: { tipo: 'luogo' }, a15: { tipo: 'luogo' }, a16: { tipo: 'luogo' }, a17: { tipo: 'luogo' }, a18: { tipo: 'luogo' }, a19: { tipo: 'luogo' },
   a21: { tipo: 'luogo' }, a22: { tipo: 'luogo' }, a23: { tipo: 'luogo' }, a24: { tipo: 'luogo' }, a25: { tipo: 'luogo' }, a26: { tipo: 'luogo' },
   a27: { tipo: 'luogo' }, a28: { tipo: 'luogo' }, a29: { tipo: 'luogo' }, a31: { tipo: 'luogo' }, a32: { tipo: 'luogo' }, a33: { tipo: 'luogo' },

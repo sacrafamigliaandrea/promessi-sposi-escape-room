@@ -67,7 +67,7 @@ function creaAmbiente(fileGs, opz = {}) {
   // "interno": le funzioni di controllo dello script, per provarle direttamente (assenti nelle versioni vecchie)
   // "avvisi": le tre funzioni degli avvisi via mail; "haFunzione": dice se nello script esiste una funzione con quel nome
   const fabbrica = vm.runInThisContext(`(function(${nomi.join(',')}){${codice}\n;return { doGet, sblocca: typeof sbloccaAreaDocente === 'function' ? sbloccaAreaDocente : null,
-    interno: typeof controlla_ === 'function' ? { controlla: controlla_, problemiStanza, apre, codificaStanza, decodificaStanza, aidDi } : null,
+    interno: typeof controlla_ === 'function' ? { controlla: controlla_, problemiStanza, apre, codificaStanza, decodificaStanza, aidDi, nomeCarta: nomeCarta_, indirizzoGioco: INDIRIZZO_GIOCO } : null,
     avvisi: typeof controllaAvvisi === 'function' ? { attiva: attivaAvvisi, disattiva: disattivaAvvisi, controlla: controllaAvvisi } : null,
     apriFoglio: typeof onOpen === 'function' ? onOpen : null,
     haFunzione: nome => { try { return /^[A-Za-z_$][\\w$]*$/.test(nome) && typeof eval(nome) === 'function'; } catch (e) { return false; } } };})`);

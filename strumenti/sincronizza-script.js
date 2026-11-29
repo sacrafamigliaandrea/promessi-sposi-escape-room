@@ -4,7 +4,7 @@
 // Prima del blocco scrive le sole definizioni che le regole leggono, così il blocco gira senza modifiche:
 //   LIMITI, TOLLERANZA_PUNTO, FASCE (da CONFIG) e un CONFIG minimo che li raccoglie;
 //   CAPITOLI ridotto a { rev, capoversi } (testi, didascalie e agganci al server non servono);
-//   REPERTORIO ridotto a { tipo }.
+//   REPERTORIO ridotto a { tipo } (più nome per i personaggi: serve alla mail di avviso al docente).
 // nuovoCodice (l'unica funzione che nomina crypto) viene copiata ma non è mai chiamata dal server: niente gira al caricamento.
 // Da rilanciare ogni volta che si toccano REGOLE, CONFIG.LIMITI / TOLLERANZA_PUNTO / FASCE, i capoversi o la revisione
 // di un capitolo, il repertorio; poi lo script va reincollato nell'editor di Apps Script e pubblicato come Nuova versione.
@@ -36,7 +36,8 @@ function bloccoDaIndex() {
     if (!(c.rev >= 1) || !Array.isArray(c.capoversi)) throw new Error('capitolo ' + n + ': mancano rev o capoversi');
     return '  ' + n + ': { rev: ' + c.rev + ', capoversi: [' + c.capoversi.join(',') + '] },';
   });
-  const rep = Object.keys(repertorio).map(id => id + ': { tipo: \'' + repertorio[id].tipo + '\' }');
+  // per i personaggi si copia anche il nome: lo usa la mail al docente (protagonista della stanza)
+  const rep = Object.keys(repertorio).map(id => id + ': { tipo: \'' + repertorio[id].tipo + '\'' + (repertorio[id].tipo === 'personaggio' ? ', nome: ' + js(repertorio[id].nome) : '') + ' }');
   const righe = [];
   for (let i = 0; i < rep.length; i += 6) righe.push('  ' + rep.slice(i, i + 6).join(', ') + ',');
   return INIZIO + ' — copia di index.html generata da strumenti/sincronizza-script.js: non modificare a mano */\n'
@@ -47,7 +48,7 @@ function bloccoDaIndex() {
     + 'const CONFIG = { LIMITI: LIMITI, TOLLERANZA_PUNTO: TOLLERANZA_PUNTO, FASCE: FASCE };\n'
     + '/* per capitolo: revisione e lunghezze dei capoversi (da CAPITOLI di index.html) */\n'
     + 'const CAPITOLI = {\n' + caps.join('\n') + '\n};\n'
-    + '/* per carta: solo il tipo (da REPERTORIO di index.html) */\n'
+    + '/* per carta: il tipo, e il nome dei personaggi (da REPERTORIO di index.html) */\n'
     + 'const REPERTORIO = {\n' + righe.join('\n') + '\n};\n'
     + regole + '\n' + FINE;
 }

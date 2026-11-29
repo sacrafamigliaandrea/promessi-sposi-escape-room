@@ -153,7 +153,8 @@ g.json(modera('Sabc12345', 2, 'nascosto'));
 t('...e nascosta la 2 torna la 1', g.json({ action: 'stanze' }).stanze.find(s => s.sid === 'Sabc12345').v === 1);
 // versioni: una alla volta, e la nuova solo dopo che la precedente è in bacheca
 t('versione che salta un numero', g.json(bozza(K1, 'Sabc12345', 5)).errore === 'versione');
-t('versione 3 con la 2 non approvata', g.json(bozza(K1, 'Sabc12345', 3)).errore === 'versione' && g.json(invia(K1, 'Sabc12345', 3)).errore === 'versione');
+t('versione nuova dopo una nascosta: accettata (la nascosta non è un vicolo cieco)', g.json(bozza(K2, 'Sfed12345', 2)).ok === true && g.json(invia(K2, 'Sfed12345', 2, { stanza: fedele() })).stato === 'attesa');
+t('versione 3 con la 2 in attesa', g.json(bozza(K2, 'Sfed12345', 3)).errore === 'versione' && g.json(invia(K2, 'Sfed12345', 3)).errore === 'versione');
 t('versione 2 senza la 1', g.json(bozza(K2, 'Snuo12345', 2)).errore === 'versione');
 
 // --- testo maldestro o malevolo
@@ -208,7 +209,7 @@ t('coda: le stanze in attesa superate risultano non valide', g2.json({ action: '
 // --- regole allineate
 t('blocco REGOLE allineato', require('./sincronizza-script.js').allineato());
 const gs = fs.readFileSync(GS, 'utf8');
-t('nella copia del server i capitoli hanno solo rev e capoversi, il repertorio solo il tipo', !/didascalie|agganci|img:|nome:/.test(gs.slice(gs.indexOf('/*REGOLE-COPIA-INIZIO'), gs.indexOf('/*REGOLE-INIZIO'))));
+t('nella copia del server i capitoli hanno solo rev e capoversi, il repertorio tipo (e nome dei soli personaggi)', !/didascalie|agganci|img:|ruolo:/.test(gs.slice(gs.indexOf('/*REGOLE-COPIA-INIZIO'), gs.indexOf('/*REGOLE-INIZIO'))));
 t('le regole del server danno gli stessi problemi di quelle del gioco', [stanzaValida(), con19indizi(), mod(s => { s.r[2].c = 'www.sito.it'; }), mod(s => { s.pro = 's13'; }), stanzaDiPeso(9001)]
   .every(s => JSON.stringify(g.interno.problemiStanza(clona(s))) === JSON.stringify(R.problemiStanza(clona(s)))));
 t('la chiave docente nel file è il segnaposto', gs.includes(RIGA_CHIAVE));
@@ -249,7 +250,75 @@ const tt = JSON.parse(b.props.tentativi); tt.da -= 11 * 60000; b.props.tentativi
 t('il blocco scade da solo dopo la finestra', b.json({ action: 'coda', chiave: CHIAVE }).ok === true);
 t('maiuscole diverse o uno spazio in più: chiave sbagliata', b.json({ action: 'coda', chiave: 'Prova-chiave-lunga' }).ok === false && b.json({ action: 'coda', chiave: CHIAVE + ' ' }).ok === false);
 
-// --- menu del Foglio e avvisi (l'impianto resta; il contenuto delle mail è del Task 7)
+t('...il nome c’è per i personaggi e non per i luoghi', g.interno.nomeCarta('pp1') === 'Renzo Tramaglino' && g.interno.nomeCarta('a13') === '' && g.interno.nomeCarta('xx') === '');
+
+// --- dati di gioco: pixel GET che aggiornano solo stanze approvate sulla revisione attuale
+const gp = creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
+const GIOCATE = 15, USCITE = 16, AIUTI = 17, VG = 19, RIQ = 21, SBL = 22, CREDITI = 23, DIFFC = 9;
+const rigaP = ch => gp.fogli.Stanze.righe.slice(1).find(x => x[0] === ch) || [];
+function approvaP(sid, v, K, stanza) {
+  gp.json(invia(K, sid, v, { stanza: stanza || stanzaValida() }));
+  return gp.json({ action: 'modera', chiave: CHIAVE, sid, v, stato: 'approvato', salvato: rigaP(sid + '~' + v)[SALVATO] }).ok;
+}
+approvaP('Sgio12345', 1, K1);
+gp.json(invia(K2, 'Satt12345', 1));
+const SID = 'Sgio12345', riga = () => rigaP(SID + '~1');
+const riquadri = () => { const n = riga()[RIQ].slice(1).split('.').map(Number); return Array.from({ length: 9 }, (_, k) => n.slice(k * 6, k * 6 + 6)); };
+const sblocchi = () => riga()[SBL].slice(1).split('.').map(Number);
+const px = o => gp.json({ ...o, sid: o.sid || SID, v: o.v || 1 });
+const ritira = (cosa, K = K1, sid = SID, v = 1) => gp.json({ action: 'ritira', codice: K, sid, v, cosa });
+t('entra conta la giocata', (px({ action: 'entra' }), riga()[GIOCATE] === 1));
+t('passo sul riquadro 3', (px({ action: 'passo', r: 2, e: 2, s: 1, l: 0 }), riquadri()[2].join() === '1,2,1,0,0,0'));
+t('abbandono: entra senza uscita non tocca gli aiuti', riga()[USCITE] === 0 && riga()[AIUTI] === 0);
+t('uscita', (px({ action: 'uscita', s: 3, l: 1 }), riga()[USCITE] === 1 && riga()[AIUTI] === 4));
+t('valori assurdi tagliati', (px({ action: 'passo', r: 9, e: 999 }), px({ action: 'passo', r: 8, e: 999, s: -5, l: 'abc' }), riquadri().length === 9 && riquadri()[8][1] === 50 && riquadri()[8][2] === 0 && riquadri()[8][3] === 0));
+t('...riquadro fuori da 0-8 ignorato, uscita con valori enormi tagliata', (px({ action: 'uscita', s: 9999, l: 9999 }), riga()[AIUTI] === 104 && riga()[USCITE] === 2 && riquadri().reduce((a, q) => a + q[0], 0) === 2));
+t('voto completo', (px({ action: 'voto', voto: 'g', m: 4, q: 6, k: 2 }), riga()[VG] === 1 && riquadri()[4][4] === 1 && riquadri()[6][5] === 1 && sblocchi()[1] === 1));
+t('voto: m, q e k fuori misura non toccano nulla', (px({ action: 'voto', voto: 'f', m: 9, q: -1, k: 6 }), riga()[18] === 1 && riquadri().reduce((a, q) => a + q[4] + q[5], 0) === 2 && sblocchi().reduce((a, x) => a + x, 0) === 1));
+t('voto di un tipo inesistente ignorato', (px({ action: 'voto', voto: 'x', m: 0, q: 0, k: 1 }), riga()[18] === 1 && riga()[VG] === 1 && riga()[20] === 0 && riquadri()[0][4] === 0));
+t('dati su stanza non approvata ignorati', (px({ action: 'entra', sid: 'Satt12345' }), rigaP('Satt12345~1')[GIOCATE] === 0));
+t('...e su stanze o versioni inesistenti', px({ action: 'entra', sid: 'Snone12345' }).ok === false && px({ action: 'entra', v: 7 }).ok === false && riga()[GIOCATE] === 1);
+t('parametri in più non scrivono altrove', (px({ action: 'entra', giocate: 999, stato: 'nascosto', aid: 'x', nick: 'Altro' }), riga()[GIOCATE] === 2 && riga()[STATO] === 'approvato' && riga()[NICK] === 'TassoTenace' && riga()[AID] === R.aidDi(K1)));
+t('mai un errore al client, nemmeno con parametri assurdi', ['entra', 'passo', 'uscita', 'voto'].every(a => { const o = gp.json({ action: a, sid: '<x>', v: 'zz', r: {}, e: '1e999', s: NaN, voto: 'g' }); return typeof o.ok === 'boolean' && !o.errore; }));
+t('i dati di gioco si vedono in bacheca', (q => q.giocate === 2 && q.uscite === 2 && q.aiuti === 104)(gp.json({ action: 'stanze' }).stanze.find(s => s.sid === SID)));
+const gv = creaAmbiente(GS, { sostituisci: [CON_CHIAVE, ['\n  8: { rev: 1,', '\n  8: { rev: 2,']], fogli: gp.fogli, props: gp.props });
+t('revisione del capitolo superata: i dati non si contano', (gv.json({ action: 'entra', sid: SID, v: 1 }), riga()[GIOCATE] === 2));
+t('premio di pubblicazione una volta sola', ritira('p').nuovo === true && ritira('p').nuovo === false && riga()[CREDITI] === 'p');
+t('premio solo all’autore, con il codice', ritira('p', K2).ok === false && ritira('p', 'AAAAAAAAA').ok === false && ritira('x').ok === false && ritira('pv').ok === false);
+t('premio su stanza non approvata: niente', ritira('p', K2, 'Satt12345').nuovo === false && rigaP('Satt12345~1')[CREDITI] === '');
+t('premio della versione 2: non sulla 1', ritira('v').nuovo === false);
+t('...ma sulla 2 approvata sì, una volta sola', approvaP(SID, 2, K1, altraStanza) && ritira('v', K1, SID, 2).nuovo === true && ritira('v', K1, SID, 2).nuovo === false);
+t('taratura non centrata', ritira('t').nuovo === false);
+const portaA = (d) => { const q = riga(); q[GIOCATE] = d.giocate; q[USCITE] = d.uscite; q[AIUTI] = d.aiuti; q[DIFFC] = d.diff; };
+t('taratura centrata', (portaA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'media' }), ritira('t').nuovo === true && ritira('t').nuovo === false && riga()[CREDITI] === 'pt'));
+t('taratura: difficoltà dichiarata sbagliata', (portaA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'facile' }), ritira('t', K1, SID, 1).nuovo === false));
+
+// --- avvisi via mail al docente, a ogni consegna
+const mp = () => creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
+const gm = mp();
+const consegna = (amb, sid, K, nick) => amb.json(invia(K, sid, 1, { nick }));
+consegna(gm, 'Smai00001', K1, 'RenzoFan'); consegna(gm, 'Smai00002', K2, 'LuciaFan'); consegna(gm, 'Smai00003', K3, 'AgneseFan');
+const esitoGiro = gm.avvisi.controlla();
+t('una mail raggruppata per giro', /mail spedita/.test(esitoGiro) && gm.posta.length === 1 && /3 stanze/.test(gm.posta[0].subject), gm.posta.map(m => m.subject));
+const mail0 = gm.posta[0] || { body: '', htmlBody: '' };
+t('la mail porta protagonista, missione e link all’area docente', mail0.body.includes('Renzo Tramaglino') && mail0.body.includes('Renzo deve entrare in canonica') && mail0.body.includes('/?docente=1') && !mail0.body.includes(CHIAVE) && !mail0.body.includes(K1));
+t('...titolo, capitolo in numeri romani, nickname, Casata, difficoltà, versione', ['La notte degli imbrogli', 'VIII', 'RenzoFan', 'Tasso', 'media', 'versione 1'].every(x => mail0.body.includes(x)), mail0.body);
+t('...e la versione HTML dice le stesse cose, senza la chiave', ['Renzo Tramaglino', '/?docente=1', 'La notte degli imbrogli'].every(x => mail0.htmlBody.includes(x)) && !mail0.htmlBody.includes(CHIAVE));
+t('nessun codice personale né firma nella mail', ![K1, K2, K3, R.aidDi(K1), R.aidDi(K2), R.aidDi(K3)].some(x => mail0.body.includes(x) || mail0.htmlBody.includes(x)));
+t('un secondo giro senza novità non spedisce', gm.avvisi.controlla() === 'niente di nuovo' && gm.posta.length === 1);
+function avvisoDopoRimandoERinvio() {
+  const a = mp(); a.json(invia(K1, 'Sriv00001', 1)); a.avvisi.controlla();
+  const q = a.fogli.Stanze.righe[1];
+  a.json({ action: 'modera', chiave: CHIAVE, sid: 'Sriv00001', v: 1, stato: 'rivedere', rivedere: '100000000', nota: 'Rivedi il riquadro 1', salvato: q[SALVATO] });
+  a.json(bozza(K1, 'Sriv00001', 1)); a.json(invia(K1, 'Sriv00001', 1));
+  a.avvisi.controlla();
+  return a.posta.length === 2 && a.posta[1].body.includes('La notte degli imbrogli');
+}
+t('rinvio dopo un rimando: nuovo avviso', avvisoDopoRimandoERinvio() === true);
+t('il link usa INDIRIZZO_GIOCO (segnaposto provvisorio ben formato)', /^https:\/\/[a-z0-9.-]+$/.test(g.interno.indirizzoGioco));
+t('approvata: subito in bacheca', (gm.json({ action: 'stanze' }), gm.json({ action: 'modera', chiave: CHIAVE, sid: 'Smai00001', v: 1, stato: 'approvato', salvato: gm.fogli.Stanze.righe[1][SALVATO] }).ok && gm.json({ action: 'stanze' }).stanze.some(x => x.sid === 'Smai00001')));
+
+// --- menu del Foglio e avvisi
 g.apriFoglio();
 t('menu «Promessi Sposi Escape Room», ogni voce chiama una funzione che esiste', g.menu.length === 1 && g.menu[0].nome === 'Promessi Sposi Escape Room' && g.menu[0].voci.length === 3 && g.menu[0].voci.every(v => g.haFunzione(v[1])), g.menu[0]);
 t('il giro degli avvisi spedisce una mail per le stanze in attesa', /mail spedita/.test(g.avvisi.controlla()) && g.posta.length === 1 && !g.posta[0].body.includes(K1) && !g.posta[0].body.includes(CHIAVE), g.posta[0] && g.posta[0].body);
