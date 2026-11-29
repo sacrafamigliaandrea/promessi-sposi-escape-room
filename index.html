@@ -535,6 +535,66 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   .of-riq{grid-template-columns:1fr;height:auto;} .of-riq .g-vig{flex:none;height:60vw;}
   .of-striscia{grid-template-columns:repeat(5,minmax(0,1fr));}
 }
+/* ---------- officina: righe sotto le azioni (collaudo, invio) e finestra d'invio ---------- */
+.of-azione-nota{margin-top:6px;}
+.of-azione-nota:empty{display:none;}
+.iv-form{display:flex;flex-direction:column;gap:14px;margin-top:10px;}
+.iv-form fieldset{border:0;display:flex;flex-direction:column;gap:8px;}
+.iv-form legend{font-weight:700;margin-bottom:6px;}
+.iv-lista{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.iv-lista label{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:8px 12px;border:1px solid var(--sabbia);border-radius:var(--raggio);background:var(--carta-chiara);cursor:pointer;}
+.iv-lista input,.g-chip input[type=checkbox]{flex:none;}
+.iv-lista input{width:24px;height:24px;margin-top:2px;accent-color:var(--bruno);}
+.g-chip small{font-weight:400;margin-left:6px;opacity:.85;}
+
+/* ---------- Le mie stanze ---------- */
+.mie-testa{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+.mie-testa .riga-btn{margin-top:0;}
+.mie-gruppo{margin-bottom:22px;}
+.mie-gruppo > h2{font-size:26px;margin-bottom:10px;}
+.mie-gruppo > h2 span{font-family:var(--f-testo);font-size:17px;font-weight:400;color:var(--inchiostro-2);}
+.mie-schede{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;}
+.mie-scheda{display:grid;grid-template-columns:170px minmax(0,1fr);overflow:hidden;}
+.mie-cop{display:block;width:100%;height:100%;min-height:150px;object-fit:cover;border-right:1px solid var(--filetto);background:var(--sabbia);}
+.mie-dentro{display:flex;flex-direction:column;gap:6px;padding:12px 16px 14px;min-width:0;}
+.mie-dentro h3{font-size:25px;line-height:1.1;}
+.mie-dentro .riquadro{font-size:16px;padding:8px 12px;}
+.mie-dentro .riga-btn{margin-top:auto;padding-top:6px;}
+/* Dati: tabelle e barre a mano, nessuna libreria di grafici */
+.dati{display:flex;flex-direction:column;gap:16px;}
+.dati-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.dati-numeri{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.dati-numeri li{display:flex;flex-direction:column;padding:12px 16px;}
+.dati-numeri b{font-family:var(--f-titoli);font-size:40px;line-height:1;}
+.dati-numeri span{font-size:16px;color:var(--inchiostro-2);}
+.dati-tab{width:100%;border-collapse:collapse;font-size:17px;margin-top:8px;}
+.dati-tab th,.dati-tab td{padding:7px 10px;border-bottom:1px solid var(--sabbia);text-align:left;vertical-align:middle;}
+.dati-tab th{font-size:15px;color:var(--inchiostro-2);font-weight:700;}
+.dati-tab td.n{white-space:nowrap;}
+.dati-tab tr.inciampo td{background:var(--ambra-fondo);}
+.dati-tab tr.riuscito td:first-child{box-shadow:inset 4px 0 0 var(--oliva-filo);}
+.barra{display:inline-block;vertical-align:middle;width:110px;height:12px;margin-right:8px;border:1px solid var(--filetto);border-radius:2px;background:var(--carta);overflow:hidden;}
+.barra > span{display:block;height:100%;background:var(--lago);}
+.barra.ambra > span{background:var(--ambra-filo);}
+.barra.oliva > span{background:var(--oliva-filo);}
+.dati-due{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.dati-righe{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.dati-righe li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;}
+.dati-righe .barra{grid-column:1 / -1;width:100%;}
+@media (max-width:1100px){
+  .mie-schede{grid-template-columns:1fr;}
+  .dati-due{grid-template-columns:1fr;}
+  .dati-numeri b{font-size:32px;}
+  .barra{width:70px;}
+  .dati-tab{font-size:16px;}
+  .dati-tab th,.dati-tab td{padding:6px 6px;}
+}
+@media (max-width:760px){
+  .mie-scheda{grid-template-columns:1fr;}
+  .mie-cop{height:120px;min-height:0;border-right:0;border-bottom:1px solid var(--filetto);}
+  .dati-numeri{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none !important;} .g-anello{animation:none;opacity:.7;}}
 </style>
 </head>
@@ -669,12 +729,8 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
     <h1 id="t-mie" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Le mie stanze</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
-  <div class="corpo"><div class="largo" id="mie-corpo">
-    <div class="in-arrivo filetto pannello">
-      <span class="targhetta">Bozze, invii, dati</span>
-      <p>Le stanze firmate con il tuo codice personale: bozze, stanze in attesa, note del docente e, dopo le prime giocate, i dati per la versione 2.</p>
-    </div>
-  </div></div>
+  <!-- il contenuto lo scrive Mie: le stanze del codice personale, divise per stato, oppure i Dati di una stanza -->
+  <div class="corpo"><div class="largo" id="mie-corpo"></div></div>
 </section>
 
 <section class="schermo" id="s-docente" aria-labelledby="t-docente">
@@ -1568,6 +1624,157 @@ function testoSalvataggio(s) {
 }
 /*OFFICINA-FINE*/
 
+/* ---------- AUTORE: collaudo, invio, «Le mie stanze», Dati, versione successiva. JavaScript puro, niente DOM ----------
+   (lo prova strumenti/prova-dati.js). Niente punti: l'unico riconoscimento è il badge «Taratura riuscita» (tarata, dal server).
+   - Collaudo: l'autore gioca la stanza da capo nel motore vero; le 9 risposte che aprono le serrature (partita.risposte)
+     sono la scia. Vale solo per la stanza così com'era: firmaStanza la fotografa, e qualunque modifica lo fa decadere.
+     Un riquadro aperto con la soluzione non ha risposta: il collaudo non vale (lista di controllo: «l'ho aperta tutta da solo»).
+   - deb dell'autore (sezione 6.6 del design: solo scelte, come vuole lo script /^[0-9a-z.]{0,24}$/):
+     'i' + riquadro previsto (1-9) [+ '.c' + che cosa cambio (CAMBI)] [+ '.d' + su quale dato (BASI)]. Es. 'i5', 'i3.cis.deb'.
+   - Dati (azione autore, colonna riquadri): abbandoni al riquadro k = aperture del riquadro k−1 meno aperture del k
+     (per il primo: giocate meno aperture); inciampo reale = riquadro con più abbandoni + errori, confrontato con la previsione. */
+/*AUTORE-INIZIO*/
+const CAMBI = [['i', 'indizi'], ['s', 'serratura'], ['p', 'spinte'], ['c', 'consegna']];
+const BASI = [['e', 'errori'], ['a', 'aiuti'], ['b', 'abbandoni'], ['p', 'pareri']];
+const LISTA_AUTORE = ['L\'ho aperta tutta da solo, senza chiedere la soluzione.', 'Ogni serratura ha una sola risposta possibile.',
+  'Le spinte aiutano senza dire la soluzione.', 'Niente dipende da un riquadro successivo.', 'Ho ricontrollato sul testo del capitolo.'];
+const STATI_AUTORE = ['bozza', 'attesa', 'rivedere', 'approvato', 'nascosto'];
+
+/* la fotografia della stanza (quella che si invia: ripulita): se cambia, il collaudo decade */
+function firmaStanza(st) { try { return codificaStanza(stanzaPulita(st)); } catch (e) { return ''; } }
+/* la partita del collaudo: { ok, scia } se le 9 serrature sono state aperte con risposte dell'autore che le aprono;
+   altrimenti { ok:false, motivo: 'incompleto' | 'soluzione', riquadri: indici aperti con la soluzione } */
+function esitoCollaudo(p) {
+  if (!p || !p.fine || !p.stanza || !Array.isArray(p.risposte)) return { ok: false, motivo: 'incompleto', riquadri: [] };
+  const sol = [];
+  for (let k = 0; k < 9; k++) if (typeof p.risposte[k] !== 'string' || !apre(p.stanza.r[k].s, p.risposte[k])) sol.push(k);
+  if (sol.length) return { ok: false, motivo: 'soluzione', riquadri: sol };
+  return { ok: true, scia: codificaStanza(p.risposte.slice()) };
+}
+function registroCollaudo(p, sid, v) { return Object.assign({ sid, v, firma: p && p.stanza ? firmaStanza(p.stanza) : '' }, esitoCollaudo(p)); }
+/* 'da fare' · 'riuscito' · 'non riuscito' · 'decaduto' (riuscito, poi la stanza è cambiata) */
+function statoCollaudo(c, st, sid, v) {
+  if (!c || c.sid !== sid || c.v !== v) return 'da fare';
+  if (c.firma !== firmaStanza(st)) return c.ok ? 'decaduto' : 'da fare';
+  return c.ok ? 'riuscito' : 'non riuscito';
+}
+function puoInviare(c, st, sid, v) {
+  return statoCollaudo(c, st, sid, v) === 'riuscito' && problemiStanza(stanzaPulita(st)).length === 0;
+}
+
+/* ----- deb dell'autore ----- */
+function codificaDeb(d) {
+  d = d || {};
+  const n = d.inciampo;
+  if (!(n >= 1 && n <= 9 && n === Math.floor(n))) return '';
+  const lettere = (scelte, voci) => voci.map(x => x[0]).filter(x => (scelte || []).indexOf(x) >= 0).join('');
+  const c = lettere(d.cambio, CAMBI), b = lettere(d.dato, BASI);
+  return 'i' + n + (c ? '.c' + c : '') + (b ? '.d' + b : '');
+}
+function leggiDeb(s) {
+  const out = { inciampo: 0, cambio: [], dato: [] };
+  String(s == null ? '' : s).split('.').forEach(x => {
+    if (/^i[1-9]$/.test(x)) out.inciampo = +x[1];
+    else if (x[0] === 'c') out.cambio = CAMBI.map(v => v[0]).filter(v => x.slice(1).indexOf(v) >= 0);
+    else if (x[0] === 'd') out.dato = BASI.map(v => v[0]).filter(v => x.slice(1).indexOf(v) >= 0);
+  });
+  return out;
+}
+
+/* ----- invio ----- */
+/* parametri dell'azione invia (come paramBozza: titolo dentro dati; peso guardato prima di mandare) */
+function paramInvio(stanza, sid, v, codice, nick, diff, scia, deb) {
+  if (DIFFICOLTA.indexOf(diff) < 0) return { errore: 'difficoltà mancante' };
+  if (!/^[0-9a-z.]{0,24}$/.test(String(deb))) return { errore: 'dati non validi' };
+  const b = paramBozza(stanza, sid, v, codice, nick);
+  if (b.errore) return b;
+  return { action: 'invia', codice, sid, v, cap: b.cap, nick, diff, dati: b.dati, scia, deb };
+}
+const ERRORI_INVIO = {
+  'in-attesa': 'Questa stanza è già nella coda del docente: aspetta che la approvi o te la rimandi con una nota.',
+  'approvata': 'Questa versione è già in bacheca: per cambiarla crea la versione successiva da Le mie stanze.',
+  'nascosta': 'Il docente ha tolto questa versione dalla bacheca: per riproporla crea la versione successiva da Le mie stanze.',
+  'versione': 'Questa versione non si può ancora inviare: la precedente deve prima essere approvata o tolta dalla bacheca dal docente.',
+  'difficoltà mancante': 'Scegli la difficoltà che dichiari: facile, media o difficile.',
+  'titolo troppo corto': 'Il titolo è troppo corto: scrivilo nella scheda della stanza.',
+};
+/* indice (0-8) del riquadro nominato in un motivo del controllo («Riquadro 5: …», «…del riquadro 3…»); -1 se nessuno */
+function riquadroDelMotivo(m) { const x = /\briquadro (\d+)\b/i.exec(String(m || '')); const n = x ? +x[1] : 0; return n >= 1 && n <= 9 ? n - 1 : -1; }
+/* la risposta dell'invio detta allo studente: { testo, riquadro } (riquadro = dove mostrarlo in ambra, -1 = sulla scheda) */
+function erroreInvio(r) {
+  if (!r) return { testo: erroreBozza('rete'), riquadro: -1 };
+  const e = String(r.errore || '');
+  if (e === 'controllo') {
+    const m = unaRiga(r.motivo || 'la stanza non ha superato il controllo');
+    return { testo: 'L\'archivio non l\'ha accettata: ' + m, riquadro: riquadroDelMotivo(m) };
+  }
+  return { testo: Object.prototype.hasOwnProperty.call(ERRORI_INVIO, e) ? ERRORI_INVIO[e] : erroreBozza(e), riquadro: -1 };
+}
+
+/* ----- righe dell'azione autore, ripulite campo per campo (mai fidarsi di ciò che arriva); null se non è una stanza ----- */
+function rigaAutore(r) {
+  if (!r || typeof r !== 'object') return null;
+  const sid = String(r.sid || ''), v = Number(r.v), cap = Number(r.cap), stato = String(r.stato || '');
+  if (!RE_SID_STANZA.test(sid) || !(v >= 1 && v <= 99 && v === Math.floor(v)) || !CAPITOLI[cap] || STATI_AUTORE.indexOf(stato) < 0) return null;
+  const intero = x => { const n = Math.floor(Number(x)); return n >= 0 && isFinite(n) ? n : 0; };
+  const numeri = (a, n) => { const o = []; for (let i = 0; i < n; i++) o.push(intero(Array.isArray(a) ? a[i] : 0)); return o; };
+  const testo = (x, n) => unaRiga(x).slice(0, n);
+  return { sid, v, cap, stato, nick: testo(r.nick, 14), titolo: testo(r.titolo, CONFIG.LIMITI.titolo[1]),
+    diff: DIFFICOLTA.indexOf(r.diff) >= 0 ? r.diff : '', dati: typeof r.dati === 'string' ? r.dati : '', deb: typeof r.deb === 'string' ? r.deb : '',
+    salvato: intero(r.salvato), giocate: intero(r.giocate), uscite: intero(r.uscite), aiuti: intero(r.aiuti), f: intero(r.f), g: intero(r.g), d: intero(r.d),
+    riquadri: numeri(r.riquadri, 54), sblocchi: numeri(r.sblocchi, 5), nota: testo(r.nota, 200),
+    rivedere: /^[01]{9}$/.test(String(r.rivedere)) ? String(r.rivedere) : '000000000', tarata: r.tarata === true, superata: r.superata === true };
+}
+/* una versione approvata con una versione più alta approvata: la bacheca mostra solo la più alta */
+function sostituita(righe, r) { return !!r && r.stato === 'approvato' && (righe || []).some(x => x && x.sid === r.sid && x.v > r.v && x.stato === 'approvato'); }
+/* «Le mie stanze»: ogni riga in un gruppo solo, le più recenti prima. Una bozza che porta ancora la nota del docente
+   (rimandata e ripresa) resta fra le «da rivedere»; una revisione del capitolo superata vince su tutto; una versione
+   approvata già sostituita da una più alta va fra le precedenti (i suoi Dati restano leggibili). */
+function gruppiMie(righe) {
+  const g = { bozze: [], attesa: [], rivedere: [], bacheca: [], nascoste: [], ricontrollare: [], precedenti: [] };
+  const tutte = (righe || []).filter(Boolean);
+  tutte.slice().sort((a, b) => b.salvato - a.salvato || b.v - a.v).forEach(r => {
+    if (r.superata) g.ricontrollare.push(r);
+    else if (r.stato === 'rivedere' || (r.stato === 'bozza' && r.nota)) g.rivedere.push(r);
+    else if (r.stato === 'bozza') g.bozze.push(r);
+    else if (r.stato === 'attesa') g.attesa.push(r);
+    else if (sostituita(tutte, r)) g.precedenti.push(r);
+    else if (r.stato === 'approvato') g.bacheca.push(r);
+    else g.nascoste.push(r);
+  });
+  return g;
+}
+/* la versione successiva si fa solo da una stanza approvata o nascosta, e solo se non esiste già (lo script fa lo stesso) */
+function puoVersione(righe, r) {
+  if (!r || (r.stato !== 'approvato' && r.stato !== 'nascosto') || r.v >= 99) return false;
+  return !(righe || []).some(x => x && x.sid === r.sid && x.v > r.v);
+}
+/* la copia per la versione successiva: stessa stanza (ripresa con completaStanza), stesso sid, v + 1, revisione attuale */
+function copiaVersione(r) {
+  const st = r ? completaStanza(decodificaStanza(r.dati)) : null;
+  if (!st) return null;
+  st.rev = CAPITOLI[st.cap].rev;
+  return { stanza: st, sid: r.sid, v: r.v + 1 };
+}
+
+/* ----- Dati della stanza (dopo CONFIG.GIOCATE_PER_DATI giocate) ----- */
+function datiStanza(r) {
+  const n = r.riquadri, riquadri = [];
+  for (let k = 0; k < 9; k++) {
+    const b = k * 6, prima = k === 0 ? r.giocate : n[b - 6];
+    riquadri.push({ aperture: n[b], errori: n[b + 1], spinte: n[b + 2], soluzioni: n[b + 3], riuscito: n[b + 4], ripensato: n[b + 5],
+      abbandoni: Math.max(0, prima - n[b]) });
+  }
+  const migliori = f => { const m = Math.max.apply(null, riquadri.map(f)); return m > 0 ? riquadri.map((x, k) => (f(x) === m ? k : -1)).filter(k => k >= 0) : []; };
+  const inciampo = migliori(x => x.abbandoni + x.errori), previsto = leggiDeb(r.deb).inciampo - 1;
+  return { pronti: r.giocate >= CONFIG.GIOCATE_PER_DATI, giocate: r.giocate, uscite: r.uscite,
+    aiutiMedi: r.uscite ? Math.round(r.aiuti / r.uscite * 10) / 10 : null, diffReale: r.uscite ? diffDa(r.aiuti / r.uscite) : '',
+    riquadri, piuRiusciti: migliori(x => x.riuscito), inciampo, previsto, centrata: previsto >= 0 && inciampo.indexOf(previsto) >= 0,
+    pareri: { f: r.f, g: r.g, d: r.d, totale: r.f + r.g + r.d }, sblocchi: SBLOCCHI.map((s, i) => ({ id: s[0], testo: s[1], n: r.sblocchi[i] })),
+    tarata: r.tarata === true };
+}
+/*AUTORE-FINE*/
+
 /* ---------- STANZA_ESEMPIO: la stanza d'esempio sul capitolo I, scritta a mano, che fa anche da tutorial. ----------
    Ogni indizio, risposta e passo è controllato su testo/01.js (capoversi indicati nei passi) e sulle vignette vignette/01/K.webp;
    strumenti/prova-gioco.js verifica che sia valida per problemiStanza e che ogni soluzione stia nel passo del suo riquadro.
@@ -1868,8 +2075,8 @@ const Menu = (() => {
     if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(n); else for (let i = 0; i < 3; i++) n[i] = Math.floor(Math.random() * 4294967296);
     return pulisciNick((nomi[n[0] % nomi.length] + agg[n[1] % agg.length]).slice(0, 12) + (10 + n[2] % 90));
   }
-  /* «Ne ho già uno»: riprendere il codice personale scritto su un'etichetta */
-  function codicePersonale() {
+  /* «Ne ho già uno»: riprendere il codice personale scritto su un'etichetta. poi() dopo l'adozione (Le mie stanze ricarica) */
+  function codicePersonale(poi) {
     const d = Modale.apri(`<h2>Codice personale</h2>
       <p>Il gioco non salva nulla su questo dispositivo: se ricarichi la pagina riparte da zero. Il codice personale è la tua firma di autore: riscrivendolo ritrovi le tue stanze, da qualsiasi dispositivo.</p>
       <div class="codice-grande" style="margin:14px 0 8px">${codiceLeggibile(S.codice)}</div>
@@ -1881,7 +2088,7 @@ const Menu = (() => {
     const campo = d.querySelector('#cp-campo'), ok = d.querySelector('#cp-ok'), esito = d.querySelector('#cp-esito');
     d.querySelector('#cp-copia').onclick = () => copia(codiceLeggibile(S.codice), 'Codice personale copiato');
     const di = (testo, tipo) => { esito.innerHTML = `<p class="riquadro ${tipo || ''}" style="margin-top:12px">${testo}</p>`; };
-    const adotta = (c, messaggio, mie) => { S.codice = c; S.ritrovato = true; S.mie = mie || []; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, 5000); };
+    const adotta = (c, messaggio, mie) => { S.codice = c; S.ritrovato = true; S.mie = mie || []; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, 5000); if (typeof poi === 'function') poi(); };
     const usa = () => {
       const c = codiceValido(campo.value);
       if (!c) return di('Questo codice non torna. Sono 9 fra lettere maiuscole e cifre, senza 0, 1, I, L e O: ricontrolla come l\'hai scritto.', 'ambra');
@@ -1906,7 +2113,7 @@ const Menu = (() => {
   function avvia() {
     $('#nick').addEventListener('input', e => { const v = pulisciNick(e.target.value); if (v !== e.target.value) e.target.value = v; S.nick = v; salva(); aggiornaFirma(); });
     $('#b-nick').addEventListener('click', proponiNick);
-    $('#b-codice').addEventListener('click', codicePersonale);
+    $('#b-codice').addEventListener('click', () => codicePersonale());
     document.addEventListener('schermo', e => { if (e.detail === 'menu') aggiorna(); });
     aggiorna();
   }
@@ -2156,6 +2363,13 @@ const Gioco = (() => {
   /* opz.solo = k: «Prova questo riquadro» dell'officina. Si gioca solo il riquadro k (gli altri restano chiusi, possono
      essere ancora incompleti), senza finestra d'ingresso né archivio; aperta la serratura, opz.torna riporta all'officina. */
   const solo = () => opz.solo != null;
+  /* opz.collaudo = funzione(partita): «Collauda la stanza» dell'officina. L'autore gioca la stanza intera da capo, come i
+     compagni ma senza archivio; all'uscita, al posto del debrief, opz.collaudo(partita) dice com'è andato
+     ({ ok } oppure { ok:false, motivo, riquadri }) e opz.torna riporta all'officina.
+     opz.ritorno = schermata a cui si torna uscendo (di solito la bacheca; 'mie' per «Gioca» di Le mie stanze). */
+  const collaudo = () => typeof opz.collaudo === 'function';
+  const ritorno = () => { if (collaudo() && opz.torna) return opz.torna(); mostra(opz.ritorno || 'bacheca'); };
+  const NOMI_RITORNO = { bacheca: 'Bacheca', mie: 'Le mie stanze' };
   function apri(stanza, o = {}) {
     p = nuovaPartita(stanza); opz = o; U = nuovaU();
     if (solo()) { p.attivo = p.vista = p.aperti = opz.solo; }
@@ -2163,7 +2377,7 @@ const Gioco = (() => {
     $('#g-titolo').textContent = solo() ? 'Prova del riquadro ' + (opz.solo + 1) : stanza.tit;
     $('#g-testo').hidden = CONFIG.TESTO_AL_GIOCATORE !== 'sempre';
     $('#g-missione').hidden = solo();
-    $('#g-esci').lastChild.textContent = solo() ? 'Officina' : 'Bacheca';
+    $('#g-esci').lastChild.textContent = solo() || collaudo() ? 'Officina' : NOMI_RITORNO[opz.ritorno] || 'Bacheca';
     mostra('gioco');
     disegna();
     if (!solo()) ingresso(true);
@@ -2175,6 +2389,9 @@ const Gioco = (() => {
     const tutorial = opz.esempio ? `<div class="riquadro lago ing-guida"><b>Stanza d'esempio.</b> Siamo all'inizio del romanzo, sul lago di Como:
         don Abbondio, curato di un paesino, torna a casa dalla passeggiata e non sa ancora che cosa lo aspetta alla svolta della strada.
         Aiuta ${esc(proInFrase())} ad aprire le nove serrature della tavola, una per vignetta: la nona apre l'uscita.</div>`
+      : collaudo() ? `<div class="riquadro lago ing-guida"><b>Collaudo.</b> Gioca la tua stanza da capo, come la giocheranno i compagni, e apri da solo
+        tutte e nove le serrature: le tue risposte accompagnano la stanza quando la invii. Se chiedi una soluzione, il collaudo non vale.
+        Nulla va all'archivio.</div>`
       : opz.mia ? `<div class="riquadro lago ing-guida"><b>È una tua stanza.</b> Puoi giocarla quanto vuoi: questa giocata non manda dati all'archivio, così i numeri che ti tornano restano quelli dei compagni.</div>` : '';
     const d = Modale.apri(`<div class="ingresso">
       ${cop ? `<img class="ing-copertina" src="${esc(cop.img)}" alt="">` : ''}
@@ -2219,7 +2436,7 @@ const Gioco = (() => {
         aria-label="Riquadro ${k + 1}: ${esc(dida)}, ${aperta ? 'aperto' : attiva ? 'da aprire' : 'sigillato'}" ${vista ? 'aria-current="true"' : ''}>
         ${aperta || attiva ? `<img src="${vignetta(k)}" alt="" decoding="async">` : ic('lucchetto')}<span class="num">${k + 1}</span></button>`;
     }).join('');
-    $('#g-barra').innerHTML = `<p class="g-dove">Capitolo ${romano(cap())}<span>${solo() ? 'prova dall\'officina' : opz.esempio ? 'stanza d\'esempio' : opz.autore ? 'di ' + esc(opz.autore) : ''}</span></p>
+    $('#g-barra').innerHTML = `<p class="g-dove">Capitolo ${romano(cap())}<span>${solo() ? 'prova dall\'officina' : collaudo() ? 'collaudo dell\'autore' : opz.esempio ? 'stanza d\'esempio' : opz.autore ? 'di ' + esc(opz.autore) : ''}</span></p>
       <nav class="g-mappa" aria-label="La tavola: riquadri aperti e sigillati">${celle}</nav>
       <p class="g-conti"><span><b>${r.aperte}</b> di 9 serrature</span><span><b>${r.spinte}</b> ${r.spinte === 1 ? 'spinta' : 'spinte'}</span><span><b>${r.soluzioni}</b> ${r.soluzioni === 1 ? 'soluzione' : 'soluzioni'}</span></p>`;
   }
@@ -2511,7 +2728,7 @@ const Gioco = (() => {
           <li><b>${r.spinte}</b><span>${r.spinte === 1 ? 'spinta chiesta' : 'spinte chieste'}</span></li>
           <li><b>${r.soluzioni}</b><span>${r.soluzioni === 1 ? 'soluzione chiesta' : 'soluzioni chieste'}</span></li>
         </ul>
-        ${p.debrief && p.debrief.fatto ? fineDebrief() : `<form class="filetto pannello g-debrief" id="g-debrief">
+        ${collaudo() ? fineCollaudo() : p.debrief && p.debrief.fatto ? fineDebrief() : `<form class="filetto pannello g-debrief" id="g-debrief">
           <fieldset><legend id="d1-t">In quale riquadro hai dovuto ripensare al capitolo?</legend>${scelte('d1', nove)}</fieldset>
           <fieldset><legend id="d2-t">Che cosa ti ha sbloccato?</legend>${scelte('d2', SBLOCCHI)}</fieldset>
           <h3 class="g-per-autore">Un parere per l'autore</h3>
@@ -2542,6 +2759,19 @@ const Gioco = (() => {
     });
     const b = $('#g-a-bacheca'); if (b) b.addEventListener('click', () => esci(true));
     const o = $('#g-a-officina'); if (o) o.addEventListener('click', () => { p = null; mostra('officina'); });
+    const c = $('#g-collaudo-fine'); if (c) c.addEventListener('click', () => esci(true));
+  }
+  /* fine del collaudo: l'esito lo decide opz.collaudo (una volta sola), qui solo le parole */
+  function fineCollaudo() {
+    if (!p.esitoCollaudo) p.esitoCollaudo = opz.collaudo(p) || { ok: false, motivo: 'incompleto', riquadri: [] };
+    const e = p.esitoCollaudo, n = (e.riquadri || []).map(k => k + 1);
+    return `<div class="filetto pannello g-debrief">
+      <h3 id="g-fine" tabindex="-1">${e.ok ? 'Collaudo riuscito' : 'Il collaudo non vale'}</h3>
+      <p class="riquadro ${e.ok ? 'oliva' : 'ambra'}">${e.ok ? 'Hai aperto da solo tutte e nove le serrature: le tue risposte accompagneranno la stanza. Ora, nella scheda della stanza, puoi inviarla al docente. Se cambi qualcosa, il collaudo va rifatto.'
+        : n.length ? `${n.length === 1 ? 'Il riquadro ' + n[0] + ' l\'hai aperto' : 'I riquadri ' + n.join(', ') + ' li hai aperti'} con la soluzione: una serratura che non riesci ad aprire tu fermerà anche i compagni. Sistema ${n.length === 1 ? 'quel riquadro' : 'quei riquadri'} (indizi, consegna, spinte) e rifai il collaudo da capo.`
+        : 'Il collaudo non è finito: rifallo da capo e apri tutte e nove le serrature.'}</p>
+      <div class="riga-btn"><button class="btn primo" id="g-collaudo-fine">${ic('officina')}Torna all'officina</button></div>
+    </div>`;
   }
   function fineDebrief() {
     return `<div class="filetto pannello g-debrief">
@@ -2552,7 +2782,7 @@ const Gioco = (() => {
       ${opz.esempio ? `<div class="riquadro lago g-guida"><b>Riassunto.</b> In ogni riquadro hai cercato gli indizi nella vignetta, aperto una serratura
         (codice, parola, ordine, punto o carta) e letto il passo di Manzoni da cui nasceva l'indizio. In Officina puoi costruire una stanza così
         su un altro capitolo: decidi tu dove nascondere gli indizi e quanto aiutare chi gioca.</div>` : ''}
-      <div class="riga-btn"><button class="btn" id="g-a-bacheca">${ic('bacheca')}Torna alla bacheca</button>
+      <div class="riga-btn"><button class="btn" id="g-a-bacheca">${opz.ritorno === 'mie' ? ic('stanze') + 'Torna a Le mie stanze' : ic('bacheca') + 'Torna alla bacheca'}</button>
         ${opz.esempio ? `<button class="btn primo" id="g-a-officina">${ic('officina')}Vai all'officina</button>` : ''}</div>
     </div>`;
   }
@@ -2560,11 +2790,11 @@ const Gioco = (() => {
   /* ---------- uscire a metà: niente viene salvato ---------- */
   function esci(subito) {
     if (p && solo()) { const torna = opz.torna; p = null; if (torna) torna(); else mostra('officina'); return; }
-    if (subito || !p || p.fine) { p = null; mostra('bacheca'); return; }
-    const d = Modale.apri(`<h2>Uscire dalla stanza?</h2>
-      <p>Il gioco non salva nulla: rientrando, ${esc(proInFrase())} riparte dal riquadro 1.</p>
+    if (subito || !p || p.fine) { p = null; ritorno(); return; }
+    const d = Modale.apri(`<h2>${collaudo() ? 'Lasciare il collaudo?' : 'Uscire dalla stanza?'}</h2>
+      <p>${collaudo() ? 'Il collaudo resta da fare: per inviare la stanza dovrai rigiocarla da capo.' : `Il gioco non salva nulla: rientrando, ${esc(proInFrase())} riparte dal riquadro 1.`}</p>
       <div class="riga-btn"><button class="btn" data-chiudi data-autofocus>Resta nella stanza</button><button class="btn primo" id="g-esci-si">Esci</button></div>`);
-    d.querySelector('#g-esci-si').addEventListener('click', () => { p = null; mostra('bacheca'); });
+    d.querySelector('#g-esci-si').addEventListener('click', () => { p = null; ritorno(); });
   }
 
   function avvia() {
@@ -2599,7 +2829,7 @@ const Gioco = (() => {
    Testi dello studente sempre da esc() o textContent; nulla sul dispositivo.
    ===================================================================== */
 const Officina = (() => {
-  let st = null, sid = '', ver = 1, sv = nuovoSalvataggio(), dove = 'scheda', libro = null, nota = null;
+  let st = null, sid = '', ver = 1, sv = nuovoSalvataggio(), dove = 'scheda', libro = null, nota = null, rifiuto = null;
   let codiceVisto = false, volo = null, timer = 0, memo = {}, trascina = null, arma = false;
   const T = { hit: [], hitN: -1, cerca: '', sel: null, primo: null, tocchi: !('onselectionchange' in document), firme: [] };
   const L = CONFIG.LIMITI, LETTERE = 'ABC';
@@ -2648,11 +2878,13 @@ const Officina = (() => {
         <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`));
     }, { perche: 'Per salvare la bozza nell\'archivio serve un nickname', bottone: 'Comincia la stanza' }));
   }
-  /* apre una stanza nell'editor. o = { sid, v, ora (salvata alle, se viene dall'archivio), nota: { nota, rivedere } }.
-     Serve anche al Task 12 (Le mie stanze, versione 2). */
+  /* apre una stanza nell'editor. o = { sid, v, ora (salvata alle, se viene dall'archivio), nota: { nota, rivedere },
+     daSalvare (copia nuova, per la versione successiva: non è ancora nell'archivio, il primo giro la salva) }.
+     La usano anche Le mie stanze e la versione successiva (blocco Autore). */
   function apri(stanza, o = {}) {
     return Testo.capitolo(stanza.cap).then(d => {
-      libro = d; st = stanza; sid = o.sid; ver = o.v || 1; sv = nuovoSalvataggio(o.ora || ''); nota = o.nota || null;
+      libro = d; st = stanza; sid = o.sid; ver = o.v || 1; sv = nuovoSalvataggio(o.ora || ''); nota = o.nota || null; rifiuto = null;
+      if (o.daSalvare) modificato(sv);
       dove = 'scheda'; memo = {}; arma = false; trascina = null;
       T.hit = []; T.hitN = -1; T.cerca = ''; T.sel = null; T.primo = null;
       if (Modale.aperta) Modale.chiudi();
@@ -2747,6 +2979,8 @@ const Officina = (() => {
     const pro = st.pro && REPERTORIO[st.pro], cop = st.cop && REPERTORIO[st.cop];
     const riv = nota && nota.rivedere ? nota.rivedere.split('').map((x, k) => (x === '1' ? k + 1 : 0)).filter(Boolean) : [];
     return `<div class="of-scheda">
+      ${rifiuto && rifiuto.riquadro < 0 ? `<div class="riquadro ambra" role="alert"><b>Invio non riuscito.</b> ${esc(rifiuto.testo)}</div>` : ''}
+      ${rifiuto && rifiuto.riquadro >= 0 ? `<div class="riquadro ambra" role="alert"><b>Invio non riuscito.</b> Il motivo è sul riquadro ${rifiuto.riquadro + 1} (segnato nella striscia).</div>` : ''}
       ${nota ? `<div class="riquadro ambra"><b>Il docente te l'ha rimandata.</b> ${esc(nota.nota)}${riv.length ? `<br>Riquadri da rivedere: ${riv.join(', ')} (segnati nella striscia).` : ''}</div>` : ''}
       <div class="of-scheda-griglia">
         <section class="filetto pannello" aria-labelledby="of-t-scheda">
@@ -2769,7 +3003,8 @@ const Officina = (() => {
       </div>
       <div id="of-problemi"></div>
       <div class="riga-btn" style="margin-top:0">${azioni.map(a => `<button class="btn${a.primo ? ' primo' : ''}" id="${a.id}">${a.icona ? ic(a.icona) : ''}${esc(a.testo)}</button>`).join('')}
-        <button class="btn primo" data-riq="0">Vai al riquadro 1${ic('freccia')}</button></div>
+        <button class="btn${azioni.length ? '' : ' primo'}" data-riq="0">Vai al riquadro 1${ic('freccia')}</button></div>
+      ${azioni.map(a => `<p class="nota of-azione-nota" data-nota-azione="${a.id}" aria-live="polite"></p>`).join('')}
     </div>`;
   }
 
@@ -2783,6 +3018,7 @@ const Officina = (() => {
         <p class="nota of-vig-nota" id="of-vig-nota" aria-live="polite"></p>
       </div>
       <div class="of-modulo">
+        ${rifiuto && rifiuto.riquadro === k ? `<p class="riquadro ambra" role="alert"><b>Invio non riuscito.</b> ${esc(rifiuto.testo)}</p>` : ''}
         ${nota && nota.rivedere && nota.rivedere[k] === '1' ? '<p class="riquadro ambra"><b>Il docente chiede di rivedere questo riquadro.</b> La sua nota è nella scheda della stanza.</p>' : ''}
         ${indiziBox(k)}${serraturaBox(k)}${spinteBox(k)}${passoBox(k)}
         <div id="of-problemi"></div>
@@ -2938,7 +3174,7 @@ const Officina = (() => {
     }
     const celle = Array.from(s.children);
     [statoScheda].concat(st.r.map((q, k) => statoRiquadro(q, P.riquadri[k]))).forEach((x, i) => {
-      const b = celle[i], k = i - 1, riv = k >= 0 && nota && nota.rivedere && nota.rivedere[k] === '1', attuale = i === 0 ? dove === 'scheda' : dove === k;
+      const b = celle[i], k = i - 1, riv = k >= 0 && ((nota && nota.rivedere && nota.rivedere[k] === '1') || (rifiuto && rifiuto.riquadro === k)), attuale = i === 0 ? dove === 'scheda' : dove === k;
       b.className = 'of-cella' + (i === 0 ? ' of-cella-scheda' : '') + ' ' + x + (attuale ? ' qui' : '') + (riv ? ' rivedere' : '');
       b.setAttribute('aria-label', (i === 0 ? 'Scheda della stanza' : 'Riquadro ' + (k + 1)) + ', ' + NOMI[x] + (riv ? ', da rivedere' : ''));
       if (attuale) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
@@ -2953,6 +3189,14 @@ const Officina = (() => {
     }
     const pv = $('#of-prova');
     if (pv) { pv.disabled = P.riquadri[dove].length > 0; pv.title = pv.disabled ? 'Si prova quando il riquadro non ha più nulla da sistemare' : ''; }
+    // azioni registrate (collaudo, invio): acceso/spento e la riga che dice perché, a ogni modifica
+    azioni.forEach(a => {
+      const b = document.getElementById(a.id), n = $(`[data-nota-azione="${a.id}"]`);
+      if (!b || typeof a.stato !== 'function') return;
+      const x = a.stato(st, { sid, v: ver }) || {};
+      b.disabled = x.attiva === false;
+      if (n) { n.textContent = x.nota || ''; n.classList.toggle('ambra-testo', !!x.ambra); }
+    });
   }
   function cambiato() { modificato(sv); stato(); indicatore(); }
 
@@ -3237,13 +3481,17 @@ const Officina = (() => {
     });
   }
 
-  /* ---------- AGGANCIO PER IL TASK 12 (collaudo, invio, …): azioni registrate da fuori, senza allungare clic ----------
-     Officina.registraAzione({ id, testo, icona?, primo?, fai(stanza, { sid, v, salva }) }) aggiunge un pulsante alla riga
-     in fondo alla scheda della stanza (prima di «Vai al riquadro 1»); il clic su quel pulsante chiama fai con la stanza
-     aperta, il suo sid, la versione e salvaBozza (Promise<boolean>). id: minuscole, cifre e trattini, unico. */
+  /* ---------- azioni registrate da fuori (collaudo e invio, blocco Autore), senza allungare clic ----------
+     Officina.registraAzione({ id, testo, icona?, primo?, fai(stanza, { sid, v, salva, primaSalva }), stato?(stanza, { sid, v }) })
+     aggiunge un pulsante alla riga in fondo alla scheda della stanza (prima di «Vai al riquadro 1»); il clic chiama fai con la
+     stanza aperta, il suo sid, la versione, salvaBozza (Promise<boolean>) e primaSalva (mostra il codice prima di cambiare
+     schermata). stato, se c'è, si richiama a ogni modifica e restituisce { attiva, nota, ambra }: pulsante spento se
+     attiva === false, nota scritta sotto la riga. id: minuscole, cifre e trattini, unico; mai «of-…» (i pulsanti interni
+     dell'officina si chiamano così e clic guarda le azioni registrate prima del suo switch: un doppione li ruberebbe). */
   const azioni = [];
   function registraAzione(a) {
-    if (!a || !/^[a-z][a-z0-9-]*$/.test(String(a.id)) || typeof a.fai !== 'function' || azioni.some(x => x.id === a.id)) return false;
+    if (!a || !/^[a-z][a-z0-9-]*$/.test(String(a.id)) || /^of-/.test(a.id) || document.getElementById(a.id)
+      || typeof a.fai !== 'function' || azioni.some(x => x.id === a.id)) return false;
     azioni.push(a);
     if (st && dove === 'scheda' && $('#of-centro')) centro();
     return true;
@@ -3265,7 +3513,7 @@ const Officina = (() => {
     if (d.riq !== undefined) return vai(d.riq === 'scheda' ? 'scheda' : +d.riq);
     if (d.tipo) return cambiaTipo(d.tipo);
     const az = azioni.filter(x => x.id === b.id)[0];
-    if (az) return az.fai(st, { sid, v: ver, salva: salvaBozza });
+    if (az) return az.fai(st, { sid, v: ver, salva: salvaBozza, primaSalva });
     const k = dove;
     if (d.cartaInd !== undefined) { const i = +d.cartaInd; return scegliCarta(['personaggio', 'luogo'], 'La carta dell\'indizio ' + LETTERE[i], 'Chi trova l\'indizio ritrova la carta nel taccuino, con immagine e nome.', st.r[k].i[i].k, id => { st.r[k].i[i].k = id; cambiato(); centro(); }); }
     if (d.viaCarta !== undefined) { delete qui().i[+d.viaCarta].k; cambiato(); return centro(); }
@@ -3345,8 +3593,318 @@ const Officina = (() => {
     });
     addEventListener('resize', () => { if (schermoAttivo === 'officina') dimensionaVignetta($('#of-vig')); });
   }
-  return { avvia, apri, salva: salvaBozza, registraAzione, get stanza() { return st; },
+  /* il server ha rifiutato l'invio: il motivo in ambra sul riquadro indicato (k 0-8) o sulla scheda (k < 0); null lo toglie */
+  function segnala(x) { rifiuto = x && x.testo ? { riquadro: x.riquadro >= 0 && x.riquadro <= 8 ? x.riquadro : -1, testo: String(x.testo) } : null; if (st && $('#of-centro')) centro(); }
+  /* la stanza è partita (inviata al docente): l'officina la chiude, niente più salvataggi della bozza */
+  function chiudi() { st = null; sid = ''; nota = null; rifiuto = null; sv = nuovoSalvataggio(); if (schermoAttivo === 'officina') inizio(); }
+  return { avvia, apri, lascia, chiudi, segnala, salva: salvaBozza, registraAzione, get stanza() { return st; }, get sid() { return sid; }, get v() { return ver; },
     get stato() { return sv.inVolo ? 'in corso' : salvataOra() ? 'salvata' : 'non salvata'; } };
+})();
+
+/* =====================================================================
+   AUTORE — collaudo e invio, dentro l'officina (Officina.registraAzione). La logica pura è nel blocco AUTORE.
+   - «Collauda la stanza»: la stanza intera nel motore di gioco (Gioco.apri con opz.collaudo), da capo, senza archivio.
+     L'esito (registroCollaudo) resta in memoria per quella stanza e quella versione; ogni modifica lo fa decadere
+     (statoCollaudo confronta la fotografia) e «Invia» si spegne di nuovo.
+   - «Invia al docente»: solo con collaudo riuscito e nessun problema. Prima: difficoltà dichiarata, riquadro che fermerà
+     di più i compagni, per la versione 2 che cosa cambia e su quale dato (anche qui: si scelgono alla «Versione N» di
+     Le mie stanze, ma il dispositivo non ricorda nulla dopo una ricarica), lista di controllo dell'autore. Tutto nel deb.
+     Se lo script rifiuta il controllo, il motivo va in ambra sul riquadro che nomina (Officina.segnala).
+   - Dopo un invio riuscito il sid entra in S.mie (le giocate dell'autore non vanno all'archivio) e l'officina si chiude.
+   ===================================================================== */
+const Autore = (() => {
+  let collaudo = null;                 // registroCollaudo dell'ultimo collaudo, con aiuti = spinte + soluzioni chieste
+  const scelte = {};                   // 'sid~v' → { cambio, dato } della versione successiva (solo in memoria)
+  const chiave = (sid, v) => sid + '~' + v;
+  const fascia = d => d === 'facile' ? `da 0 a ${CONFIG.FASCE[0]} aiuti` : d === 'media' ? `da ${CONFIG.FASCE[0] + 1} a ${CONFIG.FASCE[1]} aiuti` : `${CONFIG.FASCE[1] + 1} aiuti o più`;
+
+  function statoCollauda(st) {
+    const n = problemiStanza(stanzaPulita(st)).length;
+    return n ? { attiva: false, nota: `Il collaudo si fa quando la stanza non ha più nulla da sistemare (${n === 1 ? 'resta 1 problema' : 'restano ' + n + ' problemi'}).` } : { attiva: true };
+  }
+  function statoInvio(st, o) {
+    if (!Rete.attiva) return { attiva: false, nota: 'Modalità prova: senza l\'archivio della scuola la stanza non si invia.', ambra: true };
+    const c = statoCollaudo(collaudo, st, o.sid, o.v);
+    if (c === 'decaduto') return { attiva: false, nota: 'Hai cambiato la stanza dopo il collaudo: rifallo da capo, poi potrai inviarla.', ambra: true };
+    if (c === 'non riuscito') return { attiva: false, nota: 'Il collaudo non vale: qualche riquadro l\'hai aperto con la soluzione. Sistemalo e rifai il collaudo.', ambra: true };
+    if (c === 'da fare') return { attiva: false, nota: 'Per inviarla al docente gioca prima la tua stanza da capo: «Collauda la stanza».' };
+    if (problemiStanza(stanzaPulita(st)).length) return { attiva: false, nota: 'Sistema i problemi della stanza prima di inviarla.', ambra: true };
+    return { attiva: true, nota: 'Collaudo riuscito: puoi inviarla al docente.' };
+  }
+  function collauda(st, o) {
+    if (problemiStanza(stanzaPulita(st)).length) return;
+    const pulita = stanzaPulita(st);
+    o.primaSalva(() => Gioco.apri(pulita, {
+      collaudo: p => { const r = riepilogo(p); collaudo = registroCollaudo(p, o.sid, o.v); collaudo.aiuti = r.spinte + r.soluzioni; return collaudo; },
+      torna: () => mostra('officina'),
+    }));
+  }
+
+  const chip = (tipo, nome, valore, testo, scelto, extra = '') => `<label class="g-chip"><input type="${tipo}" name="${nome}" value="${esc(valore)}"${scelto ? ' checked' : ''}><span>${testo}${extra}</span></label>`;
+  /* le domande della versione successiva (anche nella finestra della «Versione N» di Le mie stanze) */
+  function domandeVersione(pre) {
+    return `<fieldset><legend>Che cosa cambi in questa versione?</legend><div class="g-scelte">${CAMBI.map(([v, t]) => chip('checkbox', 'cambio', v, esc(t), pre.cambio.indexOf(v) >= 0)).join('')}</div></fieldset>
+      <fieldset><legend>Su quale dato dei compagni ti basi?</legend><div class="g-scelte">${BASI.map(([v, t]) => chip('checkbox', 'dato', v, esc(t), pre.dato.indexOf(v) >= 0)).join('')}</div></fieldset>`;
+  }
+  const spuntati = (d, nome) => $$(`input[name="${nome}"]:checked`, d).map(x => x.value);
+
+  function invia(st, o) {
+    if (statoInvio(st, o).attiva === false) return;
+    // la bozza prima (al primo salvataggio mostra il codice personale), poi le domande
+    o.salva().then(() => finestra(st, o), () => finestra(st, o));
+  }
+  function finestra(st, o) {
+    const sid = o.sid, v = o.v, pre = scelte[chiave(sid, v)] || { cambio: [], dato: [] }, a = collaudo.aiuti || 0;
+    const nove = Array.from({ length: 9 }, (_, i) => i + 1);
+    const d = Modale.apri(`<h2>Invia la stanza al docente</h2>
+      <p class="riquadro oliva"><b>Collaudo riuscito.</b> ${!a ? 'Nel collaudo non hai chiesto aiuti.' : a === 1 ? 'Nel collaudo hai chiesto 1 aiuto.' : `Nel collaudo hai chiesto ${a} aiuti, tra spinte e soluzioni.`}</p>
+      <form class="iv-form" id="iv-form" novalidate>
+        <fieldset><legend>Quanto è difficile, secondo te?</legend>
+          <div class="g-scelte">${DIFFICOLTA.map(x => chip('radio', 'diff', x, x, false, `<small>${fascia(x)}</small>`)).join('')}</div>
+          <p class="nota">Aiuti = spinte e soluzioni chieste in tutta la stanza, in media da chi arriva all'uscita. I dati dei compagni diranno se la previsione era giusta.</p></fieldset>
+        <fieldset><legend>Quale riquadro fermerà di più i compagni?</legend>
+          <div class="g-scelte">${nove.map(n => chip('radio', 'inciampo', String(n), String(n), false)).join('')}</div></fieldset>
+        ${v > 1 ? domandeVersione(pre) : ''}
+        <fieldset><legend>La lista di controllo dell'autore</legend>
+          <ul class="iv-lista">${LISTA_AUTORE.map((t, i) => `<li><label><input type="checkbox" name="lista" value="${i}"><span>${esc(t)}</span></label></li>`).join('')}</ul></fieldset>
+        <div id="iv-esito" aria-live="polite"></div>
+        <div class="riga-btn" style="margin-top:0"><button class="btn" type="button" data-chiudi>Annulla</button>
+          <button class="btn primo" type="submit" id="iv-invia">Invia al docente${ic('freccia')}</button></div>
+      </form>`, { larga: true });
+    const f = d.querySelector('#iv-form'), esito = d.querySelector('#iv-esito'), bottone = d.querySelector('#iv-invia');
+    const di = (testo, tipo) => { esito.innerHTML = ''; const p = document.createElement('p'); p.className = 'riquadro ' + tipo; p.textContent = testo; esito.appendChild(p); };
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const diff = spuntati(f, 'diff')[0] || '', inciampo = +(spuntati(f, 'inciampo')[0] || 0);
+      const cambio = spuntati(f, 'cambio'), dato = spuntati(f, 'dato'), lista = spuntati(f, 'lista').length;
+      const manca = [];
+      if (!diff) manca.push('la difficoltà');
+      if (!inciampo) manca.push('il riquadro che fermerà di più i compagni');
+      if (v > 1 && !cambio.length) manca.push('che cosa cambi');
+      if (v > 1 && !dato.length) manca.push('il dato su cui ti basi');
+      if (lista < LISTA_AUTORE.length) manca.push('le voci della lista di controllo da spuntare (' + (LISTA_AUTORE.length - lista) + ')');
+      if (manca.length) return di('Prima di inviare manca: ' + manca.join(', ') + '.', 'ambra');
+      if (v > 1) scelte[chiave(sid, v)] = { cambio, dato };
+      // il collaudo deve essere ancora quello di questa stanza (la finestra non lascia cambiare nulla, ma si ricontrolla)
+      if (!puoInviare(collaudo, st, sid, v)) return di('La stanza è cambiata dopo il collaudo: rifallo da capo prima di inviarla.', 'ambra');
+      const par = paramInvio(st, sid, v, S.codice, pulisciNick(S.nick), diff, collaudo.scia, codificaDeb({ inciampo, cambio, dato }));
+      if (par.errore) return di(erroreInvio({ errore: par.errore }).testo, 'ambra');
+      bottone.disabled = true; di('Invio la stanza…', 'lago');
+      Rete.jsonp(par, 20000).catch(() => null).then(r => {
+        bottone.disabled = false;
+        if (r && r.ok) {
+          if (S.mie.indexOf(sid) < 0) S.mie.push(sid);
+          collaudo = null; delete scelte[chiave(sid, v)];
+          Officina.chiudi();
+          Modale.apri(`<h2>Stanza inviata</h2>
+            <p class="riquadro oliva"><b>Il docente riceve un avviso e la pubblicherà dopo averla letta.</b> Se c'è qualcosa da sistemare te la rimanda con una nota: la trovi in Le mie stanze.</p>
+            <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>${ic('stanze')}Vai a Le mie stanze</button></div>`, { alChiudi: () => mostra('mie') });
+          return;
+        }
+        const x = erroreInvio(r);
+        if (r && r.errore === 'controllo') Officina.segnala(x);
+        if (!document.contains(esito)) return;
+        di(x.testo + (x.riquadro >= 0 ? ` Il motivo resta segnato sul riquadro ${x.riquadro + 1}.` : ''), 'ambra');
+      });
+    });
+  }
+
+  /* «Versione N» da Le mie stanze: le due scelte, poi la copia nell'officina */
+  function versione(r) {
+    const nuova = r.v + 1;
+    const d = Modale.apri(`<h2>Versione ${nuova} di «${esc(r.titolo || 'stanza senza titolo')}»</h2>
+      <p>Una versione nuova nasce da una scelta: che cosa cambi e su quale dato dei compagni ti basi. Poi l'officina apre una copia della stanza.
+        ${r.stato === 'approvato' ? `La versione ${r.v} resta in bacheca finché il docente non approva la ${nuova}.` : ''}</p>
+      <form class="iv-form" id="vn-form" novalidate>${domandeVersione({ cambio: [], dato: [] })}
+        <div id="vn-esito" aria-live="polite"></div>
+        <div class="riga-btn" style="margin-top:0"><button class="btn" type="button" data-chiudi>Annulla</button>
+          <button class="btn primo" type="submit">${ic('officina')}Apri la copia nell'officina</button></div></form>`, { larga: true });
+    const f = d.querySelector('#vn-form');
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const cambio = spuntati(f, 'cambio'), dato = spuntati(f, 'dato');
+      if (!cambio.length || !dato.length) {
+        d.querySelector('#vn-esito').innerHTML = `<p class="riquadro ambra">Scegli ${!cambio.length && !dato.length ? 'che cosa cambi e su quale dato ti basi' : !cambio.length ? 'che cosa cambi' : 'su quale dato ti basi'}: almeno una voce.</p>`;
+        return;
+      }
+      const c = copiaVersione(r);
+      if (!c) { d.querySelector('#vn-esito').innerHTML = '<p class="riquadro ambra">Questa stanza non si riesce a leggere: è rovinata. Avvisa il docente.</p>'; return; }
+      Modale.chiudi();
+      Officina.lascia(() => Bacheca.conFirma(() => {
+        scelte[chiave(c.sid, c.v)] = { cambio, dato };
+        Officina.apri(c.stanza, { sid: c.sid, v: c.v, daSalvare: true })
+          .then(() => avviso(`Versione ${c.v}: cambia ${cambio.map(x => CAMBI.filter(y => y[0] === x)[0][1]).join(', ')}, poi collaudala e inviala.`, 5000))
+          .catch(() => Modale.apri(`<h2>Versione ${c.v}</h2><p class="riquadro ambra">Il testo del capitolo non si è caricato: controlla la rete e riprova.</p>
+            <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`));
+      }, { perche: 'Per salvare la bozza nell\'archivio serve un nickname', bottone: 'Apri la copia' }));
+    });
+  }
+
+  function avvia() {
+    Officina.registraAzione({ id: 'au-collauda', testo: 'Collauda la stanza', icona: 'gioca', stato: statoCollauda, fai: collauda });
+    Officina.registraAzione({ id: 'au-invia', testo: 'Invia al docente', icona: 'freccia', primo: true, stato: statoInvio, fai: invia });
+  }
+  return { avvia, versione };
+})();
+
+/* =====================================================================
+   LE MIE STANZE — tutte le righe del codice personale in uso (azione autore, JSONP), divise da gruppiMie:
+   bozze · da rivedere (nota del docente, riquadri segnati evidenziati nell'officina) · in attesa · in bacheca (con «Gioca»
+   per provarla come la vedono i compagni, senza mandare dati) · tolte dal docente · da ricontrollare (revisione del capitolo
+   superata). Su ogni scheda: copertina, titolo, capitolo, stato, badge «Taratura riuscita». Dati dopo CONFIG.GIOCATE_PER_DATI
+   giocate; «Versione N» dalle stanze approvate o nascoste. Testi dal server: rigaAutore, poi esc()/textContent.
+   ===================================================================== */
+const Mie = (() => {
+  let righe = [], stato = 'vuoto', giro = 0, gruppi = null, elenco = [];
+  const corpo = () => $('#mie-corpo');
+  const GRUPPI = [['rivedere', 'Da rivedere'], ['bozze', 'Bozze'], ['attesa', 'In attesa del docente'], ['bacheca', 'In bacheca'],
+    ['ricontrollare', 'Da ricontrollare'], ['nascoste', 'Tolte dalla bacheca'], ['precedenti', 'Versioni precedenti']];
+  const STATI = { bozza: ['bozza', ''], attesa: ['in attesa del docente', 'lago'], rivedere: ['da rivedere', ''], approvato: ['in bacheca', 'oliva'], nascosto: ['tolta dal docente', ''] };
+  const MODIFICABILI = ['bozza', 'rivedere'];
+
+  function carica() {
+    if (!Rete.attiva) { stato = 'prova'; return disegna(); }
+    stato = 'carico'; disegna();
+    const g = ++giro;
+    Rete.jsonp({ action: 'autore', codice: S.codice }, 15000).then(x => {
+      if (g !== giro) return;
+      if (!x || !x.ok || !Array.isArray(x.stanze)) { stato = x && x.errore === 'codice' ? 'codice' : 'errore'; return disegna(); }
+      righe = x.stanze.map(rigaAutore).filter(Boolean);
+      righe.forEach(r => { if (S.mie.indexOf(r.sid) < 0) S.mie.push(r.sid); });      // stanze sue: le sue giocate non contano
+      stato = 'pronta'; disegna();
+    }).catch(() => { if (g === giro) { stato = 'errore'; disegna(); } });
+  }
+
+  function testa() {
+    return `<div class="mie-testa filetto pannello"><div><h2>Le tue stanze</h2>
+        <p class="nota">Firmate con il codice personale <b>${esc(codiceLeggibile(S.codice))}</b>. Il gioco non ricorda nulla su questo dispositivo: dopo una ricarica riscrivi il tuo codice.</p></div>
+      <div class="riga-btn"><button class="btn" id="mie-codice">${ic('chiave')}Ne ho già uno</button>${Rete.attiva ? `<button class="btn" id="mie-aggiorna">Aggiorna</button>` : ''}</div></div>`;
+  }
+  function disegna() {
+    let dentro = '';
+    if (stato === 'prova') dentro = '<p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> Le stanze si ritrovano solo quando l\'archivio della scuola è collegato.</p>';
+    else if (stato === 'carico') dentro = '<p class="riquadro lago" role="status">Cerco le stanze firmate con il tuo codice…</p>';
+    else if (stato === 'codice') dentro = '<p class="riquadro ambra">L\'archivio non riconosce questo codice. Riscrivilo con «Ne ho già uno».</p>';
+    else if (stato === 'errore') dentro = '<div class="riquadro ambra"><p><b>L\'archivio non risponde.</b> Controlla la rete e riprova.</p><div class="riga-btn" style="margin-top:8px"><button class="btn piccolo" id="mie-riprova">Riprova</button></div></div>';
+    else if (stato === 'pronta' && !righe.length) dentro = `<p class="riquadro lago">Con questo codice non c'è ancora nessuna stanza. ${S.ritrovato ? '' : 'Se ne hai già uno, scrivilo con «Ne ho già uno»; altrimenti comincia in Officina.'}</p>
+      <div class="riga-btn" style="justify-content:flex-start"><button class="btn primo" data-vai="officina">${ic('officina')}Vai all'officina</button></div>`;
+    else if (stato === 'pronta') {
+      gruppi = gruppiMie(righe); elenco = [];
+      dentro = GRUPPI.filter(([k]) => gruppi[k].length).map(([k, nome]) => `<section class="mie-gruppo" aria-labelledby="mie-g-${k}">
+        <h2 id="mie-g-${k}">${nome} <span>(${gruppi[k].length})</span></h2>
+        <ul class="mie-schede">${gruppi[k].map(scheda).join('')}</ul></section>`).join('');
+    }
+    corpo().innerHTML = testa() + dentro;
+  }
+  function scheda(r) {
+    const i = elenco.push(r) - 1, st = decodificaStanza(r.dati);
+    const cop = st && typeof st.cop === 'string' && REPERTORIO[st.cop] && REPERTORIO[st.cop].tipo === 'scenario' ? REPERTORIO[st.cop] : null;
+    const fondo = cop ? cop.img : `vignette/${String(r.cap).padStart(2, '0')}/1.webp`;
+    const vecchia = sostituita(righe, r), [nomeStato, tono] = vecchia ? ['sostituita da una versione nuova', ''] : STATI[r.stato], riv = r.rivedere.split('').map((x, k) => (x === '1' ? k + 1 : 0)).filter(Boolean);
+    const dati = (r.stato === 'approvato' || r.stato === 'nascosto') ? datiStanza(r) : null;
+    const extra = [];
+    if (r.stato === 'attesa') extra.push('<p class="riquadro lago">Il docente riceve un avviso e la pubblicherà dopo averla letta.</p>');
+    if (r.nota && (r.stato === 'rivedere' || r.stato === 'bozza')) extra.push(`<p class="riquadro ambra"><b>Nota del docente.</b> ${esc(r.nota)}${riv.length ? `<br>Riquadri da rivedere: ${riv.join(', ')}.` : ''}</p>`);
+    if (r.stato === 'nascosto') extra.push('<p class="nota">Il docente l\'ha tolta dalla bacheca: per riproporla crea la versione successiva.</p>');
+    if (r.superata) extra.push('<p class="riquadro ambra">Il testo o la tavola del capitolo sono stati rivisti: ricontrolla estratto, passi e indizi.' + (r.stato === 'approvato' ? ' Intanto la stanza non è in bacheca.' : '') + '</p>');
+    if (dati && !dati.pronti) extra.push(`<p class="nota">I dati dei compagni arrivano dopo ${CONFIG.GIOCATE_PER_DATI} giocate: finora ${!r.giocate ? 'nessuna giocata' : r.giocate === 1 ? '1 giocata' : r.giocate + ' giocate'}.</p>`);
+    const az = [];
+    if (MODIFICABILI.indexOf(r.stato) >= 0) az.push(`<button class="btn piccolo primo" data-mie="apri" data-i="${i}">${ic('officina')}${r.stato === 'rivedere' || r.nota ? 'Correggi nell\'officina' : 'Apri nell\'officina'}</button>`);
+    if (r.stato === 'approvato' && !r.superata && !vecchia) az.push(`<button class="btn piccolo" data-mie="gioca" data-i="${i}">${ic('gioca')}Gioca</button>`);
+    if (dati && dati.pronti) az.push(`<button class="btn piccolo" data-mie="dati" data-i="${i}">Dati</button>`);
+    if (puoVersione(righe, r)) az.push(`<button class="btn piccolo" data-mie="versione" data-i="${i}">${ic('penna')}Versione ${r.v + 1}</button>`);
+    return `<li class="mie-scheda filetto"><img class="mie-cop" src="${esc(fondo)}" alt="" loading="lazy" decoding="async">
+      <div class="mie-dentro">
+        <p class="nota">Capitolo ${romano(r.cap)} · versione ${r.v}${r.giocate ? ' · ' + (r.giocate === 1 ? '1 giocata' : r.giocate + ' giocate') : ''}</p>
+        <h3>${esc(r.titolo.trim() || 'Stanza senza titolo')}</h3>
+        <p class="ba-badges"><span class="ba-badge${tono ? ' ' + tono : ''}">${nomeStato}</span>${r.diff ? `<span class="ba-badge">Difficoltà dichiarata: ${esc(r.diff)}</span>` : ''}${r.tarata ? '<span class="ba-badge lago">Taratura riuscita</span>' : ''}</p>
+        ${extra.join('')}
+        ${az.length ? `<div class="riga-btn">${az.join('')}</div>` : ''}
+      </div></li>`;
+  }
+
+  function apriInOfficina(r) {
+    const s = completaStanza(decodificaStanza(r.dati));
+    if (!s) return avviso('Questa stanza non si riesce a leggere: è rovinata. Avvisa il docente.', 5000);
+    const nuovaRev = r.superata && s.rev !== CAPITOLI[s.cap].rev;
+    if (nuovaRev) s.rev = CAPITOLI[s.cap].rev;           // si ricontrolla sulla revisione attuale del capitolo
+    const o = { sid: r.sid, v: r.v, ora: r.salvato ? oraMinuti(new Date(r.salvato)) : '', daSalvare: nuovaRev,
+      nota: r.nota ? { nota: r.nota, rivedere: r.rivedere } : null };
+    Officina.lascia(() => Bacheca.conFirma(() => {
+      Officina.apri(s, o).then(() => avviso(r.nota ? 'I riquadri da rivedere sono segnati nella striscia.' : 'Stanza aperta: continua da dove eri rimasto.'))
+        .catch(() => Modale.apri(`<h2>Officina</h2><p class="riquadro ambra">Il testo del capitolo non si è caricato: controlla la rete e riprova.</p>
+          <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`));
+    }, { perche: 'Per salvare la bozza nell\'archivio serve un nickname', bottone: 'Apri la stanza' }));
+  }
+  /* «Gioca»: la stanza approvata come la vedono i compagni, ma senza mandare dati (registra false, mia) */
+  function gioca(r) {
+    const st = decodificaStanza(r.dati);
+    if (!stanzaGiocabile(st, r.cap)) return avviso('Questa stanza non si riesce a giocare: è rovinata. Avvisa il docente.', 5000);
+    Bacheca.conFirma(() => Gioco.apri(st, { autore: r.nick, diff: r.diff, mia: true, registra: false, ritorno: 'mie' }));
+  }
+
+  /* ---------- Dati ---------- */
+  const barra = (n, max, tono) => `<span class="barra${tono ? ' ' + tono : ''}" aria-hidden="true"><span style="width:${max ? Math.round(n / max * 100) : 0}%"></span></span>`;
+  const elencoRiq = a => a.map(k => k + 1).join(' e ');
+  function datiVista(r) {
+    const d = datiStanza(r), R = d.riquadri, max = f => Math.max(1, ...R.map(f));
+    const mA = max(x => x.abbandoni), mE = max(x => x.errori), mS = max(x => x.spinte + x.soluzioni), mR = max(x => x.ripensato), mV = max(x => x.riuscito);
+    const pct = d.giocate ? Math.round(d.uscite / d.giocate * 100) : 0;
+    const righeTab = R.map((x, k) => `<tr class="${d.inciampo.indexOf(k) >= 0 ? 'inciampo' : ''}${d.piuRiusciti.indexOf(k) >= 0 ? ' riuscito' : ''}">
+      <th scope="row">${k + 1}${k === d.previsto ? ' <span class="ba-badge">previsto</span>' : ''}</th><td class="n">${x.aperture}</td>
+      <td class="n">${barra(x.abbandoni, mA, 'ambra')}${x.abbandoni}</td><td class="n">${barra(x.errori, mE, 'ambra')}${x.errori}</td>
+      <td class="n">${barra(x.spinte + x.soluzioni, mS)}${x.spinte} · ${x.soluzioni}</td>
+      <td class="n">${barra(x.ripensato, mR)}${x.ripensato}</td><td class="n">${barra(x.riuscito, mV, 'oliva')}${x.riuscito}</td></tr>`).join('');
+    const P = d.pareri, mP = Math.max(1, P.f, P.g, P.d), mB = Math.max(1, ...d.sblocchi.map(x => x.n));
+    const previsione = d.previsto < 0 ? 'Per questa versione non c\'è una previsione dell\'inciampo.'
+      : !d.inciampo.length ? `Avevi previsto il riquadro ${d.previsto + 1}; finora nessun riquadro ha fermato i compagni.`
+      : `Avevi previsto il riquadro ${d.previsto + 1}. ${d.inciampo.length === 1 ? 'Il riquadro' : 'I riquadri'} con più abbandoni ed errori: ${elencoRiq(d.inciampo)}.`;
+    corpo().innerHTML = `<div class="dati">
+      <div class="dati-testa"><div><p class="nota">Capitolo ${romano(r.cap)} · versione ${r.v}${r.diff ? ' · difficoltà dichiarata: ' + esc(r.diff) : ''}</p>
+        <h2 id="mie-t-dati" tabindex="-1">Dati di «${esc(r.titolo || 'stanza senza titolo')}»</h2></div>
+        <div class="riga-btn" style="margin-top:0"><button class="btn" id="mie-indietro">${ic('indietro')}Le mie stanze</button>
+          ${puoVersione(righe, r) ? `<button class="btn primo" id="mie-versione">${ic('penna')}Versione ${r.v + 1}</button>` : ''}</div></div>
+      <ul class="dati-numeri">
+        <li class="filetto"><b>${d.giocate}</b><span>${d.giocate === 1 ? 'giocata' : 'giocate'} (chi è entrato)</span></li>
+        <li class="filetto"><b>${d.uscite}</b><span>${d.uscite === 1 ? 'uscita' : 'uscite'}: ${pct}% di chi è entrato</span></li>
+        <li class="filetto"><b>${d.aiutiMedi === null ? '–' : String(d.aiutiMedi).replace('.', ',')}</b><span>aiuti in media a chi esce${d.diffReale ? ' (fascia ' + d.diffReale + ')' : ''}</span></li>
+        <li class="filetto"><b>${d.tarata ? 'Sì' : 'Non ancora'}</b><span>${d.tarata ? '<span class="ba-badge lago">Taratura riuscita</span>' : `taratura: servono ${CONFIG.GIOCATE_PER_DATI} uscite, metà di chi entra, aiuti nella fascia dichiarata`}</span></li>
+      </ul>
+      <section class="filetto pannello" aria-labelledby="mie-t-riq"><h3 id="mie-t-riq">Riquadro per riquadro</h3>
+        <p class="nota">Abbandoni = chi ha aperto il riquadro prima (per il primo: chi è entrato) ma non questo. In ambra il riquadro con più abbandoni ed errori; con il filo verde il più riuscito secondo i compagni.</p>
+        <div style="overflow-x:auto"><table class="dati-tab"><thead><tr><th scope="col">Riquadro</th><th scope="col">Aperto da</th><th scope="col">Abbandoni</th><th scope="col">Errori</th>
+          <th scope="col">Spinte · soluzioni</th><th scope="col">Ci ha fatto ripensare</th><th scope="col">Più riuscito</th></tr></thead><tbody>${righeTab}</tbody></table></div>
+      </section>
+      <div class="dati-due">
+        <section class="filetto pannello" aria-labelledby="mie-t-prev"><h3 id="mie-t-prev">Previsione e realtà</h3>
+          <p class="riquadro ${d.centrata ? 'oliva' : 'lago'}" style="margin-top:8px">${previsione}${d.previsto >= 0 && d.inciampo.length ? (d.centrata ? ' <b>Previsione centrata.</b>' : ' <b>Previsione da rivedere.</b>') : ''}</p>
+          <p style="margin-top:10px">Riquadro più riuscito: <b>${d.piuRiusciti.length ? elencoRiq(d.piuRiusciti) : 'non ancora votato'}</b>.</p></section>
+        <section class="filetto pannello" aria-labelledby="mie-t-pareri"><h3 id="mie-t-pareri">Pareri</h3>
+          <p class="nota">Rispetto alla difficoltà dichiarata${r.diff ? ' (' + esc(r.diff) + ')' : ''}, la stanza è stata…</p>
+          <ul class="dati-righe">${PARERI.map(([, t, l]) => `<li><span>${esc(t)}</span><b>${P[l]}</b>${barra(P[l], mP)}</li>`).join('')}</ul></section>
+        <section class="filetto pannello" aria-labelledby="mie-t-sbl"><h3 id="mie-t-sbl">Che cosa li ha sbloccati</h3>
+          <ul class="dati-righe">${d.sblocchi.map(x => `<li><span>${esc(x.testo)}</span><b>${x.n}</b>${barra(x.n, mB)}</li>`).join('')}</ul></section>
+      </div></div>`;
+    $('#mie-indietro').onclick = () => { disegna(); $('#s-mie .corpo').scrollTop = 0; };
+    const v = $('#mie-versione'); if (v) v.onclick = () => Autore.versione(r);
+    $('#s-mie .corpo').scrollTop = 0;
+    $('#mie-t-dati').focus({ preventScroll: true });
+  }
+
+  function avvia() {
+    corpo().addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.id === 'mie-codice') return Menu.codicePersonale(carica);
+      if (b.id === 'mie-aggiorna' || b.id === 'mie-riprova') return carica();
+      const r = b.dataset.mie && elenco[+b.dataset.i]; if (!r) return;
+      if (b.dataset.mie === 'apri') return apriInOfficina(r);
+      if (b.dataset.mie === 'gioca') return gioca(r);
+      if (b.dataset.mie === 'dati') return datiVista(r);
+      if (b.dataset.mie === 'versione') return Autore.versione(r);
+    });
+    document.addEventListener('schermo', e => { if (e.detail === 'mie') carica(); });
+  }
+  return { avvia, carica };
 })();
 
 /* =====================================================================
@@ -3360,6 +3918,8 @@ const Officina = (() => {
   Gioco.avvia();
   Bacheca.avvia();
   Officina.avvia();
+  Autore.avvia();
+  Mie.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
   $('#b-entra').addEventListener('click', () => mostra('menu'));
