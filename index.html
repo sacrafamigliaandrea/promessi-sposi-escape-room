@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promessi Sposi Escape Room</title>
+</head>
+<body>
+<script>
+'use strict';
+/* ---------- CONFIG: le leve del progetto (sezione 12 del design). Il blocco è letto anche dalle prove. ---------- */
+/*CONFIG-INIZIO*/
+const CONFIG = {
+  TITOLO: 'Promessi Sposi Escape Room',
+  CREDITO: '',
+  URL_SCRIPT: '',                 // indirizzo dell'app web di Apps Script (vuoto = modalità senza archivio condiviso)
+  CAPITOLI_APERTI: 'tutti',
+  TESTO_AL_GIOCATORE: 'apertura',
+  RAGGIO_INDIZIO: 70,             // area sensibile di un indizio sulla vignetta, in unità 0-1000
+  BOZZA_OGNI_SECONDI: 60,
+  GIOCATE_PER_DATI: 5,
+  PUNTI: { serratura: 1, uscita: 1, parere: 2, approvata: 40, versione2: 20, taratura: 30 },
+  TOLLERANZA_PUNTO: 20,           // margine aggiunto al raggio di una serratura "punto"
+  FASCE: [3, 8],                  // aiuti medi per uscita: 0-3 facile · 4-8 media · 9 e oltre difficile
+  LIMITI: { indiziMin: 9, indiziMax: 18, perRiquadro: [1, 3], frammento: 80, consegna: 120, spinta: 100, cartellino: 24,
+            carte: [3, 5], codice: [2, 4], parola: [2, 16], tipoMax: 3, passoMax: 600, titolo: [3, 32], raggio: [30, 150],
+            missione: [10, 140], estratto: [80, 900], dati: 9000, richiesta: 10500 },
+};
+/*CONFIG-FINE*/
+
+/* ---------- CAPITOLI: testo e vignette per capitolo (generato dal Task 5) ---------- */
+/*CAPITOLI-INIZIO*/
+const CAPITOLI = {};
+/*CAPITOLI-FINE*/
+
+/* ---------- REPERTORIO: catalogo delle carte, id -> { nome, ruolo, tipo } (generato dal Task 5) ---------- */
+/*REPERTORIO-INIZIO*/
+const REPERTORIO = {};
+/*REPERTORIO-FINE*/
+
+/* ---------- REGOLE: JavaScript puro, niente DOM. Lo stesso identico blocco gira nel gioco e in Apps Script (V8). ----------
+   Vincoli di portabilità (Apps Script non ha TextEncoder, TextDecoder, btoa, atob, window, document, crypto):
+   - UTF-8 e base64url sono scritti a mano; la decodifica usa un ciclo, MAI String.fromCharCode.apply (stack overflow su Safari);
+   - crypto compare solo dentro nuovoCodice (che serve solo al client) e mai al caricamento;
+   - normalize('NFD') c'è anche in V8. */
+/*REGOLE-INIZIO*/
+/* ----- parole e serrature ----- */
+function normalizzaParola(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[\s'’‘`´\-–—.]/g, '');
+}
+const DISTANZA = (a, b, c, d) => Math.sqrt((a - c) * (a - c) + (b - d) * (b - d));
+/* risposta: codice e parola = testo digitato · ordine = indici nell'ordine scelto ('021') · punto = 'x.y' · carta = id */
+function apre(serratura, risposta) {
+  try {
+    if (!serratura || typeof risposta !== 'string') return false;
+    const v = serratura.v;
+    switch (serratura.t) {
+      case 'c': { const a = risposta.replace(/\s/g, ''); return a !== '' && a === String(v).replace(/\s/g, ''); }
+      case 'p': { const a = normalizzaParola(risposta); return a !== '' && a === normalizzaParola(v); }
+      case 'o': {
+        if (!Array.isArray(v)) return false;
+        let giusto = ''; for (let i = 0; i < v.length; i++) giusto += i;
+        const a = risposta.replace(/\s/g, ''); return a !== '' && a === giusto;
+      }
+      case 'u': {
+        const m = /^\s*(\d+)\.(\d+)\s*$/.exec(risposta);
+        return !!m && DISTANZA(+m[1], +m[2], v.x, v.y) <= v.r + CONFIG.TOLLERANZA_PUNTO;
+      }
+      case 'k': return risposta.trim() !== '' && risposta.trim() === v;
+    }
+  } catch (e) {}
+  return false;
+}
+
+/* ----- codifica: JSON -> UTF-8 -> base64url, tutto a mano ----- */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function utf8Byte(testo) {
+  const b = [];
+  for (let i = 0; i < testo.length; i++) {
+    let c = testo.charCodeAt(i);
+    if (c >= 0xD800 && c < 0xDC00 && i + 1 < testo.length) {
+      const d = testo.charCodeAt(i + 1);
+      if (d >= 0xDC00 && d < 0xE000) { c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00); i++; }
+    }
+    if (c >= 0xD800 && c < 0xE000) c = 0xFFFD;            // metà di una coppia: carattere di sostituzione
+    if (c < 0x80) b.push(c);
+    else if (c < 0x800) b.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0x10000) b.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else b.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return b;
+}
+function utf8Testo(b) {
+  let t = '';
+  for (let i = 0; i < b.length;) {
+    const c = b[i];
+    let n = c < 0x80 ? 0 : c >= 0xC2 && c < 0xE0 ? 1 : c >= 0xE0 && c < 0xF0 ? 2 : c >= 0xF0 && c < 0xF5 ? 3 : -1;
+    let cp = n === 0 ? c : n === 1 ? c & 31 : n === 2 ? c & 15 : c & 7;
+    if (n < 0) { t += '\uFFFD'; i++; continue; }
+    let buono = true;
+    for (let j = 1; j <= n; j++) { const x = b[i + j]; if (x === undefined || (x & 192) !== 128) { buono = false; break; } cp = (cp << 6) | (x & 63); }
+    if (!buono) { t += '�'; i++; continue; }
+    i += n + 1;
+    if (cp >= 0x10000) { cp -= 0x10000; t += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 1023)); }
+    else t += String.fromCharCode(cp);
+  }
+  return t;
+}
+function codificaStanza(oggetto) {
+  const b = utf8Byte(JSON.stringify(oggetto));
+  let o = '';
+  for (let i = 0; i < b.length; i += 3) {
+    const n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0);
+    o += B64[n >> 18] + B64[(n >> 12) & 63];
+    if (i + 1 < b.length) o += B64[(n >> 6) & 63];
+    if (i + 2 < b.length) o += B64[n & 63];
+  }
+  return o;
+}
+function decodificaStanza(s) {
+  try {
+    if (typeof s !== 'string' || s === '' || s.length % 4 === 1) return null;
+    const b = []; let acc = 0, bit = 0;
+    for (let i = 0; i < s.length; i++) {
+      const v = B64.indexOf(s[i]);
+      if (v < 0) return null;
+      acc = (acc << 6) | v; bit += 6;
+      if (bit >= 8) { bit -= 8; b.push((acc >> bit) & 255); acc &= (1 << bit) - 1; }
+    }
+    return JSON.parse(utf8Testo(b));
+  } catch (e) { return null; }
+}
+function pesoStanza(stanza) { try { return codificaStanza(stanza).length; } catch (e) { return 0; } }
+function contaIndizi(stanza) {
+  let n = 0;
+  if (stanza && Array.isArray(stanza.r)) for (let i = 0; i < stanza.r.length; i++) if (stanza.r[i] && Array.isArray(stanza.r[i].i)) n += stanza.r[i].i.length;
+  return n;
+}
+
+/* ----- codice personale: identità dell'autore (stesso algoritmo di Houses Dash) ----- */
+function cyrb53(s, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, c; i < s.length; i++) {
+    c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507) ^ Math.imul(h2 ^ h2 >>> 13, 3266489909);
+  h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507) ^ Math.imul(h1 ^ h1 >>> 13, 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const ALFABETO_CODICE = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';         // niente 0 1 I L O
+const controlloCodice = otto => ALFABETO_CODICE[cyrb53(otto) % ALFABETO_CODICE.length];
+/* solo client: 8 caratteri a caso + 1 di controllo. crypto è nominato solo qui dentro. */
+function nuovoCodice() {
+  const n = new Uint32Array(8);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(n);
+  else for (let i = 0; i < 8; i++) n[i] = Math.floor(Math.random() * 4294967296);
+  let otto = ''; for (let i = 0; i < 8; i++) otto += ALFABETO_CODICE[n[i] % ALFABETO_CODICE.length];
+  return otto + controlloCodice(otto);
+}
+/* da ciò che lo studente scrive (minuscole, trattini, spazi) al codice vero; null se non è un codice */
+function codiceValido(s) {
+  const t = String(s == null ? '' : s).toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (t.length !== 9) return null;
+  for (let i = 0; i < 9; i++) if (ALFABETO_CODICE.indexOf(t[i]) < 0) return null;
+  return controlloCodice(t.slice(0, 8)) === t[8] ? t : null;
+}
+const aidDi = codice => { const c = codiceValido(codice); return c ? 'a' + cyrb53(c).toString(36) : ''; };
+
+/* ----- difficoltà prevista ----- */
+function diffDa(aiutiMedi) { return aiutiMedi <= CONFIG.FASCE[0] ? 'facile' : aiutiMedi <= CONFIG.FASCE[1] ? 'media' : 'difficile'; }
+function previsioneCentrata(d) {
+  return d.uscite >= 5 && d.uscite * 2 >= d.giocate && diffDa(d.aiuti / d.uscite) === d.diff;
+}
+
+/* ----- validità della stanza: messaggi in italiano per l'autore; "Riquadro N: " = si aggancia al riquadro (1-based) ----- */
+const RE_LINK = /(https?:|www\.|\.(it|com|org|net)\b)/i;
+function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
+  const P = [];
+  if (!stanza || typeof stanza !== 'object' || Array.isArray(stanza)) return ['La stanza è vuota o rovinata: riparti dalla bozza.'];
+  const L = limiti, intero = (v, a, b) => typeof v === 'number' && v === Math.floor(v) && v >= a && v <= b;
+  const lung = (s, [a, b]) => typeof s === 'string' && s.trim().length >= a && s.trim().length <= b;
+  const carta = id => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(REPERTORIO, id)) ? REPERTORIO[id] : null;
+  const cap = (typeof stanza.cap === 'number' && Object.prototype.hasOwnProperty.call(CAPITOLI, stanza.cap)) ? CAPITOLI[stanza.cap] : null;
+  const capoversi = cap && Array.isArray(cap.capoversi) ? cap.capoversi : null;
+  /* [capoverso, inizio, fine] dentro un capoverso del capitolo; restituisce la lunghezza o -1 */
+  const posizione = (p) => {
+    if (!Array.isArray(p) || p.length !== 3 || !capoversi) return -1;
+    if (!intero(p[0], 0, capoversi.length - 1) || !intero(p[1], 0, 1e9) || !intero(p[2], 0, 1e9)) return -1;
+    return p[2] > p[1] && p[2] <= capoversi[p[0]] ? p[2] - p[1] : -1;
+  };
+  const testi = [];                                          // ogni testo scritto dallo studente, per cercare i link
+
+  if (!cap) P.push('Il capitolo della stanza non c\'è: scegli di nuovo la tavola.');
+  if (!lung(stanza.tit, L.titolo)) P.push('Il titolo deve avere da ' + L.titolo[0] + ' a ' + L.titolo[1] + ' caratteri.');
+  testi.push(['', stanza.tit]);
+  if (stanza.cop != null) { const c = carta(stanza.cop); if (!c || c.tipo !== 'scenario') P.push('La copertina deve essere uno scenario del repertorio.'); }
+  const pro = carta(stanza.pro);
+  if (!pro || pro.tipo !== 'personaggio') P.push('Scegli il protagonista: una carta personaggio del repertorio.');
+  if (!lung(stanza.mis, L.missione)) P.push('La missione deve avere da ' + L.missione[0] + ' a ' + L.missione[1] + ' caratteri.');
+  testi.push(['', stanza.mis]);
+  const lenEst = posizione(stanza.est);
+  if (!(lenEst >= L.estratto[0] && lenEst <= L.estratto[1])) P.push('L\'estratto d\'ingresso deve essere un pezzo di un solo capoverso, da ' + L.estratto[0] + ' a ' + L.estratto[1] + ' caratteri.');
+
+  const r = Array.isArray(stanza.r) ? stanza.r : [];
+  if (r.length !== 9) P.push('Servono esattamente 9 riquadri (ora sono ' + r.length + ').');
+  const tipi = {};
+  let totIndizi = 0;
+  r.forEach((q, n) => {
+    const A = 'Riquadro ' + (n + 1) + ': ';
+    if (!q || typeof q !== 'object') { P.push(A + 'il riquadro è vuoto o rovinato.'); return; }
+    const ind = Array.isArray(q.i) ? q.i : [];
+    totIndizi += ind.length;
+    if (ind.length < L.perRiquadro[0] || ind.length > L.perRiquadro[1]) P.push(A + 'servono da ' + L.perRiquadro[0] + ' a ' + L.perRiquadro[1] + ' indizi (ora sono ' + ind.length + ').');
+    ind.forEach(d => {
+      if (!d || !intero(d.x, 0, 1000) || !intero(d.y, 0, 1000)) { P.push(A + 'un indizio sta fuori dalla vignetta: spostalo sul disegno.'); return; }
+      if (!lung(d.t, [1, L.frammento])) P.push(A + 'il frammento di un indizio deve avere da 1 a ' + L.frammento + ' caratteri.');
+      testi.push([A, d.t]);
+      if (d.k != null && !carta(d.k)) P.push(A + 'un indizio porta una carta che non è nel repertorio.');
+    });
+    if (!lung(q.c, [1, L.consegna])) P.push(A + 'la consegna deve avere da 1 a ' + L.consegna + ' caratteri.');
+    testi.push([A, q.c]);
+    const h = Array.isArray(q.h) ? q.h : [];
+    if (h.length !== 2) P.push(A + 'servono due spinte (aiuti graduali).');
+    h.forEach(x => { if (!lung(x, [1, L.spinta])) P.push(A + 'ogni spinta deve avere da 1 a ' + L.spinta + ' caratteri.'); testi.push([A, x]); });
+    const s = q.s;
+    if (!s || typeof s !== 'object') P.push(A + 'manca la serratura.');
+    else {
+      tipi[s.t] = (tipi[s.t] || 0) + 1;
+      if (s.t === 'c') { if (!(typeof s.v === 'string' && /^\d+$/.test(s.v) && s.v.length >= L.codice[0] && s.v.length <= L.codice[1])) P.push(A + 'il codice deve avere da ' + L.codice[0] + ' a ' + L.codice[1] + ' cifre.'); }
+      else if (s.t === 'p') { if (!lung(s.v, L.parola)) P.push(A + 'la parola segreta deve avere da ' + L.parola[0] + ' a ' + L.parola[1] + ' caratteri.'); testi.push([A, s.v]); }
+      else if (s.t === 'o') {
+        if (!(Array.isArray(s.v) && s.v.length >= 2 && s.v.length <= 6 && s.v.every(x => lung(x, [1, L.cartellino])))) P.push(A + 'l\'ordine vuole da 2 a 6 cartellini di al massimo ' + L.cartellino + ' caratteri.');
+        else s.v.forEach(x => testi.push([A, x]));
+      }
+      else if (s.t === 'u') { if (!(s.v && intero(s.v.x, 0, 1000) && intero(s.v.y, 0, 1000) && intero(s.v.r, L.raggio[0], L.raggio[1]))) P.push(A + 'il punto da toccare deve stare sulla vignetta, con una zona da ' + L.raggio[0] + ' a ' + L.raggio[1] + '.'); }
+      else if (s.t === 'k') { const c = carta(s.v); if (!c || (c.tipo !== 'personaggio' && c.tipo !== 'luogo')) P.push(A + 'la serratura a carta vuole un personaggio o un luogo del repertorio.'); }
+      else P.push(A + 'la serratura è di un tipo che non conosco.');
+    }
+    if (q.p != null) {
+      const lp = posizione(q.p);
+      if (lp < 0 || lp > L.passoMax) P.push(A + 'il passo del libro deve stare dentro un capoverso e non superare ' + L.passoMax + ' caratteri.');
+    }
+  });
+  if (totIndizi < L.indiziMin || totIndizi > L.indiziMax) P.push('Gli indizi in tutto devono essere da ' + L.indiziMin + ' a ' + L.indiziMax + ' (ora sono ' + totIndizi + ').');
+  Object.keys(tipi).forEach(t => { if (tipi[t] > L.tipoMax) P.push('Ci sono ' + tipi[t] + ' serrature dello stesso tipo: al massimo ' + L.tipoMax + '.'); });
+  testi.forEach(([A, x]) => { if (typeof x === 'string' && RE_LINK.test(x)) P.push(A + 'niente indirizzi internet nei testi.'); });
+  if (pesoStanza(stanza) > L.dati) P.push('La stanza è troppo pesante: accorcia qualche testo.');
+  return P;
+}
+/*REGOLE-FINE*/
+</script>
+</body>
+</html>
