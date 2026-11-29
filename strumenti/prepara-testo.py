@@ -187,7 +187,11 @@ class Estrattore(HTMLParser):
         # Soluzione documentata: le vignette del Gonin e i cambi di pagina cadono anche NEL MEZZO
         # di un capoverso (</p><figure>...</figure> o <p>[p. N], poi il resto della frase in
         # minuscolo): si riuniscono.
-        if self.capoversi and t[0].islower() and (self.dopo_figura or self.capoversi[-1][-1] not in '.!?:”»…"'):
+        prec = self.capoversi[-1] if self.capoversi else ''
+        # si unisce se il precedente finisce con , o ; (frase certamente interrotta, anche se il
+        # pezzo seguente comincia in maiuscola: cap. XI, XXVII) oppure se il seguente comincia in
+        # minuscolo dopo una vignetta/cambio pagina/punteggiatura non finale.
+        if prec and (prec[-1] in ',;' or (t[0].islower() and (self.dopo_figura or prec[-1] not in '.!?:”»…"'))):
             self.capoversi[-1] += ' ' + t
         else:
             self.capoversi.append(t)
@@ -221,6 +225,21 @@ def scrivi(cap, capoversi):
     (USCITA / ('%02d.js' % cap)).write_text('caricaTesto(' + corpo + ');\n', encoding='utf-8')
 
 
+def cache_scarta(cap):
+    cache = os.environ.get('PREPARA_CACHE')
+    if cache:
+        f = Path(cache) / ('%02d.html' % cap)
+        if f.exists():
+            f.unlink()
+
+
+def completo(cap, cp):
+    """Guardia contro risposte troncate: capoversi, parole e finale con punteggiatura."""
+    parole = sum(len(c.split()) for c in cp)
+    minimo_cp, minimo_parole = (3, 1000) if cap == 0 else (20, 4000)
+    return len(cp) >= minimo_cp and parole >= minimo_parole and cp[-1][-1] in '.!?”»…'
+
+
 def main():
     if len(sys.argv) == 3:
         capitoli = range(int(sys.argv[1]), int(sys.argv[2]) + 1)
@@ -231,9 +250,10 @@ def main():
             time.sleep(PAUSA)
         for tentativo in range(TENTATIVI):
             cp = estrai(scarica(cap), cap)
-            if len(cp) >= (3 if cap == 0 else 20):
+            if completo(cap, cp):
                 break
-            print('  estratti solo %d capoversi, riprovo' % len(cp))   # risposta incompleta
+            print('  estrazione incompleta (%d capoversi), riprovo' % len(cp))
+            cache_scarta(cap)     # con PREPARA_CACHE la pagina in cache e' la stessa: va riscaricata
             time.sleep(ATTESA_RIFIUTO)
         else:
             raise RuntimeError('capitolo %d: estrazione incompleta' % cap)

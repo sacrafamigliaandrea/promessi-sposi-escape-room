@@ -30,6 +30,11 @@ def carica(path):
     obj = re.sub(r'([{,]\s*)(cap|rev|titolo|fonte|capoversi)\s*:', r'\1"\2":', obj)
     return json.loads(obj)
 
+# Capoversi che nel testo scaricato terminano senza punteggiatura finale per un difetto della
+# fonte (verificato sul sorgente Wikisource): nel cap. XXXVI manca il punto dopo «gli andò incontro»
+# (cambio di pagina; il capoverso seguente e' un nuovo capoverso di dialogo).
+ECCEZIONI_FINALE = {(36, 'e gli andò incontro')}
+
 PROIBITI = [r'\[p\.', '◄', '►', r'<[^>]+>', r'dc:', r'^\s*\d+\s*$']
 
 def main():
@@ -53,10 +58,12 @@ def main():
         controlla(len(cp) >= (20 if k >= 1 else 3), '%s: solo %d capoversi' % (p.name, len(cp)))  # l'Introduzione e' breve (pochi capoversi lunghi)
         if k >= 1:
             parole = sum(len(c.split()) for c in cp)
-            # il capitolo XXIV conta circa 8.900 parole: il tetto e' 9.000, non 8.000
+            # il capitolo XXIV conta 8.671 parole: il tetto e' 9.000, non 8.000
             controlla(4000 <= parole <= 9000, '%s: %d parole' % (p.name, parole))
         for i, c in enumerate(cp):
             controlla(isinstance(c, str) and c.strip() == c and c, '%s: capoverso %d vuoto/spazi' % (p.name, i))
+            if c[-1] in ',;' or (c[-1] not in '.!?:”»…"\'—„’' and not any(k == e[0] and c.endswith(e[1]) for e in ECCEZIONI_FINALE)):
+                fallite.append('%s: capoverso %d finisce senza punteggiatura finale: ...%s' % (p.name, i, c[-30:]))
             for pat in PROIBITI:
                 if re.search(pat, c):
                     fallite.append('%s: capoverso %d contiene %s' % (p.name, i, pat)); break
@@ -65,7 +72,10 @@ def main():
         controlla(d and d['capoversi'][0].startswith(INIZIO_1), '01.js non comincia con «%s»' % INIZIO_1)
     if (CARTELLA / '38.js').exists():
         d = carica(CARTELLA / '38.js')
-        controlla(FINE_38 is not None and d and d['capoversi'][-1].endswith(FINE_38), '38.js: finale diverso da quello atteso')
+        ult = d['capoversi'][-1]
+        # la frase finale deve essere una frase a se' (preceduta da punto e spazio, o da sola)
+        controlla(ult.endswith(FINE_38) and (ult == FINE_38 or ult[:-len(FINE_38)].endswith('. ')),
+                  '38.js: finale diverso da quello atteso')
     print('%d file letti, %d fallite' % (n, len(fallite)))
     for f in fallite[:30]:
         print('  -', f)
