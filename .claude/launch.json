@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["strumenti/server-prova.js"],
       "port": 8787
+    },
+    {
+      "name": "statico",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8788", "--bind", "127.0.0.1"],
+      "port": 8788
     }
   ]
 }
