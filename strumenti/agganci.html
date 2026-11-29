@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agganci al testo</title>
+<!-- PROMESSI SPOSI ESCAPE ROOM — strumento di controllo (non va online).
+     Mostra, per un capitolo, le 9 vignette ciascuna accanto al capoverso in cui comincia la sua scena (CAPITOLI.agganci),
+     e il catalogo del repertorio (REPERTORIO). Legge index.html come testo ed estrae i blocchi tra i marcatori.
+     Va aperta da un server con radice nella cartella del progetto:
+       node strumenti/server-prova.js          → http://localhost:8787/strumenti/agganci.html
+       python3 -m http.server 8787             (alternativa, dalla radice del progetto) -->
+<style>
+  :root { --carta: #f6efdf; --carta2: #efe4cc; --inchiostro: #3b2f22; --tenue: #7a6a55; --bordo: #cdb991; --verde: #1B6D3F; --ambra: #a8741a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--carta); color: var(--inchiostro); font: 16px/1.5 Georgia, 'Times New Roman', serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 20px;
+           background: var(--carta2); border-bottom: 1px solid var(--bordo); }
+  header h1 { font-size: 18px; margin: 0 12px 0 0; }
+  header button, header select { font: inherit; padding: 4px 10px; border: 1px solid var(--bordo); background: #fffaf0; color: var(--inchiostro); border-radius: 4px; cursor: pointer; }
+  header button[aria-pressed="true"] { background: var(--verde); color: #fff; border-color: var(--verde); }
+  #stato { color: var(--tenue); font-size: 14px; }
+  main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; }
+  h2 { font-size: 20px; margin: 4px 0 14px; }
+  .riga { display: grid; grid-template-columns: 360px 1fr; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--bordo); }
+  @media (max-width: 820px) { .riga { grid-template-columns: 1fr; } }
+  .riga img { width: 100%; border: 1px solid var(--bordo); background: #fff; display: block; }
+  .didascalia { font-weight: bold; margin: 6px 0 0; }
+  .meta { font-size: 13px; color: var(--tenue); margin-bottom: 6px; }
+  .capoverso { background: #fffaf0; border: 1px solid var(--bordo); border-radius: 4px; padding: 10px 14px; max-height: 260px; overflow: auto; }
+  .seguito { color: var(--tenue); font-size: 14px; margin-top: 6px; }
+  .avviso { color: var(--ambra); font-weight: bold; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .carta { background: #fffaf0; border: 1px solid var(--bordo); border-radius: 4px; padding: 8px; }
+  .carta img { width: 100%; display: block; border: 1px solid var(--bordo); }
+  .carta .id { font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--tenue); }
+  .carta .nome { font-weight: bold; }
+  .carta .ruolo { font-style: italic; }
+  .tipo { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--bordo); margin-left: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agganci al testo</h1>
+  <button id="vCap" aria-pressed="true">Capitoli</button>
+  <button id="vRep" aria-pressed="false">Repertorio</button>
+  <label id="sceltaCap">Capitolo <select id="cap"></select></label>
+  <button id="prec">‹ precedente</button>
+  <button id="succ">successivo ›</button>
+  <span id="stato">caricamento…</span>
+</header>
+<main id="vista"></main>
+<script>
+'use strict';
+const RADICE = '../';
+/*ESTRAI-INIZIO*/
+// Estrae da index.html (testo) il blocco tra /*NOME-INIZIO*/ e /*NOME-FINE*/ e ne restituisce la costante NOME.
+// Usata anche dalla prova headless in node (stesso codice, letto tra i marcatori ESTRAI).
+function estraiBlocco(html, nome) {
+  const ini = '/*' + nome + '-INIZIO*/', fin = '/*' + nome + '-FINE*/';
+  const a = html.indexOf(ini), b = html.indexOf(fin);
+  if (a < 0 || b < a) throw new Error('blocco ' + nome + ' non trovato in index.html');
+  return new Function(html.slice(a + ini.length, b) + '\nreturn ' + nome + ';')();
+}
+/*ESTRAI-FINE*/
+
+const dueCifre = n => String(n).padStart(2, '0');
+const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo !== undefined) e.textContent = testo; return e; };
+let CAPITOLI = {}, REPERTORIO = {};
+const testi = {};                       // cap -> oggetto passato a caricaTesto
+let attesa = null;                      // risolutore della promessa di caricamento in corso
+
+// testo/NN.js chiama caricaTesto({...}): lo raccogliamo qui
+window.caricaTesto = function (o) { testi[o.cap] = o; if (attesa) { attesa(o); attesa = null; } };
+function caricaCapitolo(n) {
+  if (testi[n]) return Promise.resolve(testi[n]);
+  return new Promise((ok, ko) => {
+    attesa = ok;
+    const s = document.createElement('script');
+    s.src = RADICE + 'testo/' + dueCifre(n) + '.js';
+    s.onerror = () => ko(new Error('testo/' + dueCifre(n) + '.js non trovato'));
+    document.head.appendChild(s);
+  });
+}
+
+const stato = t => { document.getElementById('stato').textContent = t; };
+const vista = document.getElementById('vista');
+const selCap = document.getElementById('cap');
+
+async function mostraCapitolo(n) {
+  const C = CAPITOLI[n];
+  vista.textContent = '';
+  if (!C) { vista.appendChild(el('p', 'avviso', 'Capitolo ' + n + ' assente in CAPITOLI.')); return; }
+  stato('carico testo/' + dueCifre(n) + '.js…');
+  let T;
+  try { T = await caricaCapitolo(n); } catch (e) { stato(e.message); return; }
+  stato(T.capoversi.length + ' capoversi · ' + T.fonte);
+  vista.appendChild(el('h2', '', 'Capitolo ' + n + ' — ' + C.titolo));
+  if (!C.disponibile) { vista.appendChild(el('p', 'avviso', 'Tavola non disponibile.')); return; }
+  C.didascalie.forEach((d, i) => {
+    const ag = C.agganci[i], riga = el('div', 'riga');
+    const sx = el('div');
+    const img = el('img'); img.src = RADICE + 'vignette/' + dueCifre(n) + '/' + (i + 1) + '.webp'; img.alt = d; img.loading = 'lazy';
+    sx.appendChild(img);
+    sx.appendChild(el('p', 'didascalia', (i + 1) + '. ' + d));
+    const dx = el('div');
+    const prec = i > 0 && C.agganci[i - 1] === ag ? ' · stesso capoverso della vignetta ' + i : '';
+    dx.appendChild(el('div', 'meta', 'capoverso ' + ag + ' di ' + (T.capoversi.length - 1) + ' · ' + (T.capoversi[ag] || '').length + ' caratteri' + prec));
+    if (T.capoversi[ag] === undefined) dx.appendChild(el('p', 'avviso', 'Aggancio fuori dal testo.'));
+    else {
+      dx.appendChild(el('div', 'capoverso', T.capoversi[ag]));
+      if (T.capoversi[ag + 1] !== undefined) dx.appendChild(el('div', 'seguito', 'segue [' + (ag + 1) + ']: ' + T.capoversi[ag + 1].slice(0, 160) + '…'));
+    }
+    if (C.capoversi[ag] !== undefined && C.capoversi[ag] !== (T.capoversi[ag] || '').length)
+      dx.appendChild(el('p', 'avviso', 'Lunghezza in CAPITOLI diversa dal testo: rilanciare prova-capitoli.js --scrivi.'));
+    riga.appendChild(sx); riga.appendChild(dx); vista.appendChild(riga);
+  });
+}
+
+function mostraRepertorio() {
+  vista.textContent = '';
+  const ids = Object.keys(REPERTORIO);
+  stato(ids.length + ' carte');
+  vista.appendChild(el('h2', '', 'Repertorio'));
+  const g = el('div', 'griglia');
+  ids.forEach(id => {
+    const v = REPERTORIO[id], c = el('div', 'carta');
+    const img = el('img'); img.src = RADICE + v.img; img.alt = v.nome; img.loading = 'lazy';
+    c.appendChild(img);
+    const r = el('div', 'id', id); r.appendChild(el('span', 'tipo', v.tipo)); c.appendChild(r);
+    c.appendChild(el('div', 'nome', v.nome));
+    if (v.ruolo) c.appendChild(el('div', 'ruolo', v.ruolo));
+    g.appendChild(c);
+  });
+  vista.appendChild(g);
+}
+
+function scegliVista(rep) {
+  document.getElementById('vCap').setAttribute('aria-pressed', String(!rep));
+  document.getElementById('vRep').setAttribute('aria-pressed', String(rep));
+  ['sceltaCap', 'prec', 'succ'].forEach(id => { document.getElementById(id).style.display = rep ? 'none' : ''; });
+  if (rep) mostraRepertorio(); else mostraCapitolo(+selCap.value);
+  try { localStorage.setItem('agganci-vista', rep ? 'rep' : 'cap'); } catch (e) { /* niente memoria: pazienza */ }
+}
+function vaiA(n) {
+  selCap.value = n;
+  try { localStorage.setItem('agganci-cap', n); } catch (e) { /* idem */ }
+  location.hash = 'cap' + n;
+  mostraCapitolo(n);
+}
+
+async function avvia() {
+  let html;
+  try { html = await (await fetch(RADICE + 'index.html', { cache: 'no-store' })).text(); }
+  catch (e) { stato('index.html non raggiungibile: aprire la pagina da un server (vedi commento in testa).'); return; }
+  CAPITOLI = estraiBlocco(html, 'CAPITOLI'); REPERTORIO = estraiBlocco(html, 'REPERTORIO');
+  Object.keys(CAPITOLI).map(Number).sort((a, b) => a - b).forEach(n => {
+    const o = el('option', '', n + ' — ' + CAPITOLI[n].titolo); o.value = n; selCap.appendChild(o);
+  });
+  let n = 1;
+  const m = /^#cap(\d+)$/.exec(location.hash);
+  try { n = m ? +m[1] : (+localStorage.getItem('agganci-cap') || 1); } catch (e) { n = m ? +m[1] : 1; }
+  if (!CAPITOLI[n]) n = 1;
+  selCap.value = n;
+  selCap.onchange = () => vaiA(+selCap.value);
+  document.getElementById('prec').onclick = () => { const v = +selCap.value; if (CAPITOLI[v - 1]) vaiA(v - 1); };
+  document.getElementById('succ').onclick = () => { const v = +selCap.value; if (CAPITOLI[v + 1]) vaiA(v + 1); };
+  document.getElementById('vCap').onclick = () => scegliVista(false);
+  document.getElementById('vRep').onclick = () => scegliVista(true);
+  let rep = false;
+  try { rep = !m && localStorage.getItem('agganci-vista') === 'rep'; } catch (e) { /* idem */ }
+  scegliVista(rep);
+}
+avvia();
+</script>
+</body>
+</html>
