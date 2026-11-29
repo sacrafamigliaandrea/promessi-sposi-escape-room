@@ -87,6 +87,8 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'testo', '01.js'), 'u
 const pezzo = pos => TESTO.capoversi[pos[0]].slice(pos[1], pos[2]);
 t('estratto: l’attacco del romanzo', /^Quel ramo del lago di Como/.test(pezzo(stanza.est)) && /nuovi seni\.$/.test(pezzo(stanza.est)), pezzo(stanza.est).slice(0, 40));
 t('missione al massimo di 140 caratteri', stanza.mis.length <= 140, stanza.mis.length);
+t('missione fedele al capitolo: il segreto lo confida a Perpetua', !/senza tradire/i.test(stanza.mis));
+t('carta dei bravi senza nomi sbagliati', REPERTORIO.ps1.nome === 'I Bravi');
 t('copertina: il bivio del tabernacolo', stanza.cop === 's11');
 t('ogni riquadro ha il suo passo, che comincia e finisce a parola intera', stanza.r.every(q => {
   if (!q.p) return false;

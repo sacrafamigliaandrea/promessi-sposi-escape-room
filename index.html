@@ -306,7 +306,9 @@ h3{font-size:24px;}
 .brano{margin:14px 0 6px;padding:2px 0 2px 18px;border-left:3px solid var(--sabbia);font-size:19px;line-height:1.65;}
 .brano-firma{text-align:right;font-family:var(--f-titoli);font-weight:700;font-size:20px;color:var(--inchiostro-2);}
 .g-zona-fig{margin:0 0 14px;}
-.g-zona-fig .g-vig-box{width:min(100%,520px);margin:0 auto;cursor:default;}
+.g-zona-fig .g-vig-box{width:min(100%,520px);margin:0 auto;cursor:default;aspect-ratio:auto;}
+.g-zona-fig .g-vig-box img{height:auto;}
+.senza-cq .g-vig{container-type:normal;}
 .g-capitolo p{margin-top:12px;line-height:1.65;}
 .g-capitolo p.qui{padding:6px 10px;margin-left:-10px;border-left:4px solid var(--lago-filo);background:var(--lago-fondo);}
 
@@ -719,7 +721,7 @@ const REPERTORIO = {
   pp7: { nome: 'L’Innominato', ruolo: 'Il potente convertito', tipo: 'personaggio', img: 'repertorio/personaggi_principali/7.webp' },
   pp8: { nome: 'Cardinale Federigo Borromeo', ruolo: 'Il pastore illuminato', tipo: 'personaggio', img: 'repertorio/personaggi_principali/8.webp' },
   pp9: { nome: 'La Monaca di Monza (Gertrude)', ruolo: 'La tormentata claustrale', tipo: 'personaggio', img: 'repertorio/personaggi_principali/9.webp' },
-  ps1: { nome: 'I Bravi (il Griso e Nibbio)', ruolo: 'Gli sgherri di Don Rodrigo', tipo: 'personaggio', img: 'repertorio/personaggi_secondari/1.webp' },
+  ps1: { nome: 'I Bravi', ruolo: 'Gli sgherri di Don Rodrigo', tipo: 'personaggio', img: 'repertorio/personaggi_secondari/1.webp' },
   ps2: { nome: 'Perpetua', ruolo: 'La fedele serva di Don Abbondio', tipo: 'personaggio', img: 'repertorio/personaggi_secondari/2.webp' },
   ps3: { nome: 'Azzecca-garbugli', ruolo: 'L’avvocato cavilloso', tipo: 'personaggio', img: 'repertorio/personaggi_secondari/3.webp' },
   ps4: { nome: 'Il Conte Attilio', ruolo: 'Il cugino provocatore', tipo: 'personaggio', img: 'repertorio/personaggi_secondari/4.webp' },
@@ -1112,7 +1114,7 @@ function mescola(n, caso) {
    Cinque tipi di serratura (codice ×2, parola ×2, carta ×2, ordine ×2, punto ×1), 18 indizi. */
 /*STANZA-ESEMPIO-INIZIO*/
 const STANZA_ESEMPIO = { f: 1, cap: 1, rev: 1, tit: 'La sera di don Abbondio', cop: 's11', pro: 'pp3',
-  mis: 'Don Abbondio deve tornare a casa dopo l’incontro con i bravi e arrivare a notte senza tradire il segreto.',
+  mis: 'Don Abbondio deve tornare a casa dopo l’incontro con i bravi e arrivare alla notte con quel segreto che gli pesa addosso.',
   est: [0, 0, 629],                                   // «Quel ramo del lago di Como … in nuovi golfi e in nuovi seni.»
   r: [
     { // 1. Quel ramo del lago di Como — la data della passeggiata (capoverso 1)
@@ -1620,7 +1622,20 @@ const Gioco = (() => {
       </aside>
     </div>`;
     agganci(k, aperto);
+    dimensiona();
     if (fuoco) { const f = document.getElementById(fuoco); if (f) f.focus({ preventScroll: true }); }
+  }
+  /* Ripiego per WebKit senza container query (iPadOS < 16, anche dentro SPIN Safe Browser) e senza aspect-ratio:
+     la vignetta prende la misura più grande che sta nello spazio, con il rapporto 690:463, calcolata qui.
+     Con la classe senza-cq su <html> il ripiego si forza anche dove le container query ci sono (per provarlo). */
+  const CQ = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('container-type', 'size');
+  function dimensiona() {
+    const box = $('#g-vig'); if (!box) return;
+    if (CQ && !document.documentElement.classList.contains('senza-cq')) { box.style.width = box.style.height = ''; return; }
+    const v = box.parentElement, w = v.clientWidth, h = v.clientHeight;
+    if (!w || !h) return;
+    const larg = Math.floor(Math.min(w, h * 690 / 463));
+    box.style.width = larg + 'px'; box.style.height = Math.floor(larg * 463 / 690) + 'px';
   }
   function guida(k, aperto) {
     if (!opz.esempio || aperto || k > 1) return '';
@@ -1792,6 +1807,9 @@ const Gioco = (() => {
     // sotto la finestra c'è già il riquadro dopo (o l'uscita): mappa e contatori aggiornati
     U = nuovaU(); if (p.fine) U.uscita = true;
     disegna();
+    // il fuoco va subito sul primo comando del riquadro nuovo (o del debrief): la finestra, chiudendosi, lo restituisce lì
+    const f = $('#g-campo') || $('[data-metti]', corpo()) || $('#g-arma') || $('#g-repertorio') || $('#g-debrief input');
+    if (f) f.focus({ preventScroll: true });
     if (q(k).p && CONFIG.TESTO_AL_GIOCATORE === 'apertura') return passoModale(k, true, soluzione);
     if (soluzione !== null) {
       Modale.apri(`<h2>La soluzione</h2><p class="riquadro oliva"><b>${esc(soluzione)}</b></p>${zonaFig(k)}<p>La serratura del riquadro ${k + 1} è aperta e la soluzione resta segnata nel riepilogo.</p>
@@ -1909,6 +1927,7 @@ const Gioco = (() => {
 
   function avvia() {
     $('#g-esci').addEventListener('click', () => esci(false));
+    addEventListener('resize', () => { if (p && schermoAttivo === 'gioco') dimensiona(); });
     $('#g-missione').addEventListener('click', () => { if (p) ingresso(false); });
     $('#g-testo').addEventListener('click', () => { if (p) testoCapitolo(); });
     $('#g-barra').addEventListener('click', e => {
