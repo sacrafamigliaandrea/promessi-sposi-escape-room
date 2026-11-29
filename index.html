@@ -259,6 +259,7 @@ h3{font-size:24px;}
 .do-decidi{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;padding:12px 16px;margin-top:4px;box-shadow:0 -6px 16px rgba(58,36,18,.14);}
 .do-bottoni{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
 .do-spazio{flex:1;}
+.do-no{max-width:420px;font-size:15px;line-height:1.3;}
 .do-rimanda{background:var(--ambra-fondo);}
 .do-rimanda textarea{width:100%;min-height:64px;padding:8px 12px;border:1px solid var(--filetto);border-radius:var(--raggio);background:#FFFCF4;font-size:17px;resize:vertical;}
 .do-rimanda .riga-btn{margin-top:0;}
@@ -751,7 +752,9 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   html,body{height:auto;overflow:visible;background:#fff none !important;color:#000;font-size:10.5pt;line-height:1.35;}
   *{box-shadow:none !important;text-shadow:none !important;}
   .schermo{display:none !important;}
-  #s-docente.attivo{display:block !important;height:auto;overflow:visible;}
+  .stampa-rubrica #s-docente.attivo{display:block !important;height:auto;overflow:visible;}
+  /* fuori dalla rubrica (coda, gioco, officina...) non si stampa nulla, solo questa riga */
+  body:not(.stampa-rubrica)::after{content:'Si stampa solo la rubrica: Area docente, Rubrica, Stampa.';display:block;font:12pt Georgia,serif;color:#000;}
   #s-docente .testata,.no-stampa,#modale,#avviso,body > svg{display:none !important;}
   #s-docente .corpo{overflow:visible;padding:0;}
   .rubrica{max-width:none;gap:7pt;padding:0;}
@@ -2034,7 +2037,7 @@ function rigaCoda(r) {
   const ve = r.verifica && typeof r.verifica === 'object' ? { ok: r.verifica.ok === true, motivo: testo(r.verifica.motivo, 300),
     indizi: intero(r.verifica.indizi), fedele: r.verifica.fedele === true } : null;
   return { sid, v, cap, stato, chiave: sid + '~' + v, nick: testo(r.nick, 14), titolo: testo(r.titolo, CONFIG.LIMITI.titolo[1]),
-    diff: DIFFICOLTA.indexOf(r.diff) >= 0 ? r.diff : '', dati, salvato: intero(r.salvato), creato: intero(r.creato),
+    diff: DIFFICOLTA.indexOf(r.diff) >= 0 ? r.diff : '', dati, salvato: intero(r.salvato),
     nota: testo(r.nota, 200), rivedere: /^[01]{9}$/.test(String(r.rivedere)) ? String(r.rivedere) : '000000000',
     tarata: r.tarata === true, giocate: intero(r.giocate), uscite: intero(r.uscite), verifica: ve, stanza };
 }
@@ -2056,6 +2059,12 @@ function gruppiCoda(righe, cap) {
     capitoli: Object.keys(conti).map(Number).sort((a, b) => a - b).map(c => ({ cap: c, attesa: conti[c] })) };
 }
 
+/* parametri dell'azione coda, null con la chiave vuota: lo script conterebbe la richiesta come chiave sbagliata
+   (chiavi sbagliate di oggi + 1, un passo verso il blocco). Succedeva con una decisione che finiva dopo «Esci». */
+function richiestaCoda(chiave) {
+  const k = String(chiave == null ? '' : chiave).trim();
+  return k ? { action: 'coda', chiave: k } : null;
+}
 /* riquadri da rivedere (indici 0-8) → i 9 caratteri 0/1 che vuole modera */
 function stringaRivedere(segnati) {
   const b = '000000000'.split('');
@@ -2497,7 +2506,10 @@ const Docente = (() => {
   let avvisoStanza = '', rimando = null, inVolo = false, bloccoFino = 0, giro = 0;
   const corpo = () => $('#docente-corpo');
   /* la coda occupa tutta l'altezza e le sue due colonne scorrono da sole; chiave e rubrica scorrono con la pagina */
-  const pieno = si => { corpo().classList.toggle('do-pieno', si); corpo().parentElement.classList.toggle('do-pieno', si); };
+  const pieno = si => { corpo().classList.toggle('do-pieno', si); corpo().parentElement.classList.toggle('do-pieno', si); inRubrica(false); };
+  /* in stampa esce solo la rubrica: la classe su <body> c'è solo mentre la rubrica è aperta (vedi @media print) */
+  const inRubrica = si => document.body.classList.toggle('stampa-rubrica', si);
+  const aperta = () => document.body.classList.contains('stampa-rubrica');
   const vignetta = (cap, k) => `vignette/${String(cap).padStart(2, '0')}/${k + 1}.webp`;
   const lim = n => Math.max(0, Math.min(1000, Math.round(Number(n) || 0)));
   const due = n => String(n).padStart(2, '0');
@@ -2551,15 +2563,18 @@ const Docente = (() => {
 
   /* ---------- la coda ---------- */
   function carica() {
+    const p = richiestaCoda(chiave);
+    if (!p) { chiave = ''; return chiedi(); }      // mai una coda con la chiave vuota
     const g = ++giro;
     pieno(false);
     corpo().innerHTML = '<div class="docente-box filetto pannello"><h2>Area docente</h2><p class="riquadro lago" role="status">Controllo la chiave e carico le stanze…</p></div>';
-    Rete.jsonp({ action: 'coda', chiave }, 25000).then(d => {
+    Rete.jsonp(p, 25000).then(d => {
       if (g !== giro || schermoAttivo !== 'docente') return;
       if (!d || !d.ok || !Array.isArray(d.stanze)) { ricordaBlocco(d); chiave = ''; righe = []; return chiedi(erroreAccesso(d)); }
       bloccoFino = 0;
       righe = d.stanze.map(rigaCoda).filter(Boolean);
       sbagliati = Math.floor(Number(d.sbagliati)) || 0;
+      if (filtro && !righe.some(x => x.cap === filtro)) filtro = 0;      // il capitolo scelto non ha più stanze
       disegna();
     }).catch(() => {
       if (g !== giro) return;
@@ -2716,9 +2731,11 @@ const Docente = (() => {
         <div class="riga-btn"><button class="btn" id="do-annulla">Annulla</button><button class="btn primo" id="do-manda">Rimanda all'autore</button></div>
       </div>`;
     }
+    const bocciata = !!(r.verifica && !r.verifica.ok);      // il server la rifiuterebbe comunque (errore «controllo»)
     const bottoni = r.stato === 'attesa' ? `${gioca}<span class="do-spazio"></span><button class="btn" id="do-nascondi">Nascondi</button>
         ${leggibile ? `<button class="btn" id="do-rimanda">${ic('penna')}<span>Rimanda</span></button>` : ''}
-        <button class="btn primo" id="do-approva"${leggibile ? '' : ' disabled'}>${ic('spunta')}<span>Approva</span></button>`
+        ${bocciata ? `<span class="do-no ambra-testo" id="do-no">Non si approva: ${esc(r.verifica.motivo || 'controllo del server non superato')}</span>` : ''}
+        <button class="btn primo" id="do-approva"${leggibile && !bocciata ? '' : ' disabled'}${bocciata ? ' aria-describedby="do-no"' : ''}>${ic('spunta')}<span>Approva</span></button>`
       : r.stato === 'nascosto' ? `${gioca}<span class="do-spazio"></span><button class="btn" id="do-riattiva">Rimetti in coda</button>`
       : `${gioca}<span class="do-spazio"></span><button class="btn" id="do-nascondi">Nascondi</button>`;
     return `<div class="do-decidi filetto" id="do-decidi">
@@ -2866,9 +2883,12 @@ const Docente = (() => {
     // dopo una decisione dalla coda si apre la stanza che prende il suo posto (la successiva in ordine d'arrivo)
     const lista = gruppiCoda(righe, filtro).attesa, i = lista.indexOf(r);
     inVolo = true;
-    $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = true; });
+    $$('#do-decidi button, .do-elenco-btn button, #do-ricarica').forEach(b => { b.disabled = true; });
+    // la risposta può arrivare dopo «Esci» (chiave vuota), fuori dall'area docente o con la rubrica aperta: lì non si ricarica nulla
+    const via = () => !chiave || schermoAttivo !== 'docente' || aperta();
     Rete.jsonp(p, 25000).then(d => {
       inVolo = false;
+      if (via()) { if (d && d.ok) avviso(DECISO[stato], 4000); return; }
       if (d && d.ok) {
         rimando = null; avvisoStanza = '';
         if (r.chiave === scelta && r.stato === 'attesa') { scelta = ''; indiceDopo = i; }
@@ -2882,6 +2902,7 @@ const Docente = (() => {
       esito(e.testo);
     }).catch(() => {
       inVolo = false;
+      if (via()) return;
       $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = false; });
       esito(erroreModera(null).testo);
     });
@@ -2891,7 +2912,7 @@ const Docente = (() => {
   function rubrica() {
     giro++;      // una coda che arriva adesso non deve coprire la rubrica
     const casella = '<span class="ru-casella" aria-hidden="true"></span>';
-    pieno(false);
+    pieno(false); inRubrica(true);
     corpo().innerHTML = `<div class="rubrica">
       <div class="riga-btn ru-barra no-stampa"><button class="btn" id="ru-torna">${ic('indietro')}<span>${chiave ? 'Torna alla coda' : 'Torna alla chiave'}</span></button>
         <button class="btn primo" id="ru-stampa">Stampa</button></div>
@@ -2923,13 +2944,13 @@ const Docente = (() => {
     const t = $('#ru-t'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
   }
 
-  function esci() { giro++; chiave = ''; righe = []; scelta = ''; rimando = null; avvisoStanza = ''; vista = 'stanza'; mostra('menu'); avviso('Uscito: la chiave è stata dimenticata'); }
+  function esci() { giro++; inVolo = false; inRubrica(false); chiave = ''; righe = []; scelta = ''; rimando = null; avvisoStanza = ''; vista = 'stanza'; mostra('menu'); avviso('Uscito: la chiave è stata dimenticata'); }
   function apri() {
     if (!Rete.attiva) return senzaArchivio();
     if (!chiave) return chiedi();
     carica();
   }
-  document.addEventListener('schermo', e => { if (e.detail === 'docente') apri(); });
+  document.addEventListener('schermo', e => { if (e.detail === 'docente') apri(); else inRubrica(false); });
   return { apri, esci };
 })();
 

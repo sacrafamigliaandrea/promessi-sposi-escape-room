@@ -13,7 +13,7 @@ function taglia(nome) {
 const SRC = ['CONFIG', 'CAPITOLI', 'REPERTORIO', 'REGOLE', 'GIOCO', 'BACHECA', 'STANZA-ESEMPIO', 'OFFICINA', 'AUTORE', 'DOCENTE'].map(taglia).join('\n');
 const NOMI = ['soluzioneDocente', 'rigaCoda', 'gruppiCoda', 'stringaRivedere', 'notaPulita', 'problemaRimando', 'paramModera', 'erroreAccesso',
   'erroreModera', 'attesaLeggibile', 'branoDa', 'fuoriCapitolo', 'verificaLeggibile', 'AVVISO_CAMBIATA', 'LISTA_DOCENTE', 'RUBRICA',
-  'LIVELLI_RUBRICA', 'DOMANDE_DISCUSSIONE', 'LISTA_AUTORE', 'STANZA_ESEMPIO', 'codificaStanza', 'CAPITOLI', 'REPERTORIO'];
+  'LIVELLI_RUBRICA', 'DOMANDE_DISCUSSIONE', 'richiestaCoda', 'LISTA_AUTORE', 'STANZA_ESEMPIO', 'codificaStanza', 'CAPITOLI', 'REPERTORIO'];
 const X = vm.runInContext(SRC + '\n({' + NOMI.join(',') + '})', vm.createContext({}));
 
 let ok = 0, ko = 0;
@@ -50,6 +50,7 @@ const riga = (o = {}) => ({ sid: 'Sabc123456', v: 1, cap: 1, stato: 'attesa', ni
   t('riga buona: stanza decodificata e completata', r.stanza && r.stanza.r.length === 9 && r.stanza.tit === ES.tit);
   t('riga buona: verifica ripulita', J(r.verifica) === J({ ok: true, motivo: '', indizi: 18, fedele: true }), r.verifica);
   t('riga: niente aid (non serve al docente)', !('aid' in r));
+  t('riga: niente creato (non serve)', !('creato' in r));
   t('sid storto', X.rigaCoda(riga({ sid: 'S<b>' })) === null);
   t('versione storta', X.rigaCoda(riga({ v: 0 })) === null && X.rigaCoda(riga({ v: 2.5 })) === null);
   t('capitolo inesistente', X.rigaCoda(riga({ cap: 99 })) === null);
@@ -116,6 +117,12 @@ const riga = (o = {}) => ({ sid: 'Sabc123456', v: 1, cap: 1, stato: 'attesa', ni
   t('rimetti in coda (attesa)', X.paramModera('k', r, 'attesa').stato === 'attesa' && !('salvato' in X.paramModera('k', r, 'attesa')));
   t('stato sconosciuto: errore', !!X.paramModera('k', r, 'azzera').errore);
   t('senza riga: errore', !!X.paramModera('k', null, 'approvato').errore);
+}
+
+// --- la coda non parte mai con la chiave vuota (lo script la conterebbe come chiave sbagliata)
+{
+  t('coda con la chiave', J(X.richiestaCoda('prova-chiave-lunga')) === J({ action: 'coda', chiave: 'prova-chiave-lunga' }));
+  t('coda con chiave vuota o di soli spazi: null', X.richiestaCoda('') === null && X.richiestaCoda('   ') === null && X.richiestaCoda(null) === null && X.richiestaCoda(undefined) === null);
 }
 
 // --- errori tradotti
