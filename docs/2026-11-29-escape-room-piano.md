@@ -509,7 +509,12 @@ git commit -m "Apps Script: bozze, invio con controllo a monte, bacheca, moderaz
 | `voto` | `sid, v, voto (f·g·d), m (0–8), q (0–8), k (1–5)` | parere; più riuscito + 1 su `m`; ripensato + 1 su `q`; `sblocchi[k-1] + 1` |
 
 - `ritira`: come Houses Dash con `cosa` ∈ `p` (approvata), `v` (versione ≥ 2 approvata), `t` (solo se `previsioneCentrata` sulla riga).
-- Avvisi: come Houses Dash; la mail riporta titolo, capitolo, nickname, Casata, difficoltà, versione e `INDIRIZZO_GIOCO`.
+- **Avviso via mail a ogni consegna** [richiesta esplicita di Andrea]: quando uno studente invia una stanza e questa entra in
+  `attesa` (anche dopo un rimando), il docente riceve una mail, raggruppata come in Houses Dash (`daAvvisare_`, attivatore ogni
+  `AVVISI_OGNI_MINUTI = 5`, al massimo `MAX_AVVISI_AL_GIORNO = 30`, `attivaAvvisi` / `disattivaAvvisi`, voce nel menu del Foglio).
+  La mail riporta titolo, capitolo, protagonista, missione, nickname, Casata, difficoltà, versione e il link
+  `INDIRIZZO_GIOCO + '/?docente=1'`, che apre l'app direttamente sulla richiesta della chiave docente. Mai la chiave, mai codici
+  personali o firme. Una stanza approvata compare subito in bacheca (cache delle stanze svuotata da `modera`).
 
 - [ ] **Step 1: Aggiungere le prove**
 
@@ -525,6 +530,9 @@ t('premio di pubblicazione una volta sola', ritira('p').nuovo === true && ritira
 t('taratura non centrata', ritira('t').nuovo === false);
 t('taratura centrata', (portaA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'media' }), ritira('t').nuovo === true));
 t('una mail raggruppata per giro', mailDopoTreInvii().length === 1);
+t('la mail porta protagonista, missione e link all’area docente', (m => m.body.includes('Renzo') && m.body.includes('/?docente=1') && !m.body.includes('prova-chiave-lunga'))(mailDopoTreInvii()[0]));
+t('rinvio dopo un rimando: nuovo avviso', avvisoDopoRimandoERinvio() === true);
+t('approvata: subito in bacheca', (approva(), g.json({ action: 'stanze' }).stanze.some(x => x.sid === sid)));
 ```
 
 - [ ] **Step 2: Lanciarle e verificare che falliscano**
@@ -692,7 +700,7 @@ La stanza d'esempio è sempre in testa al capitolo I. Senza Casata e nickname no
 All'ingresso `entra` e `presente`; a ogni serratura aperta `passo` con errori, spinte e soluzioni di quel
 riquadro; all'uscita `uscita`, poi debrief (le due domande a scelta della sezione 6.6 del design), parere
 (più facile · giusta · più difficile) e riquadro più riuscito → un solo `voto`. Punti di oggi in `S.puntiOggi`,
-inviati con `punti` (il server tiene il massimo). La stanza d'esempio non manda nulla all'archivio, ma dà punti.
+inviati con `punti` (il server tiene il massimo). La stanza d'esempio non manda nulla all'archivio, ma dà punti. Una stanza giocata dal suo autore (codice personale inserito) non manda dati all'archivio: falserebbe i numeri che gli tornano.
 
 - [ ] **Step 3: Classifica a testa**
 
@@ -785,8 +793,8 @@ compare in ambra sul riquadro indicato.
 
 - [ ] **Step 2: Le mie stanze**
 
-Dal codice personale: bozze, in attesa, da rivedere (con la nota del docente e i riquadri segnati
-evidenziati nell'officina), in bacheca, da ricontrollare (revisione del capitolo superata).
+Dal codice personale: bozze, in attesa (con la scritta «Il docente riceve un avviso e la pubblicherà dopo averla letta»), da rivedere (con la nota del docente e i riquadri segnati
+evidenziati nell'officina), in bacheca (con «Gioca» per provarla come la vedono i compagni), da ricontrollare (revisione del capitolo superata).
 
 - [ ] **Step 3: Dati e versione 2**
 
@@ -821,7 +829,7 @@ git commit -m "Collaudo, invio, Le mie stanze con nota del docente, Dati e versi
 
 - [ ] **Step 1: Coda**
 
-Come Houses Dash per chiave, blocco dei tentativi, chiavi sbagliate di oggi, «Esci». In testa a ogni stanza:
+Come Houses Dash per chiave, blocco dei tentativi, chiavi sbagliate di oggi, «Esci». Con `?docente=1` (link della mail) l'app si apre direttamente sulla richiesta della chiave. In testa a ogni stanza:
 protagonista, missione ed estratto, come li vedrà chi gioca. Poi una
 riga per riquadro: miniatura della vignetta con indizi e zona del «punto», frammenti, consegna, soluzione,
 spinte, passo del romanzo accanto quando c'è; esito del controllo del server; lista di controllo di chi
