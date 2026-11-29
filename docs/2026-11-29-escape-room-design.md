@@ -337,6 +337,16 @@ per ciò che è riuscito, **azzurro lago** per le informazioni. Il rosso dei man
 vignette e non entra nell'interfaccia. Caratteri: maiuscoletto con grazie per i titoli, come nel cartiglio;
 un carattere molto leggibile per i testi lunghi (il capitolo) e per i campi. Mai emoji.
 
+**Manzoni nell'app** [A]. La tavola «Alessandro Manzoni — La vita e le opere» (9 vignette, ritagliate in
+`manzoni/K.webp`) compare in due punti. Nella home, sotto il titolo, c'è la striscia dei nove momenti della vita, con
+le didascalie; toccandoli si ingrandiscono. Sopra il testo del romanzo, ovunque compaia (pannello dell'officina,
+finestra d'ingresso, passo all'apertura della serratura), c'è la vignetta 7, «La prima edizione e la risciacquatura
+in Arno», con la nota «Il testo è quello dell'edizione definitiva del 1840».
+
+**Crediti** [A]. Prima riga, da sola: «Alessandro Manzoni, *I promessi sposi* (edizione 1840) — testo da Wikisource,
+CC BY-SA 4.0». Sotto, più piccolo e separato: «Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra
+Famiglia di Orzinuovi». Mai sulla stessa riga, mai il nome dell'illustratore prima di quello di Manzoni.
+
 **Indirizzo.** Proprio su Vercel, come `housesdash.vercel.app`; il nome segue il titolo definitivo. La scheda
 su un portale è fuori da questo progetto. Credito della schermata iniziale in `CONFIG.CREDITO`. [C]
 

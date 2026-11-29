@@ -31,7 +31,9 @@ copiano nomi, protocollo e difese è `~/Documents/ClaudeCode/Geometry_Dush/` (`R
 - Apps Script: scritture con pixel GET, letture e invii in JSONP; mai `|` nelle query (separatore `~`); colonne di testo in formato `@`; «Esegui come Me», accesso «Chiunque», Nuova versione a ogni modifica.
 - La chiave docente vera non compare mai nel repository: in `promessisposi.gs` resta `'cambiami'`.
 - Decodifica base64 a ciclo, mai `String.fromCharCode.apply`.
-- Testo del romanzo: solo l'edizione 1840 di Wikisource, con credito (CC BY-SA). Il video `promessi_sposi.mp4` non entra nell'app né nel repository.
+- Testo del romanzo: solo l'edizione 1840 di Wikisource, con credito (CC BY-SA).
+- Crediti: prima riga da sola «Alessandro Manzoni, *I promessi sposi* (edizione 1840) — testo da Wikisource, CC BY-SA 4.0»; sotto, più piccolo e separato, «Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi». Mai sulla stessa riga, mai l'illustratore prima di Manzoni.
+- Ovunque compaia il testo del romanzo, sopra c'è `manzoni/7.webp` con «Il testo è quello dell'edizione definitiva del 1840» (componente `Testo.intestazione()`, Task 8). Il video `promessi_sposi.mp4` non entra nell'app né nel repository.
 - Limiti misurati: richiesta GET allo script ≤ 10.500 caratteri, campo `dati` ≤ 9.000.
 - Soluzioni tecniche risolte documentate nel README o in un commento nel codice.
 - Nei crediti non compare «Coordinamento didattico: Prof.ssa L. Ferraboschi»; sede: solo Orzinuovi.

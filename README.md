@@ -22,6 +22,7 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 
 ## Crediti
 
-Tavole illustrate: Andrea Cerioli.
-Testo: Alessandro Manzoni, *I promessi sposi* (1840), trascrizione di
+Alessandro Manzoni, *I promessi sposi* (edizione 1840), testo da
 [Wikisource](https://it.wikisource.org/wiki/I_promessi_sposi_(1840)), CC BY-SA 4.0.
+
+Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi.
