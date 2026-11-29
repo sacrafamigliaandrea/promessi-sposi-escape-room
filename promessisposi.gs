@@ -1,7 +1,7 @@
 /* =====================================================================
    PROMESSI SPOSI ESCAPE ROOM — archivio condiviso (facoltativo)
-   Classifica delle Casate · bozze delle stanze · bacheca · moderazione con nota · avvisi via mail al docente
-   (derivato da housesdash.gs di Houses Dash: stessi nomi, stesso protocollo, stesse difese)
+   Bozze delle stanze · bacheca · moderazione con nota · avvisi via mail al docente
+   (derivato da housesdash.gs di Houses Dash: stesso protocollo, stesse difese; niente Casate, punti o classifica)
 
    COME SI INSTALLA
    1. Creare un Foglio Google → Estensioni → Apps Script → incollare questo file.
@@ -11,27 +11,26 @@
       Esegui come: Me · Chi ha accesso: Chiunque.
    4. Copiare l'indirizzo ".../exec" in CONFIG.URL_SCRIPT dentro index.html.
    5. Facoltativo: per ricevere una mail quando c'è una stanza da approvare, eseguire una volta attivaAvvisi (vedi AVVISI VIA MAIL).
+   DOPO QUESTA VERSIONE (struttura del foglio cambiata): prima del primo uso cancellare dal Foglio le schede vecchie "Stanze" e "Partite"; si ricreano alla prima scrittura.
    A ogni modifica: Gestisci distribuzioni → Modifica → NUOVA VERSIONE. Verifica: ".../exec" in incognito deve mostrare {"ok":true,...}.
 
    PROTOCOLLO (lo usa index.html). Scritture con pixel GET, letture e invii in JSONP (parametro callback).
    Nelle query non compare mai il carattere "|" (fa fallire il redirect di Apps Script): si usa "~".
    Una stanza è identificata da sid (S + 6-16 caratteri) e versione v (1-99): chiave = sid~v. L'autore NON viaggia
    nella richiesta: lo script lo ricava dal codice personale (aidDi), un "aid" mandato dal dispositivo è ignorato.
-   ?action=presente&id=&casa=           check-in: una riga per giocatore e giorno
-   ?action=punti&id=&casa=&punti=       totale di oggi del giocatore: si tiene il massimo (idempotente)
-   ?action=classifica&callback=         { case: { tasso: { punti, presenti }, ... } }
-   ?action=bozza&codice=&sid=&v=&cap=&titolo=&nick=&casa=&dati=&callback=
+   ?action=bozza&codice=&sid=&v=&cap=&titolo=&nick=&dati=&callback=
                                         salva la bozza (nessun controllo di forma, solo peso e caratteri) → { ok, salvato }
                                         errori: codice · in-attesa · approvata · nascosta · altro-autore · troppe · versione · pesante
                                         Il titolo salvato è sempre stanza.tit (dentro dati): il parametro titolo è ignorato.
-   ?action=invia&codice=&sid=&v=&cap=&titolo=&nick=&casa=&diff=&dati=&scia=&deb=&callback=
+   ?action=invia&codice=&sid=&v=&cap=&titolo=&nick=&diff=&dati=&scia=&deb=&callback=
                                         CONTROLLO A MONTE (vedi controlla_): se la stanza non lo supera la risposta è
                                         { ok:false, errore:"controllo", motivo:"..." } e non si scrive nulla; altrimenti { ok, stato:"attesa" }
                                         Si inviano solo righe nuove, bozze e stanze rimandate: errori in-attesa · approvata · nascosta ·
                                         versione (una versione alla volta, la nuova solo dopo l'approvazione o il nascondimento della precedente)
-   ?action=stanze&callback=             bacheca: per ogni stanza la versione approvata più recente, SENZA dati
+   ?action=stanze&callback=             bacheca: per ogni stanza la versione approvata più recente, SENZA dati;
+                                        "tarata": true se la previsione di difficoltà è centrata (previsioneCentrata, regola del gioco)
    ?action=stanza&sid=&v=&callback=     una stanza intera (solo approvata e sulla revisione attuale del capitolo)
-   ?action=autore&codice=&callback=     tutte le righe di chi possiede quel codice, complete, con nota, rivedere, crediti
+   ?action=autore&codice=&callback=     tutte le righe di chi possiede quel codice, complete, con nota, rivedere e tarata
                                         e "superata": true se la revisione del capitolo è cambiata
    ?action=coda&chiave=&callback=       (docente) tutte le stanze inviate (non le bozze); "sbagliati" = chiavi errate di oggi;
                                         ogni stanza non ancora in bacheca porta "verifica" = esito del controllo rifatto adesso
@@ -42,9 +41,6 @@
                                         coda). "rivedere" chiede i riquadri da rivedere (9 caratteri 0/1, almeno un 1) e una nota da 3
                                         a 200 caratteri; "approvato" è accettato solo se la stanza supera il controllo: altrimenti
                                         errore "controllo" con "motivo"
-   ?action=azzera&chiave=               (docente) azzera la classifica
-   ?action=ritira&codice=&sid=&v=&cosa= segna un premio come ritirato → { ok, nuovo }. cosa: p pubblicazione (stanza approvata) ·
-                                        v versione 2 o successiva approvata · t taratura (solo se la difficoltà dichiarata è centrata)
    DATI DI GIOCO (pixel GET, rispondono { ok } ma nessuno le legge; valgono solo per stanze approvate sulla revisione attuale):
    ?action=entra&sid=&v=                giocate + 1
    ?action=passo&sid=&v=&r=&e=&s=&l=    riquadro r (0-8): aperture + 1, errori + e, spinte + s, soluzioni + l (e, s, l tagliati fra 0 e 50)
@@ -61,9 +57,9 @@
 
    CODICE PERSONALE. Il gioco non salva nulla sul dispositivo: l'autore si riconosce da un codice di 9 caratteri che
    lo studente si segna. Nel foglio non c'è il codice ma il suo hash (colonna "aid"): chi legge il foglio o la bacheca
-   non può risalire al codice, e senza il codice non si leggono bozze e note né si ritirano i premi.
+   non può risalire al codice, e senza il codice non si leggono bozze e note.
 
-   DATI RACCOLTI: nickname di fantasia, Casata, stanza, conteggi aggregati per stanza.
+   DATI RACCOLTI: nickname di fantasia, stanza, conteggi aggregati per stanza.
    L'identificativo dell'autore è l'hash del codice personale, creato a caso dal dispositivo. Nessun nome reale.
    ===================================================================== */
 const CHIAVE_DOCENTE = 'cambiami';        // la digita il docente nell'area docente di index.html: almeno CHIAVE_MINIMA caratteri
@@ -75,9 +71,6 @@ const AVVISI_OGNI_MINUTI = 5;             // avvisi via mail: ogni quanti minuti
 const MAIL_AVVISI = '';                   // a chi scrivere; vuoto = all'account Google proprietario del foglio. Si legge quando si esegue attivaAvvisi
 const MAX_AVVISI_AL_GIORNO = 30;          // tetto di mail al giorno (Gmail ne concede 100): oltre, le stanze nuove finiscono nell'avviso del giorno dopo
 const INDIRIZZO_GIOCO = 'https://promessi-sposi-escape-room.vercel.app';   // PROVVISORIO: da confermare con l'indirizzo vero dell'app (Vercel). Compare nelle mail, senza barra finale
-const AZZERA_OGNI_NOTTE = true;           // la classifica riparte ogni mezzanotte (ora italiana)
-const CASE = ['aquila', 'cero', 'tasso', 'quercia'];
-const MAX_PUNTI = 2000;                   // tetto di sicurezza per giocatore e giorno
 const MAX_PER_AUTORE = 12;                // righe (stanze × versioni, bozze comprese) per autore
 const FUSO = 'Europe/Rome';
 const MAX_RIGHE_LETTE = 6000;
@@ -85,11 +78,12 @@ const MAX_CONTROLLI_CODA = 120;           // stanze ricontrollate a ogni apertur
 const MAX_SCIA = 1200;                    // il collaudo è codificaStanza di 9 risposte brevi: qualche centinaio di caratteri
 
 /* colonne del foglio Stanze */
-const C = { chiave: 0, sid: 1, v: 2, stato: 3, aid: 4, nick: 5, casa: 6, cap: 7, titolo: 8, diff: 9, dati: 10, scia: 11, deb: 12, creato: 13,
-            salvato: 14, giocate: 15, uscite: 16, aiuti: 17, f: 18, g: 19, d: 20, riquadri: 21, sblocchi: 22, crediti: 23, nota: 24, rivedere: 25 };
-const N_COL = 26;
-const INTESTAZIONI = ['chiave', 'sid', 'v', 'stato', 'aid', 'nick', 'casa', 'cap', 'titolo', 'diff', 'dati', 'scia', 'deb', 'creato',
-                      'salvato', 'giocate', 'uscite', 'aiuti', 'f', 'g', 'd', 'riquadri', 'sblocchi', 'crediti', 'nota', 'rivedere'];
+const C = { chiave: 0, sid: 1, v: 2, stato: 3, aid: 4, nick: 5, cap: 6, titolo: 7, diff: 8, dati: 9, scia: 10, deb: 11, creato: 12,
+            salvato: 13, giocate: 14, uscite: 15, aiuti: 16, f: 17, g: 18, d: 19, riquadri: 20, sblocchi: 21, nota: 22, rivedere: 23 };
+const N_COL = 24;
+const COL_TESTO = 12;                     // le prime 12 colonne (chiave … deb) sono testo semplice; creato è un numero
+const INTESTAZIONI = ['chiave', 'sid', 'v', 'stato', 'aid', 'nick', 'cap', 'titolo', 'diff', 'dati', 'scia', 'deb', 'creato',
+                      'salvato', 'giocate', 'uscite', 'aiuti', 'f', 'g', 'd', 'riquadri', 'sblocchi', 'nota', 'rivedere'];
 /* riquadri: per ognuno dei 9 riquadri aperture, errori, spinte, soluzioni, più riuscito, ripensato (54 numeri);
    sblocchi: le 5 risposte a «che cosa ti ha sbloccato?»; rivedere: 9 caratteri 0/1 scelti dal docente */
 const RIQUADRI_VUOTI = 'r' + new Array(54).fill(0).join('.');
@@ -105,8 +99,6 @@ function doGet(e) {
     Object.keys(p).forEach(function (k) { peso += k.length + String(p[k]).length + 2; });
     if (peso > LIMITI.richiesta) out = { ok: false, errore: 'pesante' };
     else switch (p.action) {
-      case 'presente': case 'punti': registra_(p); out = { ok: true }; break;
-      case 'classifica': out = classifica_(); break;
       case 'bozza': out = bozza_(p); break;
       case 'invia': out = invia_(p); break;
       case 'stanze': out = stanze_(); break;
@@ -114,8 +106,6 @@ function doGet(e) {
       case 'autore': out = autore_(p); break;
       case 'coda': out = coda_(p); break;
       case 'modera': out = modera_(p); break;
-      case 'azzera': out = azzera_(p); break;
-      case 'ritira': out = ritira_(p); break;
       case 'entra': case 'passo': case 'uscita': case 'voto': out = gioco_(p); break;
       default: out = { ok: true, servizio: 'Promessi Sposi Escape Room', avvisi: avvisiAttivi_() };
     }
@@ -147,8 +137,7 @@ function foglio_(nome, intestazioni, colonneTesto, altreTesto) {
   }
   return sh;
 }
-const partite_ = () => foglio_('Partite', ['id', 'casa', 'punti', 'inizio', 'aggiornato'], 2);
-const stanzeSh_ = () => foglio_('Stanze', INTESTAZIONI, 13, [C.crediti, C.nota, C.rivedere]);
+const stanzeSh_ = () => foglio_('Stanze', INTESTAZIONI, COL_TESTO, [C.nota, C.rivedere]);
 function righe_(sh, nCol, max) {
   const ultima = sh.getLastRow(), n = Math.min(ultima - 1, max || MAX_RIGHE_LETTE);
   if (n <= 0) return { valori: [], prima: 2 };
@@ -162,67 +151,7 @@ function conBlocco_(f) {
   try { return f(); } finally { lock.releaseLock(); }
 }
 const cache_ = () => CacheService.getScriptCache();
-function dimentica_() { try { cache_().remove('classifica'); cache_().remove('stanze'); } catch (e) {} }
-
-/* ---------- classifica delle Casate ---------- */
-function registra_(p) {
-  const id = String(p.id || '').slice(0, 64), casa = String(p.casa || '');
-  if (!/^[\w~-]{6,64}$/.test(id) || CASE.indexOf(casa) < 0) return;
-  const punti = Math.max(0, Math.min(MAX_PUNTI, parseInt(p.punti, 10) || 0));
-  conBlocco_(function () {
-    const sh = partite_(), ora = new Date(), r = righe_(sh, 3);
-    let i = -1;
-    for (let k = r.valori.length - 1; k >= 0; k--) if (String(r.valori[k][0]) === id) { i = k; break; }
-    if (i >= 0) {
-      const riga = r.prima + i, prima = Number(r.valori[i][2]) || 0;
-      sh.getRange(riga, 2).setValue(casa);                       // se il giocatore cambia Casata, i punti di oggi lo seguono
-      if (punti > prima) sh.getRange(riga, 3).setValue(punti);
-      sh.getRange(riga, 5).setValue(ora);
-    } else {
-      sh.appendRow([id, casa, punti, ora, ora]);
-    }
-  });
-  try { cache_().remove('classifica'); } catch (e) {}
-}
-
-function azzera_(p) {
-  const no = docente_(p);
-  if (no) return no;
-  PropertiesService.getScriptProperties().setProperty('azzerato', String(Date.now()));
-  dimentica_();
-  return { ok: true };
-}
-
-/* Mezzanotte di oggi in Italia, in millisecondi (gestisce anche i giorni del cambio d'ora) */
-function inizioOggi_() {
-  const ora = new Date();
-  const parti = Utilities.formatDate(ora, FUSO, 'yyyy-MM-dd').split('-').map(Number);
-  const z = Utilities.formatDate(ora, FUSO, 'Z');   // es. +0200
-  let t0 = Date.UTC(parti[0], parti[1] - 1, parti[2]) - (z[0] === '-' ? -1 : 1) * (Number(z.slice(1, 3)) * 60 + Number(z.slice(3, 5))) * 60000;
-  const hh = Utilities.formatDate(new Date(t0), FUSO, 'HH');
-  if (hh === '01') t0 -= 3600000; else if (hh === '23') t0 += 3600000;
-  return t0;
-}
-
-/* Punteggio "a testa": il client divide i punti per i presenti (righe = giocatori entrati in gioco oggi) */
-function classifica_() {
-  try { const m = cache_().get('classifica'); if (m) return JSON.parse(m); } catch (e) {}
-  const azz = Number(PropertiesService.getScriptProperties().getProperty('azzerato') || 0);
-  const da = AZZERA_OGNI_NOTTE ? Math.max(azz, inizioOggi_()) : azz;
-  const c = {};
-  CASE.forEach(function (k) { c[k] = { punti: 0, presenti: 0 }; });
-  righe_(partite_(), 4).valori.forEach(function (r) {
-    const casa = String(r[1]);
-    if (!c[casa]) return;
-    const t = r[3] instanceof Date ? r[3].getTime() : 0;
-    if (t < da) return;
-    c[casa].punti += Number(r[2]) || 0;
-    c[casa].presenti += 1;
-  });
-  const out = { case: c, da: da, ts: Date.now() };
-  try { cache_().put('classifica', JSON.stringify(out), 5); } catch (e) {}     // 5 secondi: regge una classe che legge insieme
-  return out;
-}
+function dimentica_() { try { cache_().remove('stanze'); } catch (e) {} }
 
 /* ---------- stanze ---------- */
 const RE_SID = /^S[0-9a-z]{6,16}$/;
@@ -281,20 +210,19 @@ function campi_(p) {
   if (dati.length > LIMITI.dati) return { errore: 'pesante' };            // prima di tutto, e prima di decifrare
   const aid = aidDi(String(p.codice || ''));                               // l'autore si ricava SOLO dal codice
   if (!aid) return { errore: 'codice' };
-  const sid = String(p.sid || ''), v = versione_(p.v), cap = Number(p.cap), casa = String(p.casa || '');
+  const sid = String(p.sid || ''), v = versione_(p.v), cap = Number(p.cap);
   if (!RE_SID.test(sid) || !v) return { errore: 'identificativi non validi' };
   if (!haCapitolo_(cap) || String(cap) !== String(p.cap)) return { errore: 'capitolo inesistente' };
-  if (CASE.indexOf(casa) < 0) return { errore: 'Casata mancante' };
   const nick = testo_(p.nick, 14).replace(/[^A-Za-z0-9_\u00C0-\u00FF]/g, '');
   if (nick.length < 3) return { errore: 'nickname troppo corto' };
   if (!RE_B64.test(dati)) return { errore: 'dati non validi' };
   // il titolo NON viene dal parametro "titolo": lo prende il chiamante dalla stanza decodificata (stanza.tit),
   // l'unico testo che problemiStanza controlla (lunghezza, indirizzi web, < >, caratteri invisibili)
-  return { aid: aid, sid: sid, v: v, chiave: sid + '~' + v, cap: cap, casa: casa, nick: nick, titolo: '', dati: dati };
+  return { aid: aid, sid: sid, v: v, chiave: sid + '~' + v, cap: cap, nick: nick, titolo: '', dati: dati };
 }
 function rigaNuova_(f, stato, diff, scia, deb, ora) {
-  return [f.chiave, f.sid, f.v, stato, f.aid, f.nick, f.casa, f.cap, f.titolo, diff, f.dati, scia, deb, ora, ora,
-          0, 0, 0, 0, 0, 0, RIQUADRI_VUOTI, SBLOCCHI_VUOTI, '', '', NIENTE_DA_RIVEDERE];
+  return [f.chiave, f.sid, f.v, stato, f.aid, f.nick, f.cap, f.titolo, diff, f.dati, scia, deb, ora, ora,
+          0, 0, 0, 0, 0, 0, RIQUADRI_VUOTI, SBLOCCHI_VUOTI, '', NIENTE_DA_RIVEDERE];
 }
 /* dentro il blocco: la stanza appartiene a un altro autore? quante righe ha questo autore? dov'è la riga sid~v?
    VERSIONI: una alla volta (v al massimo una oltre la più alta di quel sid) e una nuova solo se la precedente è
@@ -336,7 +264,7 @@ function bozza_(p) {
       if (prima === 'approvato') return { ok: false, errore: 'approvata' };
       if (prima === 'nascosto') return { ok: false, errore: 'nascosta' };      // decisione del docente: l'autore può fare la versione dopo
       // bozza, oppure rimandata dal docente: torna bozza; nota e riquadri da rivedere restano nelle loro colonne
-      sh.getRange(r.prima + s.i, C.stato + 1, 1, 8).setValues([['bozza', f.aid, f.nick, f.casa, f.cap, f.titolo, String(q[C.diff] || ''), f.dati]]);
+      sh.getRange(r.prima + s.i, C.stato + 1, 1, 7).setValues([['bozza', f.aid, f.nick, f.cap, f.titolo, String(q[C.diff] || ''), f.dati]]);
       sh.getRange(r.prima + s.i, C.salvato + 1).setValue(ora);
       return { ok: true, salvato: ora };
     }
@@ -367,7 +295,7 @@ function invia_(p) {
       if (prima === 'attesa') return { ok: false, errore: 'in-attesa' };
       if (prima === 'approvato') return { ok: false, errore: 'approvata' };      // già in bacheca: si fa una versione nuova
       if (prima === 'nascosto') return { ok: false, errore: 'nascosta' };
-      sh.getRange(r.prima + s.i, C.stato + 1, 1, 10).setValues([[statoNuovo, f.aid, f.nick, f.casa, f.cap, f.titolo, diff, f.dati, scia, deb]]);
+      sh.getRange(r.prima + s.i, C.stato + 1, 1, 9).setValues([[statoNuovo, f.aid, f.nick, f.cap, f.titolo, diff, f.dati, scia, deb]]);
       sh.getRange(r.prima + s.i, C.salvato + 1).setValue(ora);
       if (statoNuovo === 'attesa') daAvvisare_(f.chiave);      // bozza o rimandata: entra in coda adesso
       return { ok: true, stato: statoNuovo };
@@ -383,14 +311,16 @@ function invia_(p) {
 }
 
 /* una riga completa, per l'autore e per il docente */
+/* la previsione di difficoltà dell'autore è centrata? Stessa regola del gioco (previsioneCentrata), sui dati della riga */
+const tarata_ = q => previsioneCentrata({ diff: String(q[C.diff]), giocate: Number(q[C.giocate]) || 0, uscite: Number(q[C.uscite]) || 0, aiuti: Number(q[C.aiuti]) || 0 });
 function voce_(q) {
-  return { sid: String(q[C.sid]), v: Number(q[C.v]), stato: String(q[C.stato]), nick: String(q[C.nick]), casa: String(q[C.casa]), cap: Number(q[C.cap]),
+  return { sid: String(q[C.sid]), v: Number(q[C.v]), stato: String(q[C.stato]), nick: String(q[C.nick]), cap: Number(q[C.cap]),
            titolo: String(q[C.titolo]), diff: String(q[C.diff]), dati: String(q[C.dati]), scia: String(q[C.scia]), deb: String(q[C.deb]),
            creato: Number(q[C.creato]) || 0, salvato: Number(q[C.salvato]) || 0,
            giocate: Number(q[C.giocate]) || 0, uscite: Number(q[C.uscite]) || 0, aiuti: Number(q[C.aiuti]) || 0,
            f: Number(q[C.f]) || 0, g: Number(q[C.g]) || 0, d: Number(q[C.d]) || 0,
            riquadri: numeri_(q[C.riquadri], 'r', 54), sblocchi: numeri_(q[C.sblocchi], 's', 5),
-           crediti: String(q[C.crediti] || ''), nota: String(q[C.nota] || ''), rivedere: rivedere_(q[C.rivedere]) };
+           tarata: tarata_(q), nota: String(q[C.nota] || ''), rivedere: rivedere_(q[C.rivedere]) };
 }
 
 /* bacheca: per ogni stanza la versione approvata più recente, sulla revisione attuale del capitolo. Senza "dati":
@@ -408,10 +338,10 @@ function stanze_() {
   });
   const stanze = Object.keys(ultimo).map(function (sid) {
     const q = ultimo[sid].q, st = ultimo[sid].st;
-    return { sid: sid, v: ultimo[sid].v, cap: Number(q[C.cap]), titolo: String(q[C.titolo]), nick: String(q[C.nick]), casa: String(q[C.casa]),
+    return { sid: sid, v: ultimo[sid].v, cap: Number(q[C.cap]), titolo: String(q[C.titolo]), nick: String(q[C.nick]),
              diff: String(q[C.diff]), fedele: fedele_(st), cop: carta_(st.cop, 'scenario'), pro: carta_(st.pro, 'personaggio'),
              mis: typeof st.mis === 'string' ? st.mis.slice(0, LIMITI.missione[1]) : '',
-             giocate: Number(q[C.giocate]) || 0, uscite: Number(q[C.uscite]) || 0, aiuti: Number(q[C.aiuti]) || 0, creato: Number(q[C.creato]) || 0 };
+             giocate: Number(q[C.giocate]) || 0, uscite: Number(q[C.uscite]) || 0, aiuti: Number(q[C.aiuti]) || 0, creato: Number(q[C.creato]) || 0, tarata: tarata_(q) };
   }).sort(function (a, b) { return b.creato - a.creato; }).slice(0, 300);
   const out = { ok: true, stanze: stanze };
   try { const t = JSON.stringify(out); if (t.length < 95000) cache_().put('stanze', t, 20); } catch (e) {}
@@ -426,7 +356,7 @@ function stanza_(p) {
   if (i < 0) return { ok: false, errore: 'non trovata' };
   const q = r.valori[i];
   if (String(q[C.stato]) !== 'approvato' || !attuale_(decodificaStanza(String(q[C.dati])), q[C.cap])) return { ok: false, errore: 'non trovata' };
-  return { ok: true, sid: sid, v: v, nick: String(q[C.nick]), casa: String(q[C.casa]), diff: String(q[C.diff]), dati: String(q[C.dati]) };
+  return { ok: true, sid: sid, v: v, nick: String(q[C.nick]), diff: String(q[C.diff]), dati: String(q[C.dati]) };
 }
 
 /* tutte le righe (bozze comprese) di chi possiede il codice: bastano a ricostruire i progetti su un dispositivo
@@ -442,25 +372,6 @@ function autore_(p) {
     out.push(o);
   });
   return { ok: true, stanze: out };
-}
-
-/* un premio si ritira una volta sola: lo ricorda il foglio (colonna crediti), perché il dispositivo non ricorda nulla.
-   p = pubblicazione (stanza approvata) · v = versione 2 o successiva approvata · t = taratura (difficoltà dichiarata centrata:
-   previsioneCentrata, la stessa regola del gioco, sui dati della riga). Solo l'autore, con il suo codice. */
-function ritira_(p) {
-  const aid = aidDi(String(p.codice || '')), sid = String(p.sid || ''), v = versione_(p.v), cosa = String(p.cosa || '');
-  if (!aid || !RE_SID.test(sid) || !v || cosa.length !== 1 || 'pvt'.indexOf(cosa) < 0) return { ok: false, errore: 'richiesta non valida' };
-  return conBlocco_(function () {
-    const sh = stanzeSh_(), r = righe_(sh, N_COL), i = trova_(r.valori, sid + '~' + v);
-    if (i < 0 || String(r.valori[i][C.aid]) !== aid) return { ok: false, errore: 'stanza non trovata' };
-    const q = r.valori[i];
-    if (String(q[C.stato]) !== 'approvato' || (cosa === 'v' && v < 2)) return { ok: true, nuovo: false };
-    if (cosa === 't' && !previsioneCentrata({ giocate: Number(q[C.giocate]) || 0, uscite: Number(q[C.uscite]) || 0, aiuti: Number(q[C.aiuti]) || 0, diff: String(q[C.diff]) })) return { ok: true, nuovo: false };
-    const gia = String(q[C.crediti] || '');
-    if (gia.indexOf(cosa) >= 0) return { ok: true, nuovo: false };
-    sh.getRange(r.prima + i, C.crediti + 1).setValue(gia + cosa);
-    return { ok: true, nuovo: true };
-  });
 }
 
 /* ---------- dati di gioco ----------
@@ -620,7 +531,7 @@ function modera_(p) {
    DESTINATARIO: l'account proprietario del foglio, oppure MAIL_AVVISI se compilato. Si decide quando si esegue
    attivaAvvisi e resta memorizzato anche reincollando lo script.
    PER SMETTERE: disattivaAvvisi, dall'editor o dallo stesso menu.
-   NELLA MAIL: titolo, capitolo, protagonista, missione, nickname di fantasia, Casata, difficoltà, versione e il link all'area
+   NELLA MAIL: titolo, capitolo, protagonista, missione, nickname di fantasia, difficoltà, versione e il link all'area
    docente (INDIRIZZO_GIOCO + /?docente=1). Mai la chiave docente, mai i codici personali o le firme. */
 const RE_MAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
 const MAX_SEGNATI = 200;                  // chiavi tenute nella proprietà "avvisi" (un valore non può superare 9 KB)
@@ -701,7 +612,6 @@ function detto_(testo, ancheNelFoglio) {
 /* ---- testo delle mail: una versione semplice e una in HTML, con gli stessi contenuti ---- */
 function spedisci_(a, m) { MailApp.sendEmail({ to: a, subject: m.oggetto, body: m.testo, htmlBody: m.html, name: 'Promessi Sposi Escape Room' }); }
 const html_ = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const conMaiuscola_ = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 function mailAvviso_(nuove, vecchie, ultimoDiOggi) {
   const n = nuove.length + vecchie.length;
   return mail_('Promessi Sposi Escape Room: ' + quante_(n) + ' in attesa di approvazione',
@@ -735,7 +645,7 @@ function voceMail_(o) {
   return { titolo: '«' + o.titolo + '»', righe: [
     d.capitolo + (d.protagonista ? ' · protagonista: ' + d.protagonista : ''),
     d.missione ? 'missione: ' + d.missione : '',
-    'di ' + o.nick + ' · Casata ' + conMaiuscola_(o.casa) + ' · difficoltà ' + o.diff + ' · versione ' + o.v ].filter(Boolean) };
+    'di ' + o.nick + ' · difficoltà ' + o.diff + ' · versione ' + o.v ].filter(Boolean) };
 }
 const linkDocente_ = () => INDIRIZZO_GIOCO ? INDIRIZZO_GIOCO.replace(/\/+$/, '') + '/?docente=1' : '';
 /* gruppi = [{ titolo, voci }]: i gruppi vuoti si saltano; paragrafi = righe di testo sotto l'elenco */

@@ -1,5 +1,5 @@
 // PROMESSI SPOSI ESCAPE ROOM — prova di promessisposi.gs con il foglio finto: bozze, invio con controllo a monte,
-// bacheca, moderazione con nota, revisione del capitolo, tetti di peso, chiave docente, classifica.
+// bacheca, moderazione con nota, revisione del capitolo, tetti di peso, chiave docente, badge di taratura (niente Casate, punti, classifica).
 // Uso:  node strumenti/prova-apps-script.js
 // Da rilanciare dopo ogni modifica a promessisposi.gs (e dopo node strumenti/sincronizza-script.js), prima di
 // pubblicare la nuova versione.
@@ -52,7 +52,7 @@ function invia(codice, sid, v, opz = {}) {
 const CHIAVE = 'prova-chiave-lunga', RIGA_CHIAVE = "const CHIAVE_DOCENTE = 'cambiami';";
 const CON_CHIAVE = [RIGA_CHIAVE, "const CHIAVE_DOCENTE = 'prova-chiave-lunga';"];
 const g = creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
-const TITOLO = 8, NICK = 5, AID = 4, STATO = 3, SALVATO = 14;
+const TITOLO = 7, NICK = 5, AID = 4, STATO = 3, SALVATO = 13;
 /* il docente modera la riga che ha letto: "salvato" (predefinito: quello attuale nel foglio) dice quale versione del contenuto */
 const modera = (sid, v, stato, rivedere, nota, salvato) => ({ action: 'modera', chiave: CHIAVE, sid, v, stato, rivedere, nota,
   salvato: salvato === undefined ? rigaDi(sid + '~' + v)[SALVATO] : salvato });
@@ -71,9 +71,11 @@ t('stessa firma dell\'autore nel gioco e nel server', g.interno.aidDi(K1) === R.
 // --- bozze
 let r = g.json(bozza(K1, 'Sabc12345', 1));
 t('bozza salvata', r.ok === true && r.salvato > 0, r);
-t('il foglio Stanze ha le 26 colonne nell\'ordine previsto', g.fogli.Stanze.righe[0].join(',') === 'chiave,sid,v,stato,aid,nick,casa,cap,titolo,diff,dati,scia,deb,creato,salvato,giocate,uscite,aiuti,f,g,d,riquadri,sblocchi,crediti,nota,rivedere');
+t('il foglio Stanze ha le 24 colonne nell\'ordine previsto, senza casa e crediti', g.fogli.Stanze.righe[0].join(',') === 'chiave,sid,v,stato,aid,nick,cap,titolo,diff,dati,scia,deb,creato,salvato,giocate,uscite,aiuti,f,g,d,riquadri,sblocchi,nota,rivedere');
+t('colonne senza casa e crediti', !g.interno.INTESTAZIONI.includes('casa') && !g.interno.INTESTAZIONI.includes('crediti') && g.interno.INTESTAZIONI.length === g.interno.N_COL);
 const riga0 = rigaDi('Sabc12345~1');
-t('riga nuova: stato bozza, firma dal codice, contatori a zero', riga0[STATO] === 'bozza' && riga0[AID] === R.aidDi(K1) && riga0[21] === 'r' + new Array(54).fill(0).join('.') && riga0[22] === 's0.0.0.0.0' && riga0[25] === '000000000', riga0);
+t('riga nuova: stato bozza, firma dal codice, contatori a zero', riga0[STATO] === 'bozza' && riga0[AID] === R.aidDi(K1) && riga0[20] === 'r' + new Array(54).fill(0).join('.') && riga0[21] === 's0.0.0.0.0' && riga0[23] === '000000000', riga0);
+t('il parametro casa è ignorato', !riga0.includes('tasso') && riga0.length === 24);
 t('bozza riscritta, nessuna riga doppia', g.json(bozza(K1, 'Sabc12345', 1, altraStanza)).ok && righeDi('Sabc12345~1') === 1);
 t('stesso codice da due dispositivi: vince l’ultimo', decodifica(g.json({ action: 'autore', codice: K1 }).stanze[0].dati).tit === altraStanza.tit);
 t('bozza di un altro autore', g.json(bozza(K2, 'Sabc12345', 1)).errore === 'altro-autore');
@@ -100,8 +102,8 @@ r = g.json(invia(K1, 'Sabc12345', 1));
 t('invio valido → attesa', r.ok === true && r.stato === 'attesa', r);
 t('l\'invio segna l\'avviso per il docente', JSON.parse(g.props.avvisi || '[]').includes('Sabc12345~1'));
 t('bozza su stanza in attesa', g.json(bozza(K1, 'Sabc12345', 1)).errore === 'in-attesa');
-const datiInAttesa = rigaDi('Sabc12345~1')[10];
-t('nuovo invio su stanza in attesa: rifiutato, il contenuto non cambia', g.json(invia(K1, 'Sabc12345', 1, { stanza: altraStanza })).errore === 'in-attesa' && rigaDi('Sabc12345~1')[10] === datiInAttesa);
+const datiInAttesa = rigaDi('Sabc12345~1')[9];
+t('nuovo invio su stanza in attesa: rifiutato, il contenuto non cambia', g.json(invia(K1, 'Sabc12345', 1, { stanza: altraStanza })).errore === 'in-attesa' && rigaDi('Sabc12345~1')[9] === datiInAttesa);
 t('invio di un altro autore', g.json(invia(K2, 'Sabc12345', 1)).errore === 'altro-autore');
 t('nessuna stanza in bacheca prima dell’approvazione', g.json({ action: 'stanze' }).stanze.length === 0);
 t('stanza in attesa non si scarica', g.json({ action: 'stanza', sid: 'Sabc12345', v: 1 }).ok === false);
@@ -120,7 +122,7 @@ t('stato inesistente', g.json(modera('Sabc12345', 1, 'bozza')).ok === false && g
 t('rimanda con nota', g.json(modera('Sabc12345', 1, 'rivedere', '000010000', 'Il codice del 5 non torna col testo')).ok);
 let au = mia(g, K1, 'Sabc12345');
 t('l’autore legge la nota', g.json({ action: 'autore', codice: K1 }).stanze[0].nota.startsWith('Il codice'));
-t('...con i riquadri da rivedere e lo stato', au.rivedere === '000010000' && au.stato === 'rivedere' && au.superata === false && au.crediti === '', au);
+t('...con i riquadri da rivedere e lo stato', au.rivedere === '000010000' && au.stato === 'rivedere' && au.superata === false, au);
 t('una stanza rimandata non si approva così com\'è', g.json(modera('Sabc12345', 1, 'approvato')).errore === 'stato' && rigaDi('Sabc12345~1')[STATO] === 'rivedere');
 t('dopo il rimando la bozza si può salvare', g.json(bozza(K1, 'Sabc12345', 1)).ok);
 t('...e torna bozza, con nota e riquadri ancora leggibili', (q => q.stato === 'bozza' && q.nota.startsWith('Il codice') && q.rivedere === '000010000')(mia(g, K1, 'Sabc12345')));
@@ -137,7 +139,7 @@ t('nuovo invio su stanza approvata', g.json(invia(K1, 'Sabc12345', 1)).errore ==
 const s0 = g.json({ action: 'stanze' }).stanze[0] || {};
 t('in bacheca senza dati', (s => s.sid === 'Sabc12345' && !('dati' in s))(g.json({ action: 'stanze' }).stanze[0]));
 t('scheda in bacheca: copertina, protagonista, missione, dati di gioco', s0.cop === 's13' && s0.pro === 'pp1' && s0.mis.startsWith('Renzo deve') && s0.cap === 8 && s0.v === 1 && s0.fedele === false
-  && s0.nick === 'TassoTenace' && s0.casa === 'tasso' && s0.diff === 'media' && s0.giocate === 0 && s0.uscite === 0 && s0.aiuti === 0 && s0.creato > 0 && !('scia' in s0) && !('aid' in s0), s0);
+  && s0.nick === 'TassoTenace' && !('casa' in s0) && s0.tarata === false && s0.diff === 'media' && s0.giocate === 0 && s0.uscite === 0 && s0.aiuti === 0 && s0.creato > 0 && !('scia' in s0) && !('aid' in s0), s0);
 t('stanza intera', decodifica(g.json({ action: 'stanza', sid: 'Sabc12345', v: 1 }).dati).r.length === 9);
 t('stanza inesistente', g.json({ action: 'stanza', sid: 'Snone12345', v: 1 }).ok === false && g.json({ action: 'stanza', sid: 'x', v: 1 }).ok === false);
 t('una stanza fedele al testo lo dice in bacheca', g.json(invia(K2, 'Sfed12345', 1, { stanza: fedele() })).stato === 'attesa' && g.json(modera('Sfed12345', 1, 'approvato')).ok
@@ -170,7 +172,7 @@ t('titolo con link rifiutato', r.errore === 'controllo' && /indirizz/.test(r.mot
 t('titolo con caratteri di controllo rifiutato', /invisibili/.test(g.json(invia(K3, 'Stit12345', 1, { tit: 'Ti\u0001tolo\u0007' })).motivo || ''));
 t('un titolo-link nel parametro non arriva nel foglio', g.json(invia(K3, 'Stit12345', 1, { titolo: 'www.sito.it/x' })).ok && rigaDi('Stit12345~1')[TITOLO] === stanzaValida().tit);
 t('caratteri di controllo tolti dal nickname', g.json(invia(K3, 'Sctl12345', 1, { nick: 'Ma\u0001rio\u007F_1' })).ok && rigaDi('Sctl12345~1')[NICK] === 'Mario_1');
-t('...e dalla nota del docente', g.json(modera('Sctl12345', 1, 'rivedere', '010000000', 'Ri\u0007leggi\u0000 il riquadro 2')).ok && rigaDi('Sctl12345~1')[24] === 'Rileggi il riquadro 2');
+t('...e dalla nota del docente', g.json(modera('Sctl12345', 1, 'rivedere', '010000000', 'Ri\u0007leggi\u0000 il riquadro 2')).ok && rigaDi('Sctl12345~1')[22] === 'Rileggi il riquadro 2');
 t('link rifiutato', /indirizz/.test(g.json(invia(K3, 'Slnk12345', 1, { testo: 'www.sito.it' })).motivo));
 t('nessuna cella comincia con =', righe().every(q => q.every(x => !(typeof x === 'string' && /^[=+\-@]/.test(x)))));
 
@@ -193,7 +195,7 @@ t('...ma le sue righe si riscrivono', g.json(bozza(K4, 'Strop0003', 1, altraStan
 t('autore: codice non valido', g.json({ action: 'autore', codice: 'AAAAAAAAA' }).errore === 'codice');
 t('autore: un codice mai usato non vede nulla', g.json({ action: 'autore', codice: codice('NUWV2345') }).stanze.length === 0);
 au = g.json({ action: 'autore', codice: K1 }).stanze;
-t('autore: righe complete', au.length === 3 && au.every(q => typeof q.dati === 'string' && 'scia' in q && 'nota' in q && 'rivedere' in q && 'crediti' in q && 'riquadri' in q) && au.every(q => q.aid === undefined || q.aid === R.aidDi(K1)), au.map(q => q.sid + '~' + q.v));
+t('autore: righe complete', au.length === 3 && au.every(q => typeof q.dati === 'string' && 'scia' in q && 'nota' in q && 'rivedere' in q && 'tarata' in q && !('casa' in q) && !('crediti' in q) && 'riquadri' in q) && au.every(q => q.aid === undefined || q.aid === R.aidDi(K1)), au.map(q => q.sid + '~' + q.v));
 t('il codice non è scritto nel foglio', !JSON.stringify(g.fogli.Stanze.righe).includes(K1));
 
 // --- revisione del capitolo superata: si rilancia lo script con CAPITOLI[8].rev = 2, sullo stesso foglio
@@ -214,19 +216,9 @@ t('le regole del server danno gli stessi problemi di quelle del gioco', [stanzaV
   .every(s => JSON.stringify(g.interno.problemiStanza(clona(s))) === JSON.stringify(R.problemiStanza(clona(s)))));
 t('la chiave docente nel file è il segnaposto', gs.includes(RIGA_CHIAVE));
 
-// --- classifica delle Casate (ereditata)
-const id = n => 'a' + n + 'xyz~20261129';
-g.chiama({ action: 'presente', id: id(1), casa: 'tasso' });
-g.chiama({ action: 'punti', id: id(1), casa: 'tasso', punti: 40 });
-g.chiama({ action: 'punti', id: id(1), casa: 'tasso', punti: 25 });
-g.chiama({ action: 'presente', id: id(2), casa: 'tasso' });
-g.chiama({ action: 'punti', id: id(3), casa: 'drago', punti: 999 });
-delete g.cache.classifica;
-let c = g.json({ action: 'classifica' }).case;
-t('classifica a testa', c.tasso.punti === 40 && c.tasso.presenti === 2 && c.aquila.presenti === 0 && !c.drago, c);
-t('azzera con chiave sbagliata', g.json({ action: 'azzera', chiave: 'no' }).ok === false);
-{ const t0 = Date.now(); while (Date.now() < t0 + 3); }      // l'azzeramento vale per le righe nate PRIMA di quell'istante
-t('azzera con la chiave', g.json({ action: 'azzera', chiave: CHIAVE }).ok === true && Object.values(g.json({ action: 'classifica' }).case).every(q => q.punti === 0));
+// --- azioni tolte con le Casate: un'azione sconosciuta dà la risposta di base
+t('azioni tolte', ['presente', 'punti', 'classifica', 'azzera', 'ritira'].every(a => g.json({ action: a }).servizio === 'Promessi Sposi Escape Room'));
+t('il foglio Partite non esiste più', !g.fogli.Partite);
 
 // --- chiave docente: segnaposto, lunghezza minima, blocco dei tentativi, sblocco (ereditate)
 const seg = creaAmbiente(GS);
@@ -254,7 +246,7 @@ t('...il nome c’è per i personaggi e non per i luoghi', g.interno.nomeCarta('
 
 // --- dati di gioco: pixel GET che aggiornano solo stanze approvate sulla revisione attuale
 const gp = creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
-const GIOCATE = 15, USCITE = 16, AIUTI = 17, VG = 19, RIQ = 21, SBL = 22, CREDITI = 23, DIFFC = 9;
+const GIOCATE = 14, USCITE = 15, AIUTI = 16, VG = 18, RIQ = 20, SBL = 21, DIFFC = 8;
 const rigaP = ch => gp.fogli.Stanze.righe.slice(1).find(x => x[0] === ch) || [];
 function approvaP(sid, v, K, stanza) {
   gp.json(invia(K, sid, v, { stanza: stanza || stanzaValida() }));
@@ -266,7 +258,6 @@ const SID = 'Sgio12345', riga = () => rigaP(SID + '~1');
 const riquadri = () => { const n = riga()[RIQ].slice(1).split('.').map(Number); return Array.from({ length: 9 }, (_, k) => n.slice(k * 6, k * 6 + 6)); };
 const sblocchi = () => riga()[SBL].slice(1).split('.').map(Number);
 const px = o => gp.json({ ...o, sid: o.sid || SID, v: o.v || 1 });
-const ritira = (cosa, K = K1, sid = SID, v = 1) => gp.json({ action: 'ritira', codice: K, sid, v, cosa });
 t('entra conta la giocata', (px({ action: 'entra' }), riga()[GIOCATE] === 1));
 t('passo sul riquadro 3', (px({ action: 'passo', r: 2, e: 2, s: 1, l: 0 }), riquadri()[2].join() === '1,2,1,0,0,0'));
 t('abbandono: entra senza uscita non tocca gli aiuti', riga()[USCITE] === 0 && riga()[AIUTI] === 0);
@@ -274,8 +265,8 @@ t('uscita', (px({ action: 'uscita', s: 3, l: 1 }), riga()[USCITE] === 1 && riga(
 t('valori assurdi tagliati', (px({ action: 'passo', r: 9, e: 999 }), px({ action: 'passo', r: 8, e: 999, s: -5, l: 'abc' }), riquadri().length === 9 && riquadri()[8][1] === 50 && riquadri()[8][2] === 0 && riquadri()[8][3] === 0));
 t('...riquadro fuori da 0-8 ignorato, uscita con valori enormi tagliata', (px({ action: 'uscita', s: 9999, l: 9999 }), riga()[AIUTI] === 104 && riga()[USCITE] === 2 && riquadri().reduce((a, q) => a + q[0], 0) === 2));
 t('voto completo', (px({ action: 'voto', voto: 'g', m: 4, q: 6, k: 2 }), riga()[VG] === 1 && riquadri()[4][4] === 1 && riquadri()[6][5] === 1 && sblocchi()[1] === 1));
-t('voto: m, q e k fuori misura non toccano nulla', (px({ action: 'voto', voto: 'f', m: 9, q: -1, k: 6 }), riga()[18] === 1 && riquadri().reduce((a, q) => a + q[4] + q[5], 0) === 2 && sblocchi().reduce((a, x) => a + x, 0) === 1));
-t('voto di un tipo inesistente ignorato', (px({ action: 'voto', voto: 'x', m: 0, q: 0, k: 1 }), riga()[18] === 1 && riga()[VG] === 1 && riga()[20] === 0 && riquadri()[0][4] === 0));
+t('voto: m, q e k fuori misura non toccano nulla', (px({ action: 'voto', voto: 'f', m: 9, q: -1, k: 6 }), riga()[17] === 1 && riquadri().reduce((a, q) => a + q[4] + q[5], 0) === 2 && sblocchi().reduce((a, x) => a + x, 0) === 1));
+t('voto di un tipo inesistente ignorato', (px({ action: 'voto', voto: 'x', m: 0, q: 0, k: 1 }), riga()[17] === 1 && riga()[VG] === 1 && riga()[19] === 0 && riquadri()[0][4] === 0));
 t('dati su stanza non approvata ignorati', (px({ action: 'entra', sid: 'Satt12345' }), rigaP('Satt12345~1')[GIOCATE] === 0));
 t('...e su stanze o versioni inesistenti', px({ action: 'entra', sid: 'Snone12345' }).ok === false && px({ action: 'entra', v: 7 }).ok === false && riga()[GIOCATE] === 1);
 t('parametri in più non scrivono altrove', (px({ action: 'entra', giocate: 999, stato: 'nascosto', aid: 'x', nick: 'Altro' }), riga()[GIOCATE] === 2 && riga()[STATO] === 'approvato' && riga()[NICK] === 'TassoTenace' && riga()[AID] === R.aidDi(K1)));
@@ -283,15 +274,14 @@ t('mai un errore al client, nemmeno con parametri assurdi', ['entra', 'passo', '
 t('i dati di gioco si vedono in bacheca', (q => q.giocate === 2 && q.uscite === 2 && q.aiuti === 104)(gp.json({ action: 'stanze' }).stanze.find(s => s.sid === SID)));
 const gv = creaAmbiente(GS, { sostituisci: [CON_CHIAVE, ['\n  8: { rev: 1,', '\n  8: { rev: 2,']], fogli: gp.fogli, props: gp.props });
 t('revisione del capitolo superata: i dati non si contano', (gv.json({ action: 'entra', sid: SID, v: 1 }), riga()[GIOCATE] === 2));
-t('premio di pubblicazione una volta sola', ritira('p').nuovo === true && ritira('p').nuovo === false && riga()[CREDITI] === 'p');
-t('premio solo all’autore, con il codice', ritira('p', K2).ok === false && ritira('p', 'AAAAAAAAA').ok === false && ritira('x').ok === false && ritira('pv').ok === false);
-t('premio su stanza non approvata: niente', ritira('p', K2, 'Satt12345').nuovo === false && rigaP('Satt12345~1')[CREDITI] === '');
-t('premio della versione 2: non sulla 1', ritira('v').nuovo === false);
-t('...ma sulla 2 approvata sì, una volta sola', approvaP(SID, 2, K1, altraStanza) && ritira('v', K1, SID, 2).nuovo === true && ritira('v', K1, SID, 2).nuovo === false);
-t('taratura non centrata', ritira('t').nuovo === false);
-const portaA = (d) => { const q = riga(); q[GIOCATE] = d.giocate; q[USCITE] = d.uscite; q[AIUTI] = d.aiuti; q[DIFFC] = d.diff; };
-t('taratura centrata', (portaA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'media' }), ritira('t').nuovo === true && ritira('t').nuovo === false && riga()[CREDITI] === 'pt'));
-t('taratura: difficoltà dichiarata sbagliata', (portaA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'facile' }), ritira('t', K1, SID, 1).nuovo === false));
+// --- taratura riuscita: il badge «tarata» viene dai dati della riga (previsioneCentrata, la regola del gioco)
+const portaA = d => { const q = riga(); q[GIOCATE] = d.giocate; q[USCITE] = d.uscite; q[AIUTI] = d.aiuti; q[DIFFC] = d.diff; delete gp.cache.stanze; };
+const stanzaPortataA = d => (portaA(d), gp.json({ action: 'stanze' }).stanze.find(s => s.sid === SID));
+t('tarata in bacheca', stanzaPortataA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'media' }).tarata === true);
+t('non tarata: difficoltà dichiarata sbagliata', stanzaPortataA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'facile' }).tarata === false);
+t('non tarata: poche uscite', stanzaPortataA({ giocate: 8, uscite: 4, aiuti: 20, diff: 'media' }).tarata === false);
+t('tarata anche per l\'autore', (portaA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'media' }), gp.json({ action: 'autore', codice: K1 }).stanze.find(s => s.sid === SID && s.v === 1).tarata === true));
+t('la versione 2 appena approvata non è tarata', approvaP(SID, 2, K1, altraStanza) && gp.json({ action: 'autore', codice: K1 }).stanze.find(s => s.v === 2).tarata === false);
 
 // --- avvisi via mail al docente, a ogni consegna
 const mp = () => creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
@@ -302,9 +292,11 @@ const esitoGiro = gm.avvisi.controlla();
 t('una mail raggruppata per giro', /mail spedita/.test(esitoGiro) && gm.posta.length === 1 && /3 stanze/.test(gm.posta[0].subject), gm.posta.map(m => m.subject));
 const mail0 = gm.posta[0] || { body: '', htmlBody: '' };
 t('la mail porta protagonista, missione e link all’area docente', mail0.body.includes('Renzo Tramaglino') && mail0.body.includes('Renzo deve entrare in canonica') && mail0.body.includes('/?docente=1') && !mail0.body.includes(CHIAVE) && !mail0.body.includes(K1));
-t('...titolo, capitolo in numeri romani, nickname, Casata, difficoltà, versione', ['La notte degli imbrogli', 'VIII', 'RenzoFan', 'Tasso', 'media', 'versione 1'].every(x => mail0.body.includes(x)), mail0.body);
+t('...titolo, capitolo in numeri romani, nickname, difficoltà, versione', ['La notte degli imbrogli', 'VIII', 'RenzoFan', 'media', 'versione 1'].every(x => mail0.body.includes(x)), mail0.body);
 t('...e la versione HTML dice le stesse cose, senza la chiave', ['Renzo Tramaglino', '/?docente=1', 'La notte degli imbrogli'].every(x => mail0.htmlBody.includes(x)) && !mail0.htmlBody.includes(CHIAVE));
 t('nessun codice personale né firma nella mail', ![K1, K2, K3, R.aidDi(K1), R.aidDi(K2), R.aidDi(K3)].some(x => mail0.body.includes(x) || mail0.htmlBody.includes(x)));
+const mailDopoTreInvii = () => gm.posta;
+t('mail senza Casata', !/casat/i.test(mailDopoTreInvii()[0].body) && !/casat/i.test(mailDopoTreInvii()[0].htmlBody));
 t('un secondo giro senza novità non spedisce', gm.avvisi.controlla() === 'niente di nuovo' && gm.posta.length === 1);
 function avvisoDopoRimandoERinvio() {
   const a = mp(); a.json(invia(K1, 'Sriv00001', 1)); a.avvisi.controlla();

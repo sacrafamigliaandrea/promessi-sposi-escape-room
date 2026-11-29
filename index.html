@@ -102,7 +102,6 @@ h3{font-size:24px;}
 .testata .cartiglio{font-size:30px;}
 .testata .destra{justify-self:end;display:flex;align-items:center;gap:10px;}
 .firma{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--inchiostro-2);}
-.firma .stemma{width:30px;height:30px;}
 
 /* ---------- avvio ---------- */
 /* l'avvio scorre in verticale solo se la finestra è bassa; fondo, velo e cornice restano fermi (fixed) */
@@ -147,15 +146,9 @@ h3{font-size:24px;}
 .officina-testo{max-width:900px;margin:18px auto 0;}
 
 /* ---------- menu ---------- */
-.menu-griglia{display:grid;grid-template-columns:minmax(330px,1fr) minmax(380px,1.25fr) minmax(300px,.95fr);gap:24px;align-items:start;}
+.menu-griglia{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.25fr);gap:24px;align-items:start;}
 .profilo{display:flex;flex-direction:column;gap:18px;}
 .profilo h2{font-size:28px;}
-.casate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.casata{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;min-height:96px;border:1px solid var(--sabbia);border-radius:var(--raggio);
-  background:var(--carta);cursor:pointer;touch-action:manipulation;font-size:15px;font-weight:700;}
-.casata .stemma{width:44px;height:44px;}
-.casata[aria-pressed="true"]{border-color:var(--inchiostro);background:#FFF8E6;box-shadow:inset 0 0 0 2px var(--c, var(--filetto));}
-.stemma{display:block;fill:none;stroke:var(--c, var(--inchiostro));stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .codice-mio{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 10px;font-family:ui-monospace,'SF Mono',Menlo,monospace;
   font-size:24px;font-weight:700;letter-spacing:.12em;border:1px dashed var(--filetto);border-radius:var(--raggio);background:#FFFCF4;}
 .codice-grande{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:40px;font-weight:700;letter-spacing:.14em;text-align:center;padding:12px;
@@ -168,12 +161,6 @@ h3{font-size:24px;}
 .carta-azione b{display:block;font-family:var(--f-titoli);font-size:30px;line-height:1.05;letter-spacing:.03em;}
 .carta-azione .d{display:block;font-size:17px;color:var(--inchiostro-2);margin-top:2px;}
 .carta-azione .vai{color:var(--filetto);}
-.classifica h2{font-size:28px;margin-bottom:12px;}
-.cl-riga{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dotted var(--sabbia);}
-.cl-riga:last-child{border-bottom:0;}
-.cl-riga .stemma{width:34px;height:34px;}
-.cl-riga b{font-weight:700;}
-.cl-riga .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
 .piede{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 28px 12px;border-top:1px solid rgba(130,98,62,.5);background:rgba(250,241,220,.5);}
 .piede .btn{flex:none;white-space:nowrap;}
 
@@ -205,8 +192,6 @@ h3{font-size:24px;}
   .carta-azione .tondo{width:76px;height:76px;}
   .carta-azione b{font-size:36px;}
   .carta-azione .d{font-size:18px;}
-  .casata{min-height:110px;font-size:16px;}
-  .casata .stemma{width:52px;height:52px;}
   .manzoni-striscia{gap:14px;}
   .manzoni-voce .dida{font-size:15px;}
 }
@@ -215,10 +200,6 @@ h3{font-size:24px;}
 @media (max-width:1280px){
   .manzoni-striscia{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;}
   .manzoni-striscia > li{flex:0 0 158px;scroll-snap-align:start;}
-  .menu-griglia{grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);}
-  .classifica{grid-column:1 / -1;}
-  .cl-righe{display:grid;grid-template-columns:repeat(4,1fr);gap:0 18px;}
-  .cl-riga{border-bottom:0;}
 }
 @media (max-width:1100px){
   .corpo{padding:16px 18px 20px;}
@@ -255,13 +236,7 @@ h3{font-size:24px;}
   <symbol id="i-copia" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V4h12"/></symbol>
   <symbol id="i-esci" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
   <symbol id="i-gioca" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
-  <symbol id="i-classifica" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-6h3v6M10.5 20V9h3v11M15 20v-8h3v8"/></symbol>
   <symbol id="i-penna" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
-  <!-- stemmi delle quattro Casate -->
-  <symbol id="c-aquila" viewBox="0 0 48 48"><circle cx="24" cy="11" r="3.8"/><path d="M27.6 10.2l4.4 1.6-3.8 1.4"/><path d="M24 15c-3 0-4.5 3-4.5 7s2 7 4.5 9c2.5-2 4.5-5 4.5-9s-1.5-7-4.5-7z"/><path d="M20 19L5 9M20 22L6 15.5M20.5 25.5L9 21.5M5 9c1 5 2 9 4 12.5"/><path d="M28 19l15-10M28 22l14-6.5M27.5 25.5L39 21.5M43 9c-1 5-2 9-4 12.5"/><path d="M22 31l-2.5 6h9L26 31"/><path d="M21.5 28.5l-3.5 3M26.5 28.5l3.5 3"/></symbol>
-  <symbol id="c-cero" viewBox="0 0 48 48"><path d="M24 4c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C19 10.5 21 8 24 4z"/><path d="M24 15v4"/><rect x="18" y="19" width="12" height="20" rx="1"/><path d="M18 24c2 0 2 2 4 2M12 43h24M15 39h18"/></symbol>
-  <symbol id="c-tasso" viewBox="0 0 48 48"><path d="M8 28c0-9 7-16 16-16s16 7 16 16c0 6-7 11-16 11S8 34 8 28z"/><path d="M19 13.5L22 36M29 13.5L26 36"/><circle cx="17" cy="26" r="1.6"/><circle cx="31" cy="26" r="1.6"/><path d="M22 34h4"/><path d="M12 16l-2-5 6 2M36 16l2-5-6 2"/></symbol>
-  <symbol id="c-quercia" viewBox="0 0 48 48"><path d="M24 42V30"/><path d="M24 30c-4 0-6-3-5-5-3 0-5-3-3-5-3-1-3-5 0-6-1-3 2-6 5-4 0-3 2-5 3-5s3 2 3 5c3-2 6 1 5 4 3 1 3 5 0 6 2 2 0 5-3 5 1 2-1 5-5 5z"/><path d="M24 30V12M24 20l-4-3M24 24l5-3"/><path d="M24 38c4 0 7 .5 9 2"/><path d="M31 41h5v1.5a2.5 2.8 0 0 1-5 0z"/><path d="M30.5 41a3 2.4 0 0 1 6 0z"/></symbol>
 </svg>
 
 <!-- =====================================================================
@@ -294,14 +269,10 @@ h3{font-size:24px;}
   </header>
   <div class="corpo">
     <div class="largo">
-      <p class="riquadro ambra" data-prova hidden style="margin-bottom:18px"><b>Modalità prova: nulla viene salvato né pubblicato.</b> Finché l'archivio della scuola non è collegato, stanze e punti valgono solo su questa pagina.</p>
+      <p class="riquadro ambra" data-prova hidden style="margin-bottom:18px"><b>Modalità prova: nulla viene salvato né pubblicato.</b> Finché l'archivio della scuola non è collegato, le stanze valgono solo su questa pagina.</p>
       <div class="menu-griglia">
         <aside class="filetto pannello profilo" aria-label="La tua firma">
           <h2>La tua firma</h2>
-          <div>
-            <div class="etichetta" id="l-casate">Casata</div>
-            <div class="casate" id="scelta-casate" role="group" aria-labelledby="l-casate"></div>
-          </div>
           <div>
             <label class="etichetta" for="nick">Nickname</label>
             <div class="campo" style="margin-top:4px"><input id="nick" maxlength="14" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nome di fantasia">
@@ -323,11 +294,6 @@ h3{font-size:24px;}
           <button class="filetto carta-azione" data-vai="mie"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-stanze"/></svg></span>
             <span><b>Le mie stanze</b><span class="d">Bozze, stanze inviate, note del docente e i dati di chi le ha giocate.</span></span><svg class="ic vai" aria-hidden="true"><use href="#i-freccia"/></svg></button>
         </nav>
-        <aside class="filetto pannello classifica" aria-label="Classifica delle Casate">
-          <h2>Classifica di oggi</h2>
-          <div class="cl-righe" id="cl-righe" aria-live="polite"></div>
-          <p class="nota" id="cl-nota" style="margin-top:10px">Punti a testa: i punti di ogni Casata divisi per chi è entrato in gioco oggi. Riparte a mezzanotte.</p>
-        </aside>
       </div>
     </div>
   </div>
@@ -424,7 +390,6 @@ const CONFIG = {
   RAGGIO_INDIZIO: 70,             // area sensibile di un indizio sulla vignetta, in unità 0-1000
   BOZZA_OGNI_SECONDI: 60,
   GIOCATE_PER_DATI: 5,
-  PUNTI: { serratura: 1, uscita: 1, parere: 2, approvata: 40, versione2: 20, taratura: 30 },
   TOLLERANZA_PUNTO: 20,           // margine aggiunto al raggio di una serratura "punto"
   FASCE: [3, 8],                  // aiuti medi per uscita: 0-3 facile · 4-8 media · 9 e oltre difficile
   LIMITI: { indiziMin: 9, indiziMax: 18, perRiquadro: [1, 3], frammento: 80, consegna: 120, spinta: 100, cartellino: 24,
@@ -686,7 +651,7 @@ const MANZONI = [
   { img: 'manzoni/5.webp', didascalia: 'L’ispirazione per il romanzo a Brusuglio' },
   { img: 'manzoni/6.webp', didascalia: 'La composizione del ‘Cinque Maggio’ (1821)' },
   { img: 'manzoni/7.webp', didascalia: 'La prima edizione e la risciacquatura in Arno' },
-  { img: 'manzoni/8.webp', didascalia: 'Senatore del Regno e l’Incontro con Garibaldi' },
+  { img: 'manzoni/8.webp', didascalia: 'Senatore del Regno e l’incontro con Garibaldi' },
   { img: 'manzoni/9.webp', didascalia: 'Il cordoglio nazionale e il mito letterario (1873)' },
 ];
 /*MANZONI-FINE*/
@@ -920,34 +885,18 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (nome, extra = '') => `<svg class="ic ${extra}" aria-hidden="true"><use href="#i-${nome}"/></svg>`;
-const stemma = (casa, extra = '') => casaValida(casa) ? `<svg class="stemma ${extra}" style="--c:${CASATE[casa].c}" aria-hidden="true"><use href="#c-${casa}"/></svg>` : '';
 const codiceLeggibile = c => String(c || '').replace(/^(...)(...)(...)$/, '$1-$2-$3');
-function uuid() {
-  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
-}
 const PARAMETRI = new URLSearchParams(location.search);
 const IN_LOCALE = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
-/* ---------- Casate: i colori vengono dall'acquerello delle tavole, mai rossi ---------- */
-const CASATE = {
-  aquila: { nome: 'Aquila', c: '#2F5D78' },
-  cero: { nome: 'Cero', c: '#9A6A14' },
-  tasso: { nome: 'Tasso', c: '#5E5248' },
-  quercia: { nome: 'Quercia', c: '#4F5B1E' },
-};
-const ORDINE_CASATE = ['aquila', 'cero', 'tasso', 'quercia'];
-/* mai CASATE[x] con x che arriva da fuori: 'constructor' o 'toString' sono chiavi ereditate e sarebbero «vere» */
-const casaValida = k => typeof k === 'string' && ORDINE_CASATE.includes(k);
 /* nickname: gli stessi caratteri che accetta lo script (promessisposi.gs), da 3 a 14 */
 const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slice(0, 14);
 
 /* ---------- S: stato della sessione. Vive solo in memoria: salva() resta vuota come in Houses Dash ----------
-   nick, casa = la firma · codice = codice personale (firma di autore) · puntiOggi = punti per la Casata di questa
-   sessione · idPartita = identificativo casuale di questa sola sessione, per la classifica. */
-const S = { nick: '', casa: null, codice: nuovoCodice(), ritrovato: false, puntiOggi: 0, idPartita: uuid() };
+   nick = la firma (nome di fantasia) · codice = codice personale (firma di autore). Niente Casate, punti o classifica. */
+const S = { nick: '', codice: nuovoCodice(), ritrovato: false };
 function salva() {}
-const firmaCompleta = () => casaValida(S.casa) && pulisciNick(S.nick).length >= 3;
+const firmaCompleta = () => pulisciNick(S.nick).length >= 3;
 
 /* =====================================================================
    RETE — Apps Script (promessisposi.gs). Scritture: pixel GET. Letture e invii: JSONP.
@@ -1120,37 +1069,20 @@ function copia(testo, messaggio) {
   }
 }
 
-/* ---------- firma (nickname · Casata) nelle testate ---------- */
+/* ---------- firma (nickname) nelle testate ---------- */
 function aggiornaFirma() {
-  const casa = casaValida(S.casa) ? S.casa : null;
-  const testo = casa || S.nick ? `${stemma(casa)}<span>${esc(S.nick || 'senza nickname')}${casa ? ' · ' + CASATE[casa].nome : ''}</span>` : '';
+  const testo = S.nick ? `<span>${esc(S.nick)}</span>` : '';
   $$('[data-firma]').forEach(el => { el.innerHTML = testo; });
 }
 
 /* =====================================================================
-   MENU: Casata, nickname, codice personale, classifica di oggi
+   MENU: nickname, codice personale, collegamenti
    ===================================================================== */
 const Menu = (() => {
-  function disegnaCasate() {
-    $('#scelta-casate').innerHTML = ORDINE_CASATE.map(k => `<button class="casata" data-casa="${k}" aria-pressed="${S.casa === k}" style="--c:${CASATE[k].c}">${stemma(k)}<span>${CASATE[k].nome}</span></button>`).join('');
-  }
   function aggiorna() {
-    disegnaCasate();
     if ($('#nick') !== document.activeElement) $('#nick').value = S.nick;
     $('#codice-mio').textContent = codiceLeggibile(S.codice);
     aggiornaFirma();
-  }
-  /* classifica a testa: punti / presenti di oggi. Qui solo la lettura; i punti li manda il gioco */
-  function disegnaClassifica(dati) {
-    const c = (dati && dati.case) || {};
-    const righe = ORDINE_CASATE.map(k => { const x = c[k] || {}, pr = +x.presenti || 0; return { k, testa: pr ? (+x.punti || 0) / pr : 0, pr }; })
-      .sort((a, b) => b.testa - a.testa);
-    $('#cl-righe').innerHTML = righe.map(r => `<div class="cl-riga">${stemma(r.k)}<span><b>${CASATE[r.k].nome}</b><br><span class="nota">${r.pr ? r.pr + (r.pr === 1 ? ' giocatore' : ' giocatori') : 'nessuno ancora'}</span></span>
-      <span class="n">${r.testa.toFixed(1).replace('.', ',')}</span></div>`).join('');
-  }
-  function leggiClassifica() {
-    if (!Rete.attiva) return;
-    Rete.jsonp({ action: 'classifica' }).then(d => { if (d && d.case) disegnaClassifica(d); }).catch(() => {});
   }
   function proponiNick() {
     const nomi = ['Gelso', 'Airone', 'Mulino', 'Lanterna', 'Castagno', 'Filanda', 'Campanile', 'Brughiera', 'Torchio', 'Tabarro', 'Barchetta', 'Ponte'];
@@ -1184,7 +1116,7 @@ const Menu = (() => {
         ok.disabled = false;
         if (!x || !x.ok || !Array.isArray(x.stanze)) return di('L\'archivio non riconosce questo codice. Ricontrolla come l\'hai scritto e, se il problema resta, avvisa il docente.', 'ambra');
         const ultima = x.stanze.slice().sort((a, b) => (+b.salvato || 0) - (+a.salvato || 0))[0];
-        if (ultima) { if (!S.nick) S.nick = pulisciNick(ultima.nick); if (!S.casa && casaValida(ultima.casa)) S.casa = ultima.casa; }
+        if (ultima) { if (!S.nick) S.nick = pulisciNick(ultima.nick); }
         const n = x.stanze.length;
         adotta(c, n ? (n === 1 ? 'Codice ripreso: 1 stanza ritrovata, è in Le mie stanze.' : `Codice ripreso: ${n} stanze ritrovate, sono in Le mie stanze.`)
           : 'Codice ripreso. Con questo codice non c\'è ancora nessuna stanza.');
@@ -1195,18 +1127,13 @@ const Menu = (() => {
     campo.addEventListener('input', () => { campo.value = campo.value.toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 13); });
   }
   function avvia() {
-    $('#scelta-casate').addEventListener('click', e => {
-      const b = e.target.closest('[data-casa]'); if (!b || !casaValida(b.dataset.casa)) return;
-      S.casa = b.dataset.casa; salva(); aggiorna();
-    });
     $('#nick').addEventListener('input', e => { const v = pulisciNick(e.target.value); if (v !== e.target.value) e.target.value = v; S.nick = v; salva(); aggiornaFirma(); });
     $('#b-nick').addEventListener('click', proponiNick);
     $('#b-codice').addEventListener('click', codicePersonale);
-    disegnaClassifica(null);
-    document.addEventListener('schermo', e => { if (e.detail === 'menu') { aggiorna(); leggiClassifica(); } });
+    document.addEventListener('schermo', e => { if (e.detail === 'menu') aggiorna(); });
     aggiorna();
   }
-  return { avvia, aggiorna, codicePersonale, disegnaClassifica };
+  return { avvia, aggiorna, codicePersonale };
 })();
 
 /* =====================================================================
