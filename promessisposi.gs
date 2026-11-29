@@ -18,15 +18,17 @@
    Nelle query non compare mai il carattere "|" (fa fallire il redirect di Apps Script): si usa "~".
    Una stanza è identificata da sid (S + 6-16 caratteri) e versione v (1-99): chiave = sid~v. L'autore NON viaggia
    nella richiesta: lo script lo ricava dal codice personale (aidDi), un "aid" mandato dal dispositivo è ignorato.
-   ?action=bozza&codice=&sid=&v=&cap=&titolo=&nick=&dati=&callback=
+   ?action=bozza&codice=&sid=&v=&cap=&titolo=&nick=&dati=&base=&callback=
                                         salva la bozza (nessun controllo di forma, solo peso e caratteri) → { ok, salvato }
                                         errori: codice · in-attesa · approvata · nascosta · altro-autore · troppe · versione · pesante
+                                        · cambiata (con salvato e firma: base non è più il salvato della riga, vedi CONCORRENZA OTTIMISTA)
                                         Il titolo salvato è sempre stanza.tit (dentro dati): il parametro titolo è ignorato.
-   ?action=invia&codice=&sid=&v=&cap=&titolo=&nick=&diff=&dati=&scia=&deb=&callback=
+   ?action=invia&codice=&sid=&v=&cap=&titolo=&nick=&diff=&dati=&scia=&deb=&base=&callback=
                                         CONTROLLO A MONTE (vedi controlla_): se la stanza non lo supera la risposta è
                                         { ok:false, errore:"controllo", motivo:"..." } e non si scrive nulla; altrimenti { ok, stato:"attesa" }
                                         Si inviano solo righe nuove, bozze e stanze rimandate: errori in-attesa · approvata · nascosta ·
                                         versione (una versione alla volta, la nuova solo dopo l'approvazione o il nascondimento della precedente)
+                                        · cambiata (come per la bozza)
    ?action=stanze&callback=             bacheca: per ogni stanza la versione approvata più recente, SENZA dati;
                                         "tarata": true se la previsione di difficoltà è centrata (previsioneCentrata, regola del gioco)
    ?action=stanza&sid=&v=&callback=     una stanza intera (solo approvata e sulla revisione attuale del capitolo)
@@ -70,7 +72,7 @@ const MODERAZIONE = true;                 // true: una stanza va in bacheca solo
 const AVVISI_OGNI_MINUTI = 5;             // avvisi via mail: ogni quanti minuti si guarda se è arrivata una stanza da approvare (1, 5, 10, 15 o 30)
 const MAIL_AVVISI = '';                   // a chi scrivere; vuoto = all'account Google proprietario del foglio. Si legge quando si esegue attivaAvvisi
 const MAX_AVVISI_AL_GIORNO = 30;          // tetto di mail al giorno (Gmail ne concede 100): oltre, le stanze nuove finiscono nell'avviso del giorno dopo
-const INDIRIZZO_GIOCO = 'https://promessi-sposi-escape-room.vercel.app';   // PROVVISORIO: da confermare con l'indirizzo vero dell'app (Vercel). Compare nelle mail, senza barra finale
+const INDIRIZZO_GIOCO = 'https://promessi-sposi-escape-room.vercel.app';   // indirizzo dell'app su Vercel. Compare nelle mail, senza barra finale
 const MAX_PER_AUTORE = 12;                // righe (stanze × versioni, bozze comprese) per autore
 const FUSO = 'Europe/Rome';
 const MAX_RIGHE_LETTE = 6000;
@@ -145,6 +147,20 @@ function righe_(sh, nCol, max) {
   // un foglio a cui sono state tolte le colonne vuote in fondo può averne meno di nCol: si legge quel che c'è
   return { valori: sh.getRange(prima, 1, n, Math.min(nCol, sh.getMaxColumns())).getValues(), prima: prima };
 }
+/* CLASSE INTERA AL LAVORO (25 studenti: circa un pixel di gioco al secondo, più le bozze ogni minuto). Il blocco è
+   uno solo per tutto lo script: dentro si fa il minimo. Per trovare una riga si leggono di tutte le righe SOLO le
+   colonne che la identificano (chiave, sid, v, stato, aid: indiceRighe_), mai dati e scia (fino a 9.000 caratteri l'una);
+   della riga trovata si leggono e scrivono solo le celle che servono. Decifrare e controllare si fa fuori dal blocco.
+   La pagina aspetta 25 s una bozza o un invio: più dei 12 s di attesa massima del blocco. */
+const COL_INDICE = C.aid + 1;             // chiave … aid: le prime 5 colonne
+const indiceRighe_ = (sh, nCol) => righe_(sh, nCol || COL_INDICE);
+/* una riga intera (dati compresi), sempre di N_COL valori */
+function riga_(sh, n) {
+  const q = sh.getRange(n, 1, 1, Math.min(N_COL, sh.getMaxColumns())).getValues()[0];
+  while (q.length < N_COL) q.push('');
+  return q;
+}
+const cella_ = (sh, n, col) => sh.getRange(n, col + 1).getValue();
 function conBlocco_(f) {
   const lock = LockService.getScriptLock();
   lock.waitLock(12000);
@@ -244,28 +260,46 @@ function situazione_(r, f) {
 }
 /* "salvato" cresce a ogni scrittura della riga, anche due nello stesso millisecondo: modera lo usa per sapere
    se il docente sta decidendo sulla versione che ha letto */
-const salvatoNuovo_ = q => Math.max(Date.now(), (q ? Number(q[C.salvato]) || 0 : 0) + 1);
+const salvatoNuovo_ = salvato => Math.max(Date.now(), (Number(salvato) || 0) + 1);
+
+/* CONCORRENZA OTTIMISTA (bozza e invio). La pagina manda "base" = il salvato che conosce della riga (quello avuto
+   dall'ultima bozza riuscita o dall'azione autore quando ha riaperto la stanza; vuoto per una riga che non esiste
+   ancora). Se la riga esiste e il suo salvato è un altro, qualcuno l'ha scritta nel frattempo (un altro dispositivo con
+   lo stesso codice, o un salvataggio più recente arrivato prima di uno vecchio rimasto per strada): errore "cambiata",
+   niente si scrive. La risposta porta il salvato attuale e "firma" = cyrb53 dei dati attuali: la pagina riconosce così
+   un salvataggio suo di cui non aveva avuto risposta (tempo scaduto) e riparte da lì invece di fermarsi.
+   Una richiesta senza il parametro base (pagina di una versione precedente) non viene controllata. */
+const base_ = p => p.base == null ? null : String(p.base).trim();
+function cambiata_(sh, n, salvato, base) {
+  if (base === null || String(Number(salvato) || 0) === base) return null;
+  return { ok: false, errore: 'cambiata', salvato: Number(salvato) || 0, firma: String(cyrb53(String(cella_(sh, n, C.dati)))) };
+}
 
 /* Bozza: costruire una stanza richiede più di una lezione e il dispositivo non ricorda nulla. Nessun controllo di
-   forma, solo peso, caratteri e una stanza che si lasci decifrare. Due dispositivi con lo stesso codice: vince
-   l'ultimo salvataggio, sulla stessa riga (identità = sid~v, mai il testo di "dati"). */
+   forma, solo peso, caratteri e una stanza che si lasci decifrare. Identità della riga = sid~v, mai il testo di "dati".
+   Due dispositivi con lo stesso codice non si sovrascrivono: vedi CONCORRENZA OTTIMISTA. */
 function bozza_(p) {
   const f = campi_(p);
   if (f.errore) return { ok: false, errore: f.errore };
   const st = decodificaStanza(f.dati);
   if (!st || typeof st !== 'object' || Array.isArray(st)) return { ok: false, errore: 'dati non validi' };
   f.titolo = testo_(st.tit, LIMITI.titolo[1]);      // in bozza può essere ancora corto: il minimo si chiede all'invio
+  const base = base_(p);
   return conBlocco_(function () {
-    const sh = stanzeSh_(), r = righe_(sh, N_COL), s = situazione_(r, f);
+    const sh = stanzeSh_(), r = indiceRighe_(sh), s = situazione_(r, f);
     if (s.errore) return { ok: false, errore: s.errore };
     if (s.i >= 0) {
-      const q = r.valori[s.i], prima = String(q[C.stato]), ora = salvatoNuovo_(q);
+      const n = r.prima + s.i, prima = String(r.valori[s.i][C.stato]);
       if (prima === 'attesa') return { ok: false, errore: 'in-attesa' };
       if (prima === 'approvato') return { ok: false, errore: 'approvata' };
       if (prima === 'nascosto') return { ok: false, errore: 'nascosta' };      // decisione del docente: l'autore può fare la versione dopo
-      // bozza, oppure rimandata dal docente: torna bozza; nota e riquadri da rivedere restano nelle loro colonne
-      sh.getRange(r.prima + s.i, C.stato + 1, 1, 7).setValues([['bozza', f.aid, f.nick, f.cap, f.titolo, String(q[C.diff] || ''), f.dati]]);
-      sh.getRange(r.prima + s.i, C.salvato + 1).setValue(ora);
+      const salvato = cella_(sh, n, C.salvato), no = cambiata_(sh, n, salvato, base);
+      if (no) return no;
+      const ora = salvatoNuovo_(salvato);
+      // bozza, oppure rimandata dal docente: torna bozza; diff, nota e riquadri da rivedere restano nelle loro colonne
+      sh.getRange(n, C.stato + 1, 1, 5).setValues([['bozza', f.aid, f.nick, f.cap, f.titolo]]);
+      sh.getRange(n, C.dati + 1).setValue(f.dati);
+      sh.getRange(n, C.salvato + 1).setValue(ora);
       return { ok: true, salvato: ora };
     }
     if (s.miei >= MAX_PER_AUTORE) return { ok: false, errore: 'troppe' };
@@ -285,18 +319,21 @@ function invia_(p) {
   if (!esame.ok) return { ok: false, errore: 'controllo', motivo: esame.motivo };
   f.titolo = testo_(decodificaStanza(f.dati).tit, LIMITI.titolo[1]);      // dalla stanza controllata, mai dal parametro
   if (f.titolo.length < LIMITI.titolo[0]) return { ok: false, errore: 'titolo troppo corto' };
-  const statoNuovo = MODERAZIONE ? 'attesa' : 'approvato';
+  const statoNuovo = MODERAZIONE ? 'attesa' : 'approvato', base = base_(p);
   const esito = conBlocco_(function () {
-    const sh = stanzeSh_(), r = righe_(sh, N_COL), s = situazione_(r, f);
+    const sh = stanzeSh_(), r = indiceRighe_(sh), s = situazione_(r, f);
     if (s.errore) return { ok: false, errore: s.errore };
     if (s.i >= 0) {
       // si inviano solo bozze e stanze rimandate: una stanza in coda non cambia sotto gli occhi del docente
-      const q = r.valori[s.i], prima = String(q[C.stato]), ora = salvatoNuovo_(q);
+      const n = r.prima + s.i, prima = String(r.valori[s.i][C.stato]);
       if (prima === 'attesa') return { ok: false, errore: 'in-attesa' };
       if (prima === 'approvato') return { ok: false, errore: 'approvata' };      // già in bacheca: si fa una versione nuova
       if (prima === 'nascosto') return { ok: false, errore: 'nascosta' };
-      sh.getRange(r.prima + s.i, C.stato + 1, 1, 9).setValues([[statoNuovo, f.aid, f.nick, f.cap, f.titolo, diff, f.dati, scia, deb]]);
-      sh.getRange(r.prima + s.i, C.salvato + 1).setValue(ora);
+      const salvato = cella_(sh, n, C.salvato), no = cambiata_(sh, n, salvato, base);
+      if (no) return no;
+      const ora = salvatoNuovo_(salvato);
+      sh.getRange(n, C.stato + 1, 1, 9).setValues([[statoNuovo, f.aid, f.nick, f.cap, f.titolo, diff, f.dati, scia, deb]]);
+      sh.getRange(n, C.salvato + 1).setValue(ora);
       if (statoNuovo === 'attesa') daAvvisare_(f.chiave);      // bozza o rimandata: entra in coda adesso
       return { ok: true, stato: statoNuovo };
     }
@@ -352,9 +389,9 @@ function stanze_() {
 function stanza_(p) {
   const sid = String(p.sid || ''), v = versione_(p.v);
   if (!RE_SID.test(sid) || !v) return { ok: false, errore: 'non trovata' };
-  const r = righe_(stanzeSh_(), N_COL), i = trova_(r.valori, sid + '~' + v);
-  if (i < 0) return { ok: false, errore: 'non trovata' };
-  const q = r.valori[i];
+  const sh = stanzeSh_(), r = indiceRighe_(sh, C.stato + 1), i = trova_(r.valori, sid + '~' + v);
+  if (i < 0 || String(r.valori[i][C.stato]) !== 'approvato') return { ok: false, errore: 'non trovata' };
+  const q = riga_(sh, r.prima + i);
   if (String(q[C.stato]) !== 'approvato' || !attuale_(decodificaStanza(String(q[C.dati])), q[C.cap])) return { ok: false, errore: 'non trovata' };
   return { ok: true, sid: sid, v: v, nick: String(q[C.nick]), diff: String(q[C.diff]), dati: String(q[C.dati]) };
 }
@@ -382,37 +419,54 @@ function autore_(p) {
 const MAX_CONTEGGIO = 50;                      // errori, spinte e soluzioni che una singola richiesta può aggiungere
 const conta_ = x => Math.max(0, Math.min(MAX_CONTEGGIO, parseInt(x, 10) || 0));
 const indice_ = (x, n) => { const s = String(x == null ? '' : x).trim(), k = parseInt(s, 10); return String(k) === s && k >= 0 && k < n ? k : -1; };
+/* La riga di una stanza giocabile si cerca FUORI dal blocco (solo chiave e stato di tutte le righe, poi cap e dati
+   della riga trovata) e si ricorda per GIOCO_CACHE_SECONDI: i pixel di una partita arrivano a raffica sulla stessa
+   stanza. Dentro il blocco: si riconferma la chiave della riga (una riga cancellata a mano sposta le altre), si
+   leggono i soli contatori (giocate … sblocchi) e si riscrivono in una volta. Una stanza nascosta dal docente può
+   ricevere ancora qualche conteggio fino allo scadere della cache (modera la toglie subito): sono solo contatori. */
+const GIOCO_CACHE_SECONDI = 120;
+const N_CONTATORI = C.sblocchi - C.giocate + 1;      // giocate, uscite, aiuti, f, g, d, riquadri, sblocchi
+function rigaGiocabile_(sh, chiave) {
+  const nome = 'gioco~' + chiave;
+  try { const m = cache_().get(nome); if (m) return Number(m); } catch (e) {}
+  const r = indiceRighe_(sh, C.stato + 1), i = trova_(r.valori, chiave);
+  if (i < 0 || String(r.valori[i][C.stato]) !== 'approvato') return 0;
+  const n = r.prima + i, cd = sh.getRange(n, C.cap + 1, 1, C.dati - C.cap + 1).getValues()[0];      // cap, titolo, diff, dati
+  if (!attuale_(decodificaStanza(String(cd[C.dati - C.cap])), cd[0])) return 0;
+  try { cache_().put(nome, String(n), GIOCO_CACHE_SECONDI); } catch (e) {}
+  return n;
+}
 function gioco_(p) {
   try {
-    const sid = String(p.sid || ''), v = versione_(p.v), azione = String(p.action);
+    const sid = String(p.sid || ''), v = versione_(p.v), azione = String(p.action), chiave = sid + '~' + v;
     if (!RE_SID.test(sid) || !v) return { ok: false };
+    const sh = stanzeSh_(), riga = rigaGiocabile_(sh, chiave);
+    if (!riga) return { ok: false };
+    const k = indice_(p.r, 9), col = { f: C.f, g: C.g, d: C.d }[String(p.voto)];
+    if ((azione === 'passo' && k < 0) || (azione === 'voto' && col == null) || ['entra', 'passo', 'uscita', 'voto'].indexOf(azione) < 0) return { ok: false };
     return conBlocco_(function () {
-      const sh = stanzeSh_(), r = righe_(sh, N_COL), i = trova_(r.valori, sid + '~' + v);
-      if (i < 0) return { ok: false };
-      const q = r.valori[i], riga = r.prima + i;
-      if (String(q[C.stato]) !== 'approvato' || !attuale_(decodificaStanza(String(q[C.dati])), q[C.cap])) return { ok: false };
-      const somma = function (col, n) { sh.getRange(riga, col + 1).setValue((Number(q[col]) || 0) + n); };
-      const riquadri = function () { return numeri_(q[C.riquadri], 'r', 54); };
-      const scrivi = function (n) { sh.getRange(riga, C.riquadri + 1).setValue('r' + n.join('.')); };
+      if (String(cella_(sh, riga, C.chiave)) !== chiave) { try { cache_().remove('gioco~' + chiave); } catch (e) {} return { ok: false }; }
+      const q = sh.getRange(riga, C.giocate + 1, 1, N_CONTATORI).getValues()[0];
+      while (q.length < N_CONTATORI) q.push('');
+      const j = c => c - C.giocate;                                   // colonna del foglio → posto in q
+      const somma = function (c, n) { q[j(c)] = (Number(q[j(c)]) || 0) + n; };
+      const riquadri = numeri_(q[j(C.riquadri)], 'r', 54);
       if (azione === 'entra') {
         somma(C.giocate, 1);
       } else if (azione === 'passo') {
-        const k = indice_(p.r, 9);
-        if (k < 0) return { ok: false };
-        const n = riquadri();
-        n[k * 6] += 1; n[k * 6 + 1] += conta_(p.e); n[k * 6 + 2] += conta_(p.s); n[k * 6 + 3] += conta_(p.l);
-        scrivi(n);
+        riquadri[k * 6] += 1; riquadri[k * 6 + 1] += conta_(p.e); riquadri[k * 6 + 2] += conta_(p.s); riquadri[k * 6 + 3] += conta_(p.l);
       } else if (azione === 'uscita') {
         somma(C.uscite, 1);
-        sh.getRange(riga, C.aiuti + 1).setValue((Number(q[C.aiuti]) || 0) + conta_(p.s) + conta_(p.l));
-      } else if (azione === 'voto') {
-        const col = { f: C.f, g: C.g, d: C.d }[String(p.voto)];
-        if (col == null) return { ok: false };
+        somma(C.aiuti, conta_(p.s) + conta_(p.l));
+      } else {      // voto
         somma(col, 1);
-        const m = indice_(p.m, 9), pensato = indice_(p.q, 9), k = indice_(p.k, 6);
-        if (m >= 0 || pensato >= 0) { const n = riquadri(); if (m >= 0) n[m * 6 + 4] += 1; if (pensato >= 0) n[pensato * 6 + 5] += 1; scrivi(n); }
-        if (k >= 1) { const s = numeri_(q[C.sblocchi], 's', 5); s[k - 1] += 1; sh.getRange(riga, C.sblocchi + 1).setValue('s' + s.join('.')); }
-      } else return { ok: false };
+        const m = indice_(p.m, 9), pensato = indice_(p.q, 9), b = indice_(p.k, 6);
+        if (m >= 0) riquadri[m * 6 + 4] += 1;
+        if (pensato >= 0) riquadri[pensato * 6 + 5] += 1;
+        if (b >= 1) { const s = numeri_(q[j(C.sblocchi)], 's', 5); s[b - 1] += 1; q[j(C.sblocchi)] = 's' + s.join('.'); }
+      }
+      q[j(C.riquadri)] = 'r' + riquadri.join('.');
+      sh.getRange(riga, C.giocate + 1, 1, N_CONTATORI).setValues([q]);
       return { ok: true };
     });
   } catch (e) { return { ok: false }; }      // un pixel non deve mai produrre un errore visibile al gioco
@@ -493,28 +547,39 @@ function modera_(p) {
     nota = testo_(p.nota, 1000);
     if (nota.length < 3 || nota.length > 200) return { ok: false, errore: 'nota', motivo: 'la nota deve avere da 3 a 200 caratteri' };
   }
-  const esito = conBlocco_(function () {
-    const sh = stanzeSh_(), r = righe_(sh, N_COL), i = trova_(r.valori, sid + '~' + v);
-    if (i < 0) return { ok: false, errore: 'stanza non trovata' };
-    const q = r.valori[i];
-    if (String(q[C.stato]) === 'bozza') return { ok: false, errore: 'bozza' };      // non ancora inviata dall'autore
+  // la riga si legge e si controlla FUORI dal blocco (il controllo decifra la stanza intera); dentro si riconferma
+  // che chiave, stato e salvato siano ancora quelli letti: ogni scrittura dell'autore cambia salvato, quindi
+  // un salvato uguale vuol dire dati e scia uguali a quelli appena controllati
+  const sh = stanzeSh_(), chiave = sid + '~' + v, r = indiceRighe_(sh, C.stato + 1), i = trova_(r.valori, chiave);
+  if (i < 0) return { ok: false, errore: 'stanza non trovata' };
+  const n = r.prima + i, q = riga_(sh, n);
+  const decidi = function (statoOra, salvatoOra) {
+    if (statoOra === 'bozza') return { ok: false, errore: 'bozza' };      // non ancora inviata dall'autore
     if (stato === 'approvato' || stato === 'rivedere') {
       // si decide solo su una stanza in coda, e solo sulla versione che il docente ha letto (salvato della coda)
-      if (String(q[C.stato]) !== 'attesa') return { ok: false, errore: 'stato', motivo: 'la stanza non è in attesa: ricarica la coda' };
-      if (String(Number(q[C.salvato]) || 0) !== String(p.salvato == null ? '' : p.salvato).trim()) return { ok: false, errore: 'cambiata', motivo: 'la stanza è cambiata da quando hai aperto la coda: ricaricala' };
+      if (statoOra !== 'attesa') return { ok: false, errore: 'stato', motivo: 'la stanza non è in attesa: ricarica la coda' };
+      if (String(Number(salvatoOra) || 0) !== String(p.salvato == null ? '' : p.salvato).trim()) return { ok: false, errore: 'cambiata', motivo: 'la stanza è cambiata da quando hai aperto la coda: ricaricala' };
     }
-    if (stato === 'approvato') {      // in bacheca entra solo ciò che supera il controllo, qualunque cosa ci sia nel foglio
-      const esame = controlla_(q[C.dati], q[C.scia], q[C.cap]);
-      if (!esame.ok) return { ok: false, errore: 'controllo', motivo: esame.motivo };
-    }
-    sh.getRange(r.prima + i, C.stato + 1).setValue(stato);
-    if (stato === 'rivedere' || stato === 'approvato') {      // approvata: la nota del rimando non serve più
-      sh.getRange(r.prima + i, C.nota + 1).setValue(nota);
-      sh.getRange(r.prima + i, C.rivedere + 1).setValue(rivedere);
-    }
+    return null;
+  };
+  const prima = decidi(String(q[C.stato]), q[C.salvato]);
+  if (prima) return prima;
+  if (stato === 'approvato') {      // in bacheca entra solo ciò che supera il controllo, qualunque cosa ci sia nel foglio
+    const esame = controlla_(q[C.dati], q[C.scia], q[C.cap]);
+    if (!esame.ok) return { ok: false, errore: 'controllo', motivo: esame.motivo };
+  }
+  const esito = conBlocco_(function () {
+    const id = sh.getRange(n, 1, 1, C.stato + 1).getValues()[0], salvatoOra = cella_(sh, n, C.salvato);
+    if (String(id[C.chiave]) !== chiave) return { ok: false, errore: 'cambiata', motivo: 'il foglio è cambiato da quando hai aperto la coda: ricaricala' };
+    const dopo = decidi(String(id[C.stato]), salvatoOra);
+    if (dopo) return dopo;
+    sh.getRange(n, C.stato + 1).setValue(stato);
+    // approvata: la nota del rimando non serve più (nota e rivedere sono colonne vicine: una scrittura sola)
+    if (stato === 'rivedere' || stato === 'approvato') sh.getRange(n, C.nota + 1, 1, 2).setValues([[nota, rivedere]]);
     return { ok: true };
   });
   dimentica_();
+  try { cache_().remove('gioco~' + chiave); } catch (e) {}
   return esito;
 }
 

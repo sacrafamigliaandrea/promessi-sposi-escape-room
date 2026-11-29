@@ -77,7 +77,7 @@ const riga0 = rigaDi('Sabc12345~1');
 t('riga nuova: stato bozza, firma dal codice, contatori a zero', riga0[STATO] === 'bozza' && riga0[AID] === R.aidDi(K1) && riga0[20] === 'r' + new Array(54).fill(0).join('.') && riga0[21] === 's0.0.0.0.0' && riga0[23] === '000000000', riga0);
 t('il parametro casa è ignorato', !riga0.includes('tasso') && riga0.length === 24);
 t('bozza riscritta, nessuna riga doppia', g.json(bozza(K1, 'Sabc12345', 1, altraStanza)).ok && righeDi('Sabc12345~1') === 1);
-t('stesso codice da due dispositivi: vince l’ultimo', decodifica(g.json({ action: 'autore', codice: K1 }).stanze[0].dati).tit === altraStanza.tit);
+t('richiesta senza base (pagina di una versione precedente): nessun controllo, vince l’ultimo', decodifica(g.json({ action: 'autore', codice: K1 }).stanze[0].dati).tit === altraStanza.tit);
 t('bozza di un altro autore', g.json(bozza(K2, 'Sabc12345', 1)).errore === 'altro-autore');
 t('un aid mandato dal dispositivo non conta', g.json(bozza(K2, 'Sabc12345', 1, undefined, { aid: R.aidDi(K1) })).errore === 'altro-autore' && rigaDi('Sabc12345~1')[AID] === R.aidDi(K1));
 t('bozza con codice sbagliato', g.json(bozza('AAAAAAAAA', 'Sxyz12345', 1)).errore === 'codice');
@@ -314,6 +314,56 @@ t('approvata: subito in bacheca', (gm.json({ action: 'stanze' }), gm.json({ acti
 g.apriFoglio();
 t('menu «Promessi Sposi Escape Room», ogni voce chiama una funzione che esiste', g.menu.length === 1 && g.menu[0].nome === 'Promessi Sposi Escape Room' && g.menu[0].voci.length === 3 && g.menu[0].voci.every(v => g.haFunzione(v[1])), g.menu[0]);
 t('il giro degli avvisi spedisce una mail per le stanze in attesa', /mail spedita/.test(g.avvisi.controlla()) && g.posta.length === 1 && !g.posta[0].body.includes(K1) && !g.posta[0].body.includes(CHIAVE), g.posta[0] && g.posta[0].body);
+
+// --- concorrenza ottimista: base = il salvato che la pagina conosce della riga
+{
+  const gc = creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
+  const riga = ch => gc.fogli.Stanze.righe.slice(1).find(x => x[0] === ch) || [];
+  let a = gc.json(bozza(K1, 'Scon12345', 1, stanzaValida(), { base: '' }));
+  t('concorrenza: riga nuova con base vuota → salvata', a.ok === true && a.salvato > 0, a);
+  const b = gc.json(bozza(K1, 'Scon12345', 1, altraStanza, { base: a.salvato }));
+  t('concorrenza: base giusta → salvata, con un salvato nuovo', b.ok === true && b.salvato > a.salvato, b);
+  const datiOra = riga('Scon12345~1')[9];
+  const c = gc.json(bozza(K1, 'Scon12345', 1, stanzaValida(), { base: a.salvato }));
+  t('concorrenza: base vecchia → «cambiata» con il salvato attuale, la riga non cambia', c.ok === false && c.errore === 'cambiata' && c.salvato === b.salvato && riga('Scon12345~1')[9] === datiOra && riga('Scon12345~1')[SALVATO] === b.salvato, c);
+  t('concorrenza: «cambiata» porta la firma dei dati attuali', c.firma === String(R.cyrb53(datiOra)) && c.firma !== String(R.cyrb53(codifica(stanzaValida()))), c);
+  t('concorrenza: base vuota su una riga che esiste già (un altro dispositivo l\'ha creata) → «cambiata»', gc.json(bozza(K1, 'Scon12345', 1, stanzaValida(), { base: '' })).errore === 'cambiata' && riga('Scon12345~1')[9] === datiOra);
+  t('concorrenza: base non numerica → «cambiata»', gc.json(bozza(K1, 'Scon12345', 1, stanzaValida(), { base: 'x' })).errore === 'cambiata');
+  t('concorrenza: invio con base vecchia → «cambiata», niente in coda', gc.json({ ...invia(K1, 'Scon12345', 1), base: a.salvato }).errore === 'cambiata' && riga('Scon12345~1')[STATO] === 'bozza' && !JSON.parse(gc.props.avvisi || '[]').includes('Scon12345~1'));
+  t('concorrenza: invio con base giusta → attesa', gc.json({ ...invia(K1, 'Scon12345', 1), base: b.salvato }).stato === 'attesa');
+  t('concorrenza: invio di una riga nuova con base vuota → attesa', gc.json({ ...invia(K2, 'Scon67890', 1), base: '' }).stato === 'attesa');
+  t('concorrenza: gli errori di stato vengono prima di «cambiata»', gc.json(bozza(K1, 'Scon12345', 1, stanzaValida(), { base: 'x' })).errore === 'in-attesa');
+}
+
+// --- classe intera: per trovare la riga si leggono solo le colonne che la identificano, dentro il blocco il minimo
+{
+  const gl = creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
+  const rigaL = ch => gl.fogli.Stanze.righe.slice(1).find(x => x[0] === ch) || [];
+  const KS = [K1, K2, K3, codice('TRXP2345'), codice('NUWV2345')];
+  for (let k = 0; k < 40; k++) gl.json(bozza(KS[k % 5], 'Scla' + String(k).padStart(5, '0'), 1, stanzaDiPeso(8000)));
+  gl.json(invia(K1, 'Sgra12345', 1));
+  gl.json({ action: 'modera', chiave: CHIAVE, sid: 'Sgra12345', v: 1, stato: 'approvato', salvato: rigaL('Sgra12345~1')[SALVATO] });
+  const DATI = 10, SCIA = 11;      // colonne del foglio (da 1)
+  const copre = (l, col) => l.c <= col && col <= l.c + l.nc - 1;
+  const misura = f => { gl.letture.length = 0; const x = f(); return { x, l: gl.letture.slice() }; };
+  const strette = l => l.filter(x => x.nr > 1).every(x => x.nc <= 5);              // di molte righe solo le colonne che identificano
+  const leggera = l => l.filter(x => x.blocco).every(x => !copre(x, DATI) && !copre(x, SCIA) && x.nr === 1);
+  let m = misura(() => gl.json({ action: 'passo', sid: 'Sgra12345', v: 1, r: 0, e: 1 }));
+  t('pixel: conta davvero', m.x.ok === true && rigaL('Sgra12345~1')[20].startsWith('r1.1.'), m.x);
+  t('pixel: delle 42 righe legge al più chiave … stato', strette(m.l) && m.l.some(x => x.nr > 40), m.l);
+  t('pixel: nel blocco né dati né scia, al più 2 letture di una riga', leggera(m.l) && m.l.filter(x => x.blocco).length <= 2, m.l);
+  m = misura(() => gl.json({ action: 'entra', sid: 'Sgra12345', v: 1 }));
+  t('pixel successivo: la riga è in cache, nessuna lettura di altre righe', m.x.ok === true && m.l.every(x => x.nr === 1) && rigaL('Sgra12345~1')[14] === 1, m.l);
+  m = misura(() => gl.json(bozza(K1, 'Scla00000', 1, stanzaValida())));
+  t('bozza su una riga esistente: colonne strette, nel blocco niente dati né scia', m.x.ok === true && strette(m.l) && m.l.filter(x => x.blocco && x.nr > 1).every(x => x.nc <= 5) && m.l.filter(x => x.blocco && x.nr === 1).every(x => !copre(x, DATI) && !copre(x, SCIA)), m.l);
+  m = misura(() => gl.json(invia(K1, 'Scla00000', 1)));
+  t('invio: colonne strette, nel blocco niente dati né scia', m.x.stato === 'attesa' && strette(m.l) && m.l.filter(x => x.blocco && x.nr === 1).every(x => !copre(x, DATI) && !copre(x, SCIA)), m.l);
+  m = misura(() => gl.json({ action: 'modera', chiave: CHIAVE, sid: 'Scla00000', v: 1, stato: 'approvato', salvato: rigaL('Scla00000~1')[SALVATO] }));
+  t('modera: approva leggendo fuori dal blocco una riga sola; nel blocco niente dati', m.x.ok === true && strette(m.l) && leggera(m.l), m.l);
+  t('modera toglie la riga giocabile dalla cache: una stanza nascosta smette subito di contare', (gl.json({ action: 'modera', chiave: CHIAVE, sid: 'Sgra12345', v: 1, stato: 'nascosto' }), gl.json({ action: 'entra', sid: 'Sgra12345', v: 1 }).ok === false && rigaL('Sgra12345~1')[14] === 1));
+  m = misura(() => gl.json({ action: 'stanza', sid: 'Scla00000', v: 1 }));
+  t('stanza intera: colonne strette per cercarla', m.x.ok === true && strette(m.l), m.l);
+}
 
 console.log(`Apps Script: ${ok} controlli superati, ${ko} falliti`);
 process.exit(ko ? 1 : 0);
