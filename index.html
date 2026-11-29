@@ -4,8 +4,375 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promessi Sposi Escape Room</title>
+<meta name="description" content="Trasforma la tavola di un capitolo dei Promessi Sposi in una stanza a nove serrature: il docente la approva, i compagni la giocano.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='6' fill='%23F4E8D0' stroke='%2382623E' stroke-width='4'/%3E%3Ccircle cx='32' cy='26' r='9' fill='none' stroke='%233A2412' stroke-width='5'/%3E%3Cpath d='M28 33h8l3 18H25z' fill='%233A2412'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   VESTE: pergamena, come le tavole illustrate (sezione 8 del design).
+   Due famiglie sole: Cormorant SC (maiuscoletto con grazie, i cartigli) e Atkinson Hyperlegible (tutto il resto).
+   Mai rosso: avvisi ed errori in ambra/ocra, riuscite in verde oliva, informazioni in azzurro lago.
+   ===================================================================== */
+:root{
+  --carta:#F4E8D0; --carta-chiara:#FAF1DC; --sabbia:#C8B79A; --filetto:#82623E; --inchiostro:#3A2412;
+  --inchiostro-2:#5C4128;                 /* testi secondari: contrasto sulla carta circa 8:1 */
+  --bruno:#5A3B1E;                        /* pulsante principale */
+  --ambra:#8A5A0B; --ambra-fondo:#F6E2B0; --ambra-filo:#C08A2A;
+  --oliva:#4F5B1E; --oliva-fondo:#E4E3C0; --oliva-filo:#7D8A3E;
+  --lago:#2F5D78; --lago-fondo:#DCE7E6; --lago-filo:#6E97AA;
+  --ombra:0 1px 0 rgba(58,36,18,.08), 0 6px 18px rgba(58,36,18,.12);
+  --raggio:4px; --maxw:1440px;
+  --f-titoli:'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
+  --f-testo:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:var(--f-testo);font-size:18px;line-height:1.55;color:var(--inchiostro);background:var(--carta);
+  /* grana della carta: due velature, nessuna immagine */
+  background-image:radial-gradient(ellipse at 20% 10%, rgba(255,250,235,.7), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(200,183,154,.35), transparent 60%);
+  background-attachment:fixed;-webkit-text-size-adjust:100%;overflow:hidden;}
+button,input,select,textarea{font:inherit;color:inherit;}
+input,textarea{font-size:18px;}
+a{color:var(--lago);text-underline-offset:2px;}
+:focus-visible{outline:3px solid var(--lago);outline-offset:2px;}
+[hidden]{display:none !important;}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.solo-lettore{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* ---------- schermate: una alla volta, alte quanto la finestra (100dvh: su iPad esclude le barre del browser) ---------- */
+.schermo{display:none;height:100vh;height:100dvh;flex-direction:column;overflow:hidden;}
+.schermo.attivo{display:flex;}
+.corpo{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 28px 24px;}
+.largo{max-width:var(--maxw);margin:0 auto;}
+
+/* cornice a filetto doppio, come il bordo delle tavole */
+.filetto{background:var(--carta-chiara);border:1px solid var(--filetto);border-radius:var(--raggio);
+  box-shadow:inset 0 0 0 3px var(--carta-chiara), inset 0 0 0 4px rgba(130,98,62,.55), var(--ombra);}
+.pannello{padding:22px 24px;}
+
+/* cartiglio: il titolo su un nastro, come nelle tavole */
+.cartiglio{position:relative;display:inline-block;padding:6px 34px 8px;font-family:var(--f-titoli);font-weight:700;
+  letter-spacing:.04em;line-height:1.1;color:var(--inchiostro);background:linear-gradient(#FBF3E0,#EFDFBF);
+  border-top:1px solid var(--filetto);border-bottom:1px solid var(--filetto);}
+.cartiglio::before,.cartiglio::after{content:'';position:absolute;top:7px;bottom:-7px;width:26px;z-index:-1;background:#E3CFA8;
+  border:1px solid var(--filetto);}
+.cartiglio::before{left:-18px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%);border-right:0;}
+.cartiglio::after{right:-18px;clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%);border-left:0;}
+.cartiglio-wrap{position:relative;z-index:0;display:inline-block;}
+h1,h2,h3{font-family:var(--f-titoli);font-weight:700;letter-spacing:.03em;line-height:1.15;}
+h2{font-size:30px;}
+h3{font-size:24px;}
+.etichetta{font-family:var(--f-titoli);font-weight:700;font-size:21px;letter-spacing:.06em;color:var(--inchiostro-2);}
+.nota{font-size:16px;color:var(--inchiostro-2);}
+
+/* targhetta: la didascalia su piastrina, come sotto le vignette */
+.targhetta{display:inline-block;padding:2px 14px 3px;font-family:var(--f-titoli);font-weight:600;font-size:20px;letter-spacing:.03em;background:var(--carta-chiara);border:1px solid var(--filetto);
+  border-radius:2px;box-shadow:0 1px 0 rgba(58,36,18,.15);}
+
+/* riquadri di riscontro: mai rossi */
+.riquadro{padding:12px 16px;border-radius:var(--raggio);border:1px solid var(--lago-filo);background:var(--lago-fondo);color:var(--inchiostro);font-size:17px;}
+.riquadro.ambra{border-color:var(--ambra-filo);background:var(--ambra-fondo);border-left-width:6px;}
+.riquadro.oliva{border-color:var(--oliva-filo);background:var(--oliva-fondo);border-left-width:6px;}
+.riquadro.lago{border-left-width:6px;}
+.riquadro b{font-weight:700;}
+
+/* ---------- pulsanti: bersagli ampi per il tocco, nessun ritardo (touch-action) ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:10px 22px;border-radius:var(--raggio);
+  border:1px solid var(--filetto);background:var(--carta-chiara);color:var(--inchiostro);font-weight:700;font-size:18px;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .15s, transform .08s;}
+.btn:hover{background:#FFF8E8;}
+.btn:active{transform:translateY(1px);}
+.btn:disabled{opacity:.55;cursor:default;}
+.btn.primo{background:var(--bruno);border-color:var(--inchiostro);color:var(--carta-chiara);box-shadow:inset 0 0 0 2px var(--bruno), inset 0 0 0 3px rgba(250,241,220,.45);}
+.btn.primo:hover{background:#6A4726;}
+.btn.piano{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;font-weight:400;}
+.btn.piano:hover{background:rgba(200,183,154,.25);}
+.btn.piccolo{min-height:44px;padding:6px 14px;font-size:16px;}
+.riga-btn{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:20px;}
+.campo{display:flex;gap:10px;align-items:stretch;}
+.campo input{flex:1;min-width:0;min-height:48px;padding:8px 12px;border:1px solid var(--filetto);border-radius:var(--raggio);background:#FFFCF4;}
+.campo input::placeholder{color:#8C7458;}
+
+/* ---------- testata delle schermate interne ---------- */
+.testata{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px 28px 12px;
+  border-bottom:1px solid var(--filetto);box-shadow:0 3px 0 -2px rgba(130,98,62,.45);background:rgba(250,241,220,.55);}
+.testata .cartiglio{font-size:30px;}
+.testata .destra{justify-self:end;display:flex;align-items:center;gap:10px;}
+.firma{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--inchiostro-2);}
+.firma .stemma{width:30px;height:30px;}
+
+/* ---------- avvio ---------- */
+#s-avvio{position:relative;align-items:center;justify-content:center;text-align:center;}
+#s-avvio .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;filter:sepia(.5) saturate(.7);pointer-events:none;}
+#s-avvio::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(244,232,208,.92) 0%, rgba(244,232,208,.65) 45%, rgba(244,232,208,.2) 100%);}
+.avvio-cornice{position:absolute;inset:18px;border:1px solid var(--filetto);box-shadow:inset 0 0 0 4px rgba(244,232,208,.6), inset 0 0 0 5px rgba(130,98,62,.6);pointer-events:none;z-index:1;}
+.avvio-centro{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;max-width:900px;}
+.avvio-centro .cartiglio{font-size:64px;padding:12px 56px 16px;}
+.avvio-centro .cartiglio small{display:block;font-size:.5em;letter-spacing:.22em;margin-top:4px;color:var(--inchiostro-2);}
+.avvio-centro .cartiglio::before,.avvio-centro .cartiglio::after{width:44px;top:14px;bottom:-14px;}
+.avvio-centro .cartiglio::before{left:-32px;} .avvio-centro .cartiglio::after{right:-32px;}
+.sottotitolo{font-size:22px;max-width:640px;}
+#b-entra{min-width:240px;min-height:60px;font-size:22px;}
+.crediti{font-size:14px;color:var(--inchiostro-2);line-height:1.5;}
+#s-avvio .crediti{position:absolute;left:0;right:0;bottom:30px;z-index:2;padding:0 40px;}
+
+/* ---------- menu ---------- */
+.menu-griglia{display:grid;grid-template-columns:minmax(330px,1fr) minmax(380px,1.25fr) minmax(300px,.95fr);gap:24px;align-items:start;}
+.profilo{display:flex;flex-direction:column;gap:18px;}
+.profilo h2{font-size:28px;}
+.casate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.casata{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;min-height:96px;border:1px solid var(--sabbia);border-radius:var(--raggio);
+  background:var(--carta);cursor:pointer;touch-action:manipulation;font-size:15px;font-weight:700;}
+.casata .stemma{width:44px;height:44px;}
+.casata[aria-pressed="true"]{border-color:var(--inchiostro);background:#FFF8E6;box-shadow:inset 0 0 0 2px var(--c, var(--filetto));}
+.stemma{display:block;fill:none;stroke:var(--c, var(--inchiostro));stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.codice-mio{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 10px;font-family:ui-monospace,'SF Mono',Menlo,monospace;
+  font-size:24px;font-weight:700;letter-spacing:.12em;border:1px dashed var(--filetto);border-radius:var(--raggio);background:#FFFCF4;}
+.codice-grande{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:40px;font-weight:700;letter-spacing:.14em;text-align:center;padding:12px;
+  border:1px dashed var(--filetto);background:#FFFCF4;border-radius:var(--raggio);}
+.azioni{display:flex;flex-direction:column;gap:16px;}
+.carta-azione{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;width:100%;padding:20px 22px;text-align:left;cursor:pointer;touch-action:manipulation;}
+.carta-azione:hover{background:#FFF8E8;}
+.carta-azione .tondo{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid var(--filetto);background:var(--carta);}
+.carta-azione .tondo .ic{width:34px;height:34px;}
+.carta-azione b{display:block;font-family:var(--f-titoli);font-size:30px;line-height:1.05;letter-spacing:.03em;}
+.carta-azione .d{display:block;font-size:17px;color:var(--inchiostro-2);margin-top:2px;}
+.carta-azione .vai{color:var(--filetto);}
+.classifica h2{font-size:28px;margin-bottom:12px;}
+.cl-riga{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dotted var(--sabbia);}
+.cl-riga:last-child{border-bottom:0;}
+.cl-riga .stemma{width:34px;height:34px;}
+.cl-riga b{font-weight:700;}
+.cl-riga .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
+.piede{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 28px 12px;border-top:1px solid rgba(130,98,62,.5);background:rgba(250,241,220,.5);}
+.piede .btn{flex:none;white-space:nowrap;}
+
+/* ---------- schermate ancora da riempire ---------- */
+.in-arrivo{max-width:900px;margin:30px auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.in-arrivo p{max-width:680px;}
+
+/* ---------- area docente ---------- */
+.docente-box{max-width:620px;margin:30px auto 0;display:flex;flex-direction:column;gap:16px;}
+
+/* ---------- modale e avvisi ---------- */
+#modale{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(58,36,18,.45);}
+.modale-scatola{width:min(640px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:26px 28px;}
+.modale-scatola.larga{width:min(1200px,100%);}
+.modale-scatola h2{margin-bottom:10px;}
+.modale-scatola p+p{margin-top:10px;}
+#avviso{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,30px);opacity:0;pointer-events:none;max-width:min(680px,calc(100vw - 32px));
+  padding:12px 20px;border-radius:var(--raggio);background:var(--inchiostro);color:var(--carta-chiara);font-size:17px;transition:opacity .2s, transform .2s;}
+#avviso.su{opacity:1;transform:translate(-50%,0);}
+
+/* il menu sta al centro della finestra quando c'è spazio (margin:auto non taglia nulla se il contenuto è più alto) */
+#s-menu .corpo{display:flex;flex-direction:column;}
+#s-menu .corpo > .largo{margin:auto;width:100%;}
+/* monitor da 22" (1920 × 1080): un po' più grande, si legge da più lontano */
+@media (min-width:1600px){
+  .menu-griglia{gap:30px;}
+  .pannello{padding:28px 30px;}
+  .carta-azione{padding:28px 28px;}
+  .carta-azione .tondo{width:76px;height:76px;}
+  .carta-azione b{font-size:36px;}
+  .carta-azione .d{font-size:18px;}
+  .casata{min-height:110px;font-size:16px;}
+  .casata .stemma{width:52px;height:52px;}
+}
+
+/* ---------- iPad in orizzontale (1024 × 768) e finestre strette ---------- */
+@media (max-width:1280px){
+  .menu-griglia{grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);}
+  .classifica{grid-column:1 / -1;}
+  .cl-righe{display:grid;grid-template-columns:repeat(4,1fr);gap:0 18px;}
+  .cl-riga{border-bottom:0;}
+}
+@media (max-width:1100px){
+  .corpo{padding:16px 18px 20px;}
+  .testata{padding:10px 18px;}
+  .testata .cartiglio{font-size:26px;}
+  .menu-griglia{gap:16px;}
+  .pannello{padding:18px;}
+  .carta-azione{padding:16px;gap:14px;}
+  .carta-azione b{font-size:26px;}
+  .avvio-centro .cartiglio{font-size:50px;}
+}
+@media (max-width:760px){
+  .menu-griglia{grid-template-columns:1fr;}
+  .cl-righe{grid-template-columns:repeat(2,1fr);}
+  .testata{grid-template-columns:auto 1fr;}
+  .testata .destra{display:none;}
+  .avvio-centro .cartiglio{font-size:36px;padding:10px 30px;}
+  .piede{flex-direction:column;align-items:flex-start;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- icone a tratto: niente emoji, mai -->
+  <symbol id="i-freccia" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-bacheca" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M9 9v11M15 9v11"/></symbol>
+  <symbol id="i-officina" viewBox="0 0 24 24"><path d="M4 20l9-9M14.5 3.5a4 4 0 0 0 5.6 5.6l-2.3.4-1.9-1.9.4-2.3z"/><path d="M4 20l2 0 0-2"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-stanze" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-chiave" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></symbol>
+  <symbol id="i-copia" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V4h12"/></symbol>
+  <symbol id="i-esci" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-gioca" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-classifica" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-6h3v6M10.5 20V9h3v11M15 20v-8h3v8"/></symbol>
+  <symbol id="i-penna" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+  <!-- stemmi delle quattro Casate -->
+  <symbol id="c-aquila" viewBox="0 0 48 48"><circle cx="24" cy="11" r="3.8"/><path d="M27.6 10.2l4.4 1.6-3.8 1.4"/><path d="M24 15c-3 0-4.5 3-4.5 7s2 7 4.5 9c2.5-2 4.5-5 4.5-9s-1.5-7-4.5-7z"/><path d="M20 19L5 9M20 22L6 15.5M20.5 25.5L9 21.5M5 9c1 5 2 9 4 12.5"/><path d="M28 19l15-10M28 22l14-6.5M27.5 25.5L39 21.5M43 9c-1 5-2 9-4 12.5"/><path d="M22 31l-2.5 6h9L26 31"/><path d="M21.5 28.5l-3.5 3M26.5 28.5l3.5 3"/></symbol>
+  <symbol id="c-cero" viewBox="0 0 48 48"><path d="M24 4c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C19 10.5 21 8 24 4z"/><path d="M24 15v4"/><rect x="18" y="19" width="12" height="20" rx="1"/><path d="M18 24c2 0 2 2 4 2M12 43h24M15 39h18"/></symbol>
+  <symbol id="c-tasso" viewBox="0 0 48 48"><path d="M8 28c0-9 7-16 16-16s16 7 16 16c0 6-7 11-16 11S8 34 8 28z"/><path d="M19 13.5L22 36M29 13.5L26 36"/><circle cx="17" cy="26" r="1.6"/><circle cx="31" cy="26" r="1.6"/><path d="M22 34h4"/><path d="M12 16l-2-5 6 2M36 16l2-5-6 2"/></symbol>
+  <symbol id="c-quercia" viewBox="0 0 48 48"><path d="M24 42V30"/><path d="M24 30c-4 0-6-3-5-5-3 0-5-3-3-5-3-1-3-5 0-6-1-3 2-6 5-4 0-3 2-5 3-5s3 2 3 5c3-2 6 1 5 4 3 1 3 5 0 6 2 2 0 5-3 5 1 2-1 5-5 5z"/><path d="M24 30V12M24 20l-4-3M24 24l5-3"/><path d="M24 38c4 0 7 .5 9 2"/><path d="M31 41h5v1.5a2.5 2.8 0 0 1-5 0z"/><path d="M30.5 41a3 2.4 0 0 1 6 0z"/></symbol>
+</svg>
+
+<!-- =====================================================================
+     SCHERMATE. Una sola è visibile alla volta: mostra('id') accende la sezione #s-id.
+     ===================================================================== -->
+<section class="schermo attivo" id="s-avvio" aria-labelledby="t-avvio">
+  <img class="fondo" src="vignette/01/t.webp" alt="" decoding="async">
+  <div class="avvio-cornice"></div>
+  <div class="avvio-centro">
+    <h1 id="t-avvio" class="cartiglio-wrap"><span class="cartiglio">Promessi Sposi<small>Escape Room</small></span></h1>
+    <p class="sottotitolo">Trasforma la tavola di un capitolo in una stanza a nove serrature. Il docente la approva, i compagni la giocano.</p>
+    <button class="btn primo" id="b-entra">Entra<svg class="ic" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+    <p class="nota" id="credito-avvio" hidden></p>
+  </div>
+  <p class="crediti">Tavole illustrate: Andrea Cerioli · Testo: Alessandro Manzoni, <i>I promessi sposi</i> (1840),
+    <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>,
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a><br>Scuola Sacra Famiglia di Orzinuovi</p>
+</section>
+
+<section class="schermo" id="s-menu" aria-labelledby="t-menu">
+  <header class="testata">
+    <div></div>
+    <h1 id="t-menu" class="cartiglio-wrap"><span class="cartiglio">Promessi Sposi Escape Room</span></h1>
+    <div class="destra"><span class="firma" data-firma></span></div>
+  </header>
+  <div class="corpo">
+    <div class="largo">
+      <p class="riquadro ambra" data-prova hidden style="margin-bottom:18px"><b>Modalità prova: nulla viene salvato né pubblicato.</b> Finché l'archivio della scuola non è collegato, stanze e punti valgono solo su questa pagina.</p>
+      <div class="menu-griglia">
+        <aside class="filetto pannello profilo" aria-label="La tua firma">
+          <h2>La tua firma</h2>
+          <div>
+            <div class="etichetta" id="l-casate">Casata</div>
+            <div class="casate" id="scelta-casate" role="group" aria-labelledby="l-casate"></div>
+          </div>
+          <div>
+            <label class="etichetta" for="nick">Nickname</label>
+            <div class="campo" style="margin-top:4px"><input id="nick" maxlength="14" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nome di fantasia">
+              <button class="btn piccolo" id="b-nick">Proponi</button></div>
+            <p class="nota" style="margin-top:6px">Solo un nome di fantasia, mai il tuo nome e cognome veri. Lettere, cifre e trattino basso, da 3 a 14.</p>
+          </div>
+          <div>
+            <div class="etichetta">Codice personale</div>
+            <div class="campo" style="margin-top:4px"><output class="codice-mio" id="codice-mio" aria-label="Il tuo codice personale"></output>
+              <button class="btn piccolo" id="b-codice">Ne ho già uno</button></div>
+            <p class="nota" style="margin-top:6px">È la tua firma di autore: segnalo sull'etichetta. Serve a ritrovare le tue stanze da qualsiasi dispositivo.</p>
+          </div>
+        </aside>
+        <nav class="azioni" aria-label="Dove andare">
+          <button class="filetto carta-azione" data-vai="bacheca"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-bacheca"/></svg></span>
+            <span><b>Bacheca</b><span class="d">Le stanze dei compagni, capitolo per capitolo. Entra e apri le nove serrature.</span></span><svg class="ic vai" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+          <button class="filetto carta-azione" data-vai="officina"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-officina"/></svg></span>
+            <span><b>Officina</b><span class="d">Scegli un capitolo e trasforma la sua tavola in una stanza: indizi, serrature, spinte.</span></span><svg class="ic vai" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+          <button class="filetto carta-azione" data-vai="mie"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-stanze"/></svg></span>
+            <span><b>Le mie stanze</b><span class="d">Bozze, stanze inviate, note del docente e i dati di chi le ha giocate.</span></span><svg class="ic vai" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+        </nav>
+        <aside class="filetto pannello classifica" aria-label="Classifica delle Casate">
+          <h2>Classifica di oggi</h2>
+          <div class="cl-righe" id="cl-righe" aria-live="polite"></div>
+          <p class="nota" id="cl-nota" style="margin-top:10px">Punti a testa: i punti di ogni Casata divisi per chi è entrato in gioco oggi. Riparte a mezzanotte.</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <footer class="piede">
+    <p class="crediti">Tavole illustrate: Andrea Cerioli · Testo: Alessandro Manzoni, <i>I promessi sposi</i> (1840),
+      <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Scuola Sacra Famiglia di Orzinuovi</p>
+    <button class="btn piccolo piano" data-vai="docente"><svg class="ic" aria-hidden="true"><use href="#i-chiave"/></svg>Area docente</button>
+  </footer>
+</section>
+
+<section class="schermo" id="s-bacheca" aria-labelledby="t-bacheca">
+  <header class="testata">
+    <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
+    <h1 id="t-bacheca" class="cartiglio-wrap"><span class="cartiglio">Bacheca</span></h1>
+    <div class="destra"><span class="firma" data-firma></span></div>
+  </header>
+  <div class="corpo"><div class="largo" id="bacheca-corpo">
+    <div class="in-arrivo filetto pannello">
+      <span class="targhetta">Capitolo per capitolo</span>
+      <p>Qui compaiono le stanze approvate dal docente, raggruppate per capitolo. In testa al capitolo I c'è sempre la stanza d'esempio.</p>
+      <button class="btn primo" data-vai="gioco"><svg class="ic" aria-hidden="true"><use href="#i-gioca"/></svg>Stanza d'esempio · Capitolo I</button>
+    </div>
+  </div></div>
+</section>
+
+<section class="schermo" id="s-gioco" aria-labelledby="t-gioco">
+  <header class="testata">
+    <div><button class="btn piccolo" data-vai="bacheca"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Bacheca</button></div>
+    <h1 id="t-gioco" class="cartiglio-wrap"><span class="cartiglio">La stanza</span></h1>
+    <div class="destra"><span class="firma" data-firma></span></div>
+  </header>
+  <div class="corpo"><div class="largo" id="gioco-corpo">
+    <div class="in-arrivo filetto pannello">
+      <span class="targhetta">Nove riquadri, nove serrature</span>
+      <p>Trova gli indizi nella vignetta, apri la serratura e passa al riquadro successivo. La nona apre l'uscita.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="schermo" id="s-officina" aria-labelledby="t-officina">
+  <header class="testata">
+    <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
+    <h1 id="t-officina" class="cartiglio-wrap"><span class="cartiglio">Officina</span></h1>
+    <div class="destra"><span class="firma" data-firma></span></div>
+  </header>
+  <div class="corpo"><div class="largo" id="officina-corpo">
+    <p class="riquadro ambra" data-prova hidden style="margin-bottom:18px"><b>Modalità prova: nulla viene salvato né pubblicato.</b> Puoi costruire e collaudare la stanza, ma se ricarichi la pagina sparisce.</p>
+    <div class="in-arrivo filetto pannello">
+      <span class="targhetta">Dalla tavola alla stanza</span>
+      <p>Scegli un capitolo, posa gli indizi sulle vignette, scrivi serrature e spinte appoggiandoti al testo del romanzo, poi collauda e invia.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="schermo" id="s-mie" aria-labelledby="t-mie">
+  <header class="testata">
+    <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
+    <h1 id="t-mie" class="cartiglio-wrap"><span class="cartiglio">Le mie stanze</span></h1>
+    <div class="destra"><span class="firma" data-firma></span></div>
+  </header>
+  <div class="corpo"><div class="largo" id="mie-corpo">
+    <div class="in-arrivo filetto pannello">
+      <span class="targhetta">Bozze, invii, dati</span>
+      <p>Le stanze firmate con il tuo codice personale: bozze, stanze in attesa, note del docente e, dopo le prime giocate, i dati per la versione 2.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="schermo" id="s-docente" aria-labelledby="t-docente">
+  <header class="testata">
+    <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
+    <h1 id="t-docente" class="cartiglio-wrap"><span class="cartiglio">Area docente</span></h1>
+    <div class="destra"></div>
+  </header>
+  <div class="corpo"><div class="largo" id="docente-corpo"></div></div>
+</section>
+
+<div id="modale" hidden><div class="modale-scatola filetto" id="modale-scatola" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="avviso" role="status"></div>
+<div id="annuncio" class="solo-lettore" aria-live="polite"></div>
+
 <script>
 'use strict';
 /* ---------- CONFIG: le leve del progetto (sezione 12 del design). Il blocco è letto anche dalle prove. ---------- */
@@ -486,6 +853,322 @@ function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
   return P;
 }
 /*REGOLE-FINE*/
+</script>
+
+<script>
+'use strict';
+/* =====================================================================
+   INTERFACCIA: attrezzi, stato della sessione, rete, testo del romanzo, schermate.
+   Il gioco non scrive nulla sul dispositivo (niente localStorage, sessionStorage, cookie, IndexedDB):
+   ricaricando la pagina si riparte da zero. Le stanze si ritrovano con il codice personale.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (nome, extra = '') => `<svg class="ic ${extra}" aria-hidden="true"><use href="#i-${nome}"/></svg>`;
+const stemma = (casa, extra = '') => CASATE[casa] ? `<svg class="stemma ${extra}" style="--c:${CASATE[casa].c}" aria-hidden="true"><use href="#c-${casa}"/></svg>` : '';
+const codiceLeggibile = c => String(c || '').replace(/^(...)(...)(...)$/, '$1-$2-$3');
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+}
+const PARAMETRI = new URLSearchParams(location.search);
+const IN_LOCALE = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+/* ---------- Casate: i colori vengono dall'acquerello delle tavole, mai rossi ---------- */
+const CASATE = {
+  aquila: { nome: 'Aquila', c: '#2F5D78' },
+  cero: { nome: 'Cero', c: '#9A6A14' },
+  tasso: { nome: 'Tasso', c: '#5E5248' },
+  quercia: { nome: 'Quercia', c: '#4F5B1E' },
+};
+const ORDINE_CASATE = ['aquila', 'cero', 'tasso', 'quercia'];
+/* nickname: gli stessi caratteri che accetta lo script (promessisposi.gs), da 3 a 14 */
+const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slice(0, 14);
+
+/* ---------- S: stato della sessione. Vive solo in memoria: salva() resta vuota come in Houses Dash ----------
+   nick, casa = la firma · codice = codice personale (firma di autore) · puntiOggi = punti per la Casata di questa
+   sessione · idPartita = identificativo casuale di questa sola sessione, per la classifica. */
+const S = { nick: '', casa: null, codice: nuovoCodice(), ritrovato: false, puntiOggi: 0, idPartita: uuid() };
+function salva() {}
+const firmaCompleta = () => !!S.casa && pulisciNick(S.nick).length >= 3;
+
+/* =====================================================================
+   RETE — Apps Script (promessisposi.gs). Scritture: pixel GET. Letture e invii: JSONP.
+   Indirizzo: CONFIG.URL_SCRIPT; per le prove ?script=... ma solo da localhost o 127.0.0.1
+   (strumenti/server-prova.js: http://localhost:8787/?script=http://localhost:8787/exec).
+   Fuori da localhost il parametro è ignorato: una pagina pubblica non deve poter mandare i dati altrove.
+   ===================================================================== */
+const Rete = (() => {
+  let url = CONFIG.URL_SCRIPT;
+  const prova = PARAMETRI.get('script');
+  if (prova && IN_LOCALE) { try { const u = new URL(prova); if (/^https?:$/.test(u.protocol)) url = u.href; } catch (e) {} }
+  const attiva = !!url;
+  const indirizzo = p => url + (url.includes('?') ? '&' : '?') + new URLSearchParams(p);
+  function pixel(p) { if (attiva) new Image().src = indirizzo({ ...p, t: Date.now() }); }
+  function jsonp(p, ms = 10000) {
+    return new Promise((ok, ko) => {
+      if (!attiva) { ko(new Error('locale')); return; }
+      const cb = '__ps' + Math.random().toString(36).slice(2), s = document.createElement('script');
+      const fine = () => { clearTimeout(tm); delete window[cb]; s.remove(); };
+      const tm = setTimeout(() => { fine(); ko(new Error('tempo scaduto')); }, ms);
+      window[cb] = d => { fine(); ok(d); };
+      s.onerror = () => { fine(); ko(new Error('rete')); };
+      s.src = indirizzo({ ...p, callback: cb, t: Date.now() });
+      document.head.appendChild(s);
+    });
+  }
+  return { attiva, pixel, jsonp };
+})();
+
+/* =====================================================================
+   TESTO — il romanzo, un capitolo alla volta: testo/NN.js chiama caricaTesto({ cap, rev, titolo, fonte, capoversi }).
+   Si carica con un <script> (funziona anche aprendo il file senza server), una volta sola per capitolo.
+   ===================================================================== */
+const Testo = (() => {
+  const pronti = {}, attese = {};
+  function ricevi(d) {
+    if (!d || typeof d.cap !== 'number' || !Array.isArray(d.capoversi)) return;
+    pronti[d.cap] = d;
+    if (attese[d.cap]) { attese[d.cap].ok(d); delete attese[d.cap]; }
+  }
+  function capitolo(n) {
+    n = Number(n);
+    if (pronti[n]) return Promise.resolve(pronti[n]);
+    if (attese[n]) return attese[n].promessa;
+    if (!(n >= 0 && n <= 38 && n === Math.floor(n))) return Promise.reject(new Error('capitolo inesistente'));
+    const a = {}; a.promessa = new Promise((ok, ko) => { a.ok = ok; a.ko = ko; }); attese[n] = a;
+    const s = document.createElement('script');
+    // caricaTesto gira prima di onload: se a onload il capitolo non è arrivato, il file è rovinato
+    const fallito = motivo => { s.remove(); if (attese[n] === a) { delete attese[n]; a.ko(new Error(motivo)); } };
+    s.onload = () => { s.remove(); if (attese[n] === a) fallito('file del capitolo senza testo'); };
+    s.onerror = () => fallito('capitolo non raggiungibile');
+    s.src = 'testo/' + String(n).padStart(2, '0') + '.js';
+    document.head.appendChild(s);
+    return a.promessa;
+  }
+  return { ricevi, capitolo };
+})();
+function caricaTesto(dati) { Testo.ricevi(dati); }
+
+/* =====================================================================
+   SCHERMATE, MODALE, AVVISI
+   ===================================================================== */
+let schermoAttivo = 'avvio';
+function mostra(id) {
+  if (!$('#s-' + id)) return;
+  if (Modale.aperta) Modale.chiudi();
+  schermoAttivo = id;
+  $$('.schermo').forEach(s => s.classList.toggle('attivo', s.id === 's-' + id));
+  const corpo = $('#s-' + id + ' .corpo'); if (corpo) corpo.scrollTop = 0;
+  aggiornaFirma();
+  document.dispatchEvent(new CustomEvent('schermo', { detail: id }));
+}
+const Modale = (() => {
+  const box = $('#modale'), dentro = $('#modale-scatola');
+  let chiudibile = true, alChiudi = null, prima = null;
+  function apri(html, opz = {}) {
+    chiudibile = opz.chiudibile !== false; alChiudi = opz.alChiudi || null; prima = document.activeElement;
+    dentro.className = 'modale-scatola filetto' + (opz.larga ? ' larga' : '');
+    // contenuto in un contenitore nuovo a ogni apertura: gli ascoltatori agganciati dai vari flussi muoiono con lui
+    const corpo = document.createElement('div'); corpo.innerHTML = html;
+    dentro.innerHTML = ''; dentro.appendChild(corpo); box.hidden = false; dentro.scrollTop = 0;
+    const f = corpo.querySelector('[autofocus]') || dentro; f.focus({ preventScroll: true });
+    return corpo;
+  }
+  function chiudi() {
+    if (box.hidden) return;
+    box.hidden = true; dentro.innerHTML = '';
+    const f = alChiudi; alChiudi = null; if (f) f();
+    if (prima && prima.focus && document.contains(prima)) prima.focus({ preventScroll: true });
+  }
+  box.addEventListener('pointerdown', e => { if (e.target === box && chiudibile) chiudi(); });
+  dentro.addEventListener('click', e => { if (e.target.closest('[data-chiudi]')) chiudi(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden && chiudibile) { e.stopPropagation(); chiudi(); } }, true);
+  return { apri, chiudi, get aperta() { return !box.hidden; } };
+})();
+let _tAvviso = 0;
+function avviso(testo, ms = 3200) {
+  const a = $('#avviso'); a.textContent = testo; a.classList.add('su');
+  clearTimeout(_tAvviso); _tAvviso = setTimeout(() => a.classList.remove('su'), ms);
+}
+function copia(testo, messaggio) {
+  const fine = () => avviso(messaggio || 'Copiato');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(testo).then(fine, ripiego); else ripiego();
+  function ripiego() {
+    const t = document.createElement('textarea'); t.value = testo; t.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(t);
+    t.select(); try { document.execCommand('copy'); fine(); } catch (e) { avviso('Non riesco a copiare: ricopialo a mano'); } t.remove();
+  }
+}
+
+/* ---------- firma (nickname · Casata) nelle testate ---------- */
+function aggiornaFirma() {
+  const testo = S.casa || S.nick ? `${stemma(S.casa)}<span>${esc(S.nick || 'senza nickname')}${S.casa ? ' · ' + CASATE[S.casa].nome : ''}</span>` : '';
+  $$('[data-firma]').forEach(el => { el.innerHTML = testo; });
+}
+
+/* =====================================================================
+   MENU: Casata, nickname, codice personale, classifica di oggi
+   ===================================================================== */
+const Menu = (() => {
+  function disegnaCasate() {
+    $('#scelta-casate').innerHTML = ORDINE_CASATE.map(k => `<button class="casata" data-casa="${k}" aria-pressed="${S.casa === k}" style="--c:${CASATE[k].c}">${stemma(k)}<span>${CASATE[k].nome}</span></button>`).join('');
+  }
+  function aggiorna() {
+    disegnaCasate();
+    if ($('#nick') !== document.activeElement) $('#nick').value = S.nick;
+    $('#codice-mio').textContent = codiceLeggibile(S.codice);
+    aggiornaFirma();
+  }
+  /* classifica a testa: punti / presenti di oggi. Qui solo la lettura; i punti li manda il gioco */
+  function disegnaClassifica(dati) {
+    const c = (dati && dati.case) || {};
+    const righe = ORDINE_CASATE.map(k => { const x = c[k] || {}, pr = +x.presenti || 0; return { k, testa: pr ? (+x.punti || 0) / pr : 0, pr }; })
+      .sort((a, b) => b.testa - a.testa);
+    $('#cl-righe').innerHTML = righe.map(r => `<div class="cl-riga">${stemma(r.k)}<span><b>${CASATE[r.k].nome}</b><br><span class="nota">${r.pr ? r.pr + (r.pr === 1 ? ' giocatore' : ' giocatori') : 'nessuno ancora'}</span></span>
+      <span class="n">${r.testa.toFixed(1).replace('.', ',')}</span></div>`).join('');
+  }
+  function leggiClassifica() {
+    if (!Rete.attiva) return;
+    Rete.jsonp({ action: 'classifica' }).then(d => { if (d && d.case) disegnaClassifica(d); }).catch(() => {});
+  }
+  function proponiNick() {
+    const nomi = ['Gelso', 'Airone', 'Mulino', 'Lanterna', 'Castagno', 'Filanda', 'Campanile', 'Brughiera', 'Torchio', 'Tabarro', 'Barchetta', 'Ponte'];
+    const agg = ['Lesto', 'Tenace', 'Arguto', 'Quieto', 'Audace', 'Saggio', 'Leale', 'Svelto', 'Gentile', 'Accorto'];
+    const n = new Uint32Array(3);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(n); else for (let i = 0; i < 3; i++) n[i] = Math.floor(Math.random() * 4294967296);
+    S.nick = pulisciNick((nomi[n[0] % nomi.length] + agg[n[1] % agg.length]).slice(0, 12) + (10 + n[2] % 90)); salva();
+    $('#nick').value = S.nick; aggiornaFirma();
+  }
+  /* «Ne ho già uno»: riprendere il codice personale scritto su un'etichetta */
+  function codicePersonale() {
+    const d = Modale.apri(`<h2>Codice personale</h2>
+      <p>Il gioco non salva nulla su questo dispositivo: se ricarichi la pagina riparte da zero. Il codice personale è la tua firma di autore: riscrivendolo ritrovi le tue stanze, da qualsiasi dispositivo.</p>
+      <div class="codice-grande" style="margin:14px 0 8px">${codiceLeggibile(S.codice)}</div>
+      <p class="nota">Ricopialo sull'etichetta o sul diario. Non dirlo ai compagni: chi lo conosce può cambiare le tue stanze.</p>
+      <h3 style="margin-top:18px">Ne hai già uno?</h3>
+      <div class="campo" style="margin-top:6px"><input id="cp-campo" maxlength="13" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABC-DEF-GHJ" aria-label="Il codice che avevi">
+        <button class="btn" id="cp-ok">Usa questo codice</button></div><div id="cp-esito" aria-live="polite"></div>
+      <div class="riga-btn"><button class="btn piano" id="cp-copia">${ic('copia')}<span>Copia il codice</span></button><button class="btn primo" data-chiudi>Chiudi</button></div>`);
+    const campo = d.querySelector('#cp-campo'), ok = d.querySelector('#cp-ok'), esito = d.querySelector('#cp-esito');
+    d.querySelector('#cp-copia').onclick = () => copia(codiceLeggibile(S.codice), 'Codice personale copiato');
+    const di = (testo, tipo) => { esito.innerHTML = `<p class="riquadro ${tipo || ''}" style="margin-top:12px">${testo}</p>`; };
+    const adotta = (c, messaggio) => { S.codice = c; S.ritrovato = true; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, 5000); };
+    const usa = () => {
+      const c = codiceValido(campo.value);
+      if (!c) return di('Questo codice non torna. Sono 9 fra lettere maiuscole e cifre, senza 0, 1, I, L e O: ricontrolla come l\'hai scritto.', 'ambra');
+      if (c === S.codice) return di('È già il codice che stai usando.', 'lago');
+      if (!Rete.attiva) return adotta(c, 'Codice ripreso. In modalità prova vale solo finché la pagina resta aperta.');
+      ok.disabled = true; di('Cerco le tue stanze…', 'lago');
+      Rete.jsonp({ action: 'autore', codice: c }, 15000).then(x => {
+        ok.disabled = false;
+        if (!x || !x.ok || !Array.isArray(x.stanze)) return di('L\'archivio non riconosce questo codice. Ricontrolla come l\'hai scritto e, se il problema resta, avvisa il docente.', 'ambra');
+        const ultima = x.stanze.slice().sort((a, b) => (+b.salvato || 0) - (+a.salvato || 0))[0];
+        if (ultima) { if (!S.nick) S.nick = pulisciNick(ultima.nick); if (!S.casa && CASATE[ultima.casa]) S.casa = ultima.casa; }
+        const n = x.stanze.length;
+        adotta(c, n ? (n === 1 ? 'Codice ripreso: 1 stanza ritrovata, è in Le mie stanze.' : `Codice ripreso: ${n} stanze ritrovate, sono in Le mie stanze.`)
+          : 'Codice ripreso. Con questo codice non c\'è ancora nessuna stanza.');
+      }).catch(() => { ok.disabled = false; di('Archivio non raggiungibile: controlla la rete e riprova.', 'ambra'); });
+    };
+    ok.onclick = usa;
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') usa(); });
+    campo.addEventListener('input', () => { campo.value = campo.value.toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 13); });
+  }
+  function avvia() {
+    $('#scelta-casate').addEventListener('click', e => {
+      const b = e.target.closest('[data-casa]'); if (!b) return;
+      S.casa = b.dataset.casa; salva(); aggiorna();
+    });
+    $('#nick').addEventListener('input', e => { const v = pulisciNick(e.target.value); if (v !== e.target.value) e.target.value = v; S.nick = v; salva(); aggiornaFirma(); });
+    $('#b-nick').addEventListener('click', proponiNick);
+    $('#b-codice').addEventListener('click', codicePersonale);
+    disegnaClassifica(null);
+    document.addEventListener('schermo', e => { if (e.detail === 'menu') { aggiorna(); leggiClassifica(); } });
+    aggiorna();
+  }
+  return { avvia, aggiorna, codicePersonale, disegnaClassifica };
+})();
+
+/* =====================================================================
+   AREA DOCENTE — chiave scritta a mano, tenuta solo in memoria finché la pagina resta aperta; «Esci» la dimentica.
+   Con ?docente=1 (il link della mail di avviso) l'app si apre direttamente qui, sulla richiesta della chiave.
+   La coda vera (approva, rimanda, nascondi) e la rubrica si aggiungono in questa schermata.
+   ===================================================================== */
+const Docente = (() => {
+  let chiave = '', ultima = null;
+  const corpo = () => $('#docente-corpo');
+  const motivo = d => {
+    if (!d) return 'Risposta vuota dall\'archivio: riprova.';
+    if (d.errore === 'chiave') return 'Chiave sbagliata.' + (d.rimasti ? ` Ancora ${+d.rimasti} ${+d.rimasti === 1 ? 'tentativo' : 'tentativi'}, poi l'area si chiude per qualche minuto.` : '');
+    if (d.errore === 'bloccato') return `Troppe chiavi sbagliate: l'area docente è chiusa per ${Math.max(1, Math.ceil((+d.attesa || 60) / 60))} minuti. Si riapre subito dal Foglio, menu Promessi Sposi Escape Room → Sblocca area docente.`;
+    if (d.errore === 'chiave-debole') return `Nello script la chiave è ancora quella di esempio o è troppo corta: scegline una di almeno ${+d.minimo || 12} caratteri in CHIAVE_DOCENTE e pubblica una nuova versione.`;
+    return 'L\'archivio ha risposto con un errore: ' + esc(d.errore || 'sconosciuto') + '.';
+  };
+  function senzaArchivio() {
+    corpo().innerHTML = `<div class="docente-box filetto pannello">
+      <h2>Area docente</h2>
+      <p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> Senza l'Apps Script non arrivano stanze da approvare.</p>
+      <p>Per collegarlo: incolla <b>promessisposi.gs</b> in un Foglio Google (Estensioni → Apps Script), cambia <b>CHIAVE_DOCENTE</b>, distribuisci come app web (Esegui come: Me · Accesso: Chiunque) e copia l'indirizzo che finisce con <b>/exec</b> in <b>CONFIG.URL_SCRIPT</b>.</p>
+    </div>`;
+  }
+  function chiedi(errore) {
+    corpo().innerHTML = `<form class="docente-box filetto pannello" id="do-form" autocomplete="off">
+      <h2>Area docente</h2>
+      <p>Scrivi la chiave impostata nell'Apps Script. Resta in memoria finché la pagina è aperta: non viene salvata.</p>
+      <div class="campo"><input id="do-chiave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chiave del docente"><button class="btn primo" id="do-entra" type="submit">Entra</button></div>
+      ${errore ? `<p class="riquadro ambra" role="alert">${errore}</p>` : ''}
+    </form>`;
+    const campo = $('#do-chiave');
+    $('#do-form').addEventListener('submit', e => { e.preventDefault(); const k = campo.value.trim(); if (k) { chiave = k; carica(); } });
+    setTimeout(() => campo.focus(), 0);
+  }
+  function carica() {
+    corpo().innerHTML = '<div class="docente-box filetto pannello"><h2>Area docente</h2><p class="riquadro lago">Controllo la chiave e carico le stanze…</p></div>';
+    Rete.jsonp({ action: 'coda', chiave }, 20000).then(d => {
+      if (!d || !d.ok) { chiave = ''; return chiedi(motivo(d)); }
+      ultima = d; disegna();
+    }).catch(() => {
+      corpo().innerHTML = `<div class="docente-box filetto pannello"><h2>Area docente</h2><p class="riquadro ambra">Archivio non raggiungibile. Controlla la rete e l'indirizzo in CONFIG.URL_SCRIPT.</p>
+        <div class="riga-btn"><button class="btn primo" id="do-riprova">Riprova</button></div></div>`;
+      $('#do-riprova').onclick = carica;
+    });
+  }
+  function disegna() {
+    const stanze = Array.isArray(ultima.stanze) ? ultima.stanze : [];
+    const attesa = stanze.filter(s => s.stato === 'attesa').length, bacheca = stanze.filter(s => s.stato === 'approvato').length;
+    const sbagliati = +ultima.sbagliati || 0;
+    corpo().innerHTML = `<div class="docente-box filetto pannello">
+      <h2>Area docente</h2>
+      ${sbagliati ? `<p class="riquadro ambra">Oggi qualcuno ha provato ${sbagliati} ${sbagliati === 1 ? 'volta' : 'volte'} a entrare con una chiave sbagliata.</p>` : ''}
+      <p class="riquadro oliva"><b>Chiave accettata.</b> Stanze da approvare: ${attesa} · in bacheca: ${bacheca}.</p>
+      <div class="riga-btn"><button class="btn" id="do-ricarica">Ricarica</button><button class="btn piano" id="do-esci">${ic('esci')}<span>Esci dall'area docente</span></button></div>
+    </div>`;
+    $('#do-ricarica').onclick = carica;
+    $('#do-esci').onclick = esci;
+  }
+  function esci() { chiave = ''; ultima = null; mostra('menu'); avviso('Uscito: la chiave è stata dimenticata'); }
+  function apri() {
+    if (!Rete.attiva) return senzaArchivio();
+    if (!chiave) return chiedi();
+    carica();
+  }
+  document.addEventListener('schermo', e => { if (e.detail === 'docente') apri(); });
+  return { apri, esci };
+})();
+
+/* =====================================================================
+   AVVIO
+   ===================================================================== */
+(function avvio() {
+  if (CONFIG.CREDITO) { const c = $('#credito-avvio'); c.textContent = CONFIG.CREDITO; c.hidden = false; }
+  $$('[data-prova]').forEach(el => { el.hidden = Rete.attiva; });
+  Menu.avvia();
+  // ogni pulsante con data-vai porta alla sua schermata
+  document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
+  $('#b-entra').addEventListener('click', () => mostra('menu'));
+  if (PARAMETRI.get('docente') === '1') mostra('docente');
+  else $('#b-entra').focus({ preventScroll: true });
+})();
 </script>
 </body>
 </html>

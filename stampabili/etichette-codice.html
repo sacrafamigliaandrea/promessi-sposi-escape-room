@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promessi Sposi Escape Room · Etichette per il codice personale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Cormorant+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* PROMESSI SPOSI ESCAPE ROOM — foglio A4 da stampare e ritagliare: 12 etichette su cui ogni studente ricopia a mano il proprio
+   codice personale (quello che il gioco mostra nel menu e al primo salvataggio della bozza, tre gruppi di tre caratteri).
+   Copiato da Houses Dash (Geometry_Dush/stampabili): cambiano solo nome, colori (inchiostro e filetto delle tavole) e testi.
+   Tutto in millimetri: il foglio stampato al 100% ha etichette da 97 × 46,8 mm (2 colonne × 6 righe).
+   Per cambiare quante ne stanno in un foglio bastano --colonne e --righe, ma caselle e caratteri non si
+   adattano da soli: vanno ritoccati qui sotto (--casella, --casella-alta, --marchio, --testo). Con 3 colonne × 8
+   righe, cioè 24 etichette da 64,7 × 35,1 mm, andavano bene 6.1mm, 9.6mm, 8.5pt e 6pt.
+   Per averne un PDF pronto da stampare, con Chrome:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer \
+        --print-to-pdf=stampabili/etichette-codice.pdf stampabili/etichette-codice.html                       */
+:root{
+  --blu:#5A3B1E; --inchiostro:#3A2412; --grigio:#6B5038; --taglio:#A08A6C;
+  --colonne:2; --righe:6; --margine:8mm;
+  --casella:8.6mm; --casella-alta:13.5mm; --marchio:11.5pt; --testo:8.4pt;
+}
+@page{size:A4 portrait;margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--inchiostro);background:#E9DFC9;}
+
+/* barra visibile solo a schermo */
+.barra{max-width:210mm;margin:16px auto 0;padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px;line-height:1.4;}
+.barra b{font-family:'Cormorant SC',Georgia,serif;font-weight:700;font-size:18px;color:var(--blu);}
+.barra button{flex:none;font:700 15px 'Atkinson Hyperlegible',sans-serif;color:#fff;background:var(--blu);border:0;border-radius:10px;padding:10px 20px;cursor:pointer;}
+.barra button:focus-visible{outline:3px solid #2F5D78;outline-offset:2px;}
+
+.foglio{position:relative;width:210mm;height:297mm;margin:14px auto 24px;padding:var(--margine);background:#fff;box-shadow:0 2px 18px rgba(58,36,18,.18);overflow:hidden;}
+/* riga per chi stampa, nel margine alto: si butta con il ritaglio */
+.per-chi-stampa{position:absolute;left:var(--margine);right:var(--margine);top:0;height:var(--margine);padding-top:1.6mm;display:flex;align-items:center;justify-content:space-between;font-size:6pt;color:var(--grigio);}
+.griglia{width:100%;height:100%;display:grid;grid-template-columns:repeat(var(--colonne),1fr);grid-template-rows:repeat(var(--righe),1fr);border-top:.2mm dashed var(--taglio);border-left:.2mm dashed var(--taglio);}
+
+.etichetta{min-width:0;min-height:0;overflow:hidden;padding:4mm 4.2mm 3.6mm;border-right:.2mm dashed var(--taglio);border-bottom:.2mm dashed var(--taglio);display:flex;flex-direction:column;justify-content:space-between;}
+.testa{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;white-space:nowrap;}
+.marchio{font-family:'Cormorant SC',Georgia,serif;font-weight:700;font-size:var(--marchio);letter-spacing:.03em;color:var(--blu);}
+.cosa{font-family:'Atkinson Hyperlegible',sans-serif;font-weight:700;font-size:calc(var(--testo) * .98);letter-spacing:.05em;text-transform:uppercase;}
+/* nove caselle in tre gruppi, come il codice sullo schermo: ABC-DEF-GHJ */
+.caselle{display:flex;align-items:center;justify-content:center;}
+.gruppo{display:flex;}
+.casella{width:var(--casella);height:var(--casella-alta);border:.35mm solid var(--blu);margin-left:-.35mm;}
+.gruppo .casella:first-child{margin-left:0;border-radius:1.4mm 0 0 1.4mm;}
+.gruppo .casella:last-child{border-radius:0 1.4mm 1.4mm 0;}
+.trattino{width:2.4mm;height:.6mm;margin:0 1.2mm;background:var(--blu);}
+.note{font-size:var(--testo);line-height:1.36;}
+.note b{font-weight:700;}
+.piede{display:flex;justify-content:space-between;gap:3mm;}
+.piede span:last-child{color:var(--grigio);}
+
+@media print{
+  body{background:none;}
+  .barra{display:none;}
+  .foglio{margin:0;box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="barra">
+  <p><b>Promessi Sposi Escape Room</b> · etichette per il codice personale, <span id="quante"></span> per foglio. Nella finestra di stampa: formato A4, scala 100%, margini «nessuno».</p>
+  <button type="button" id="stampa">Stampa</button>
+</div>
+
+<main class="foglio">
+  <p class="per-chi-stampa"><span>Promessi Sposi Escape Room · etichette per il codice personale</span><span>Stampa al 100%, senza «adatta alla pagina». Taglia lungo il tratteggio.</span></p>
+  <div class="griglia" id="griglia"></div>
+</main>
+
+<template id="modello">
+  <section class="etichetta">
+    <div class="testa"><span class="marchio">Promessi Sposi Escape Room</span><span class="cosa">Codice personale</span></div>
+    <div class="caselle" aria-hidden="true">
+      <div class="gruppo"><i class="casella"></i><i class="casella"></i><i class="casella"></i></div><i class="trattino"></i>
+      <div class="gruppo"><i class="casella"></i><i class="casella"></i><i class="casella"></i></div><i class="trattino"></i>
+      <div class="gruppo"><i class="casella"></i><i class="casella"></i><i class="casella"></i></div>
+    </div>
+    <div class="note">
+      <p><b>Lettere maiuscole e cifre.</b> Mai 0, 1, I, L, O.</p>
+      <p>Per ritrovare le tue stanze: «Ne ho già uno».</p>
+      <p class="piede"><span>Non dirlo ai compagni.</span><span>promessi-sposi-escape-room.vercel.app</span></p>
+    </div>
+  </section>
+</template>
+
+<script>
+/* Le etichette sono tutte uguali: il modello è scritto una volta e ripetuto colonne × righe (vedi :root). */
+(() => {
+  const stile = getComputedStyle(document.documentElement);
+  const quante = (+stile.getPropertyValue('--colonne') || 3) * (+stile.getPropertyValue('--righe') || 8);
+  const griglia = document.getElementById('griglia'), modello = document.getElementById('modello');
+  for (let i = 0; i < quante; i++) griglia.appendChild(modello.content.cloneNode(true));
+  document.getElementById('quante').textContent = quante;
+  document.getElementById('stampa').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>
