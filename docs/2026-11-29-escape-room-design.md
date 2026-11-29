@@ -62,7 +62,7 @@ Dal `CLAUDE.md` globale e dalla skill `meccaniche-di-gioco`; valgono tutti.
   si incorporano. Pubblicazione GitHub (`sacrafamigliaandrea`) → Vercel.
 - **Interfaccia.** Mai emoji Unicode (icone SVG, CSS o badge di testo). Mai rosso: errori e avvisi in ambra.
   Ottimizzata per il 22"; utilizzabile su iPad in orizzontale.
-- **Studenti sotto i 14 anni.** Nessun dato personale: nickname di fantasia e Casata. Nessuna IA.
+- **Studenti sotto i 14 anni.** Nessun dato personale: nickname di fantasia. Nessuna IA.
 - **Dispositivi condivisi.** Il gioco non scrive nulla sul dispositivo: niente `localStorage`, `sessionStorage`,
   cookie. Chi si siede dopo non trova niente di chi c'era prima.
 - **Gioco.** Una sola meccanica. Aiuti solo su richiesta, graduati, a costo dichiarato. Nessun timer nel
@@ -225,23 +225,17 @@ Tutte risposte a scelta, come il campo `deb` di Houses Dash: nessun testo libero
 - **L'autore, prima della versione 2:** che cosa cambio e su quale dato mi baso (6.4, punto 5).
 - **In classe:** domande per la discussione finale, nell'Area docente → Rubrica.
 
-### 6.7 Punti e classifica delle Casate
+### 6.7 Niente punti, niente Casate [A]
 
-Come in Houses Dash: un solo tipo di punti, per la Casata; classifica **a testa** (punti divisi per i giocatori
-entrati in gioco oggi), ex aequo a parità, azzeramento a mezzanotte, nessuna classifica dei singoli.
-Do per confermate le quattro Casate (aquila, cero, tasso, quercia). [C]
+Decisione di Andrea (29/11/2026): l'app non ha Casate, punti né classifiche. La motivazione viene dal costruire
+una stanza che i compagni giocano davvero e dai dati che tornano all'autore. Restano:
 
-| Voce | Punti |
-|---|---|
-| Serratura aperta senza farsi rivelare la soluzione | 1 (fino a 9 per stanza) |
-| Uscita dalla stanza | 1 |
-| Parere lasciato all'autore | 2 |
-| Propria stanza approvata | 40 |
-| Versione 2 approvata | 20 |
-| Previsione di difficoltà centrata (almeno 5 uscite, e almeno metà di chi è entrato) | 30 |
-
-Le spinte non costano punti ma vengono contate e mostrate. La soluzione rivelata costa il punto di quella
-serratura: costo dichiarato, mai blocco.
+- **firma della stanza:** un nickname di fantasia;
+- **taratura riuscita:** quando la previsione di difficoltà è centrata (almeno 5 uscite, almeno metà di chi è
+  entrato è uscito, aiuti medi nella fascia dichiarata) la scheda della stanza porta il badge di testo «Taratura
+  riuscita», in bacheca e in «Le mie stanze»;
+- **per chi gioca:** il riepilogo della stanza (serrature aperte, spinte, soluzioni) e, in «Le mie stanze», le
+  stanze aperte in questa sessione. Le spinte e le soluzioni sono contate e mostrate, senza costo in punti.
 
 ### 6.8 Il gate di `RIGIOCABILITA.md` §0
 
@@ -314,8 +308,7 @@ Bozzetti indicativi per il 22" (1920 × 1080). Su iPad il pannello del testo div
  [Approva]   [Rimanda: tocca i riquadri da rivedere + nota]   [Nascondi]
 ```
 
-Altre schermate, sul calco di Houses Dash: avvio, menu (Casata, nickname, codice personale, classifica di
-oggi), bacheca per capitolo, «Le mie stanze» con i Dati, Area docente → Rubrica.
+Altre schermate, sul calco di Houses Dash: avvio, menu (nickname, codice personale), bacheca per capitolo, «Le mie stanze» con i Dati, Area docente → Rubrica.
 
 **Aspetto: pergamena, come le illustrazioni.** [A] Nessun colore di portale: né il verde `#1B6D3F` né il blu
 `#123E90`. L'app ha una veste propria, come Houses Dash, e deve sembrare la continuazione delle tavole:
@@ -355,8 +348,7 @@ su un portale è fuori da questo progetto. Credito della schermata iniziale in `
 File `promessisposi.gs`, derivato da `housesdash.gs`: si tengono nomi, protocollo e difese.
 
 **Si eredita quasi uguale:** `doGet` con `action`, `risposta_` (JSON o JSONP), `foglio_`, `righe_`,
-`conBlocco_`, cache; classifica (`presente`, `punti`, `classifica`, `azzera`); codice personale (`autore`,
-`ritira`, `aidDi_`, `cyrb53`); area docente (`docente_` con chiave di almeno 12 caratteri, 10 tentativi in
+`conBlocco_`, cache; codice personale (`autore`, `aidDi_`, `cyrb53`); area docente (`docente_` con chiave di almeno 12 caratteri, 10 tentativi in
 10 minuti, confronto a tempo costante, `sbloccaAreaDocente`); avvisi via mail raggruppati (`attivaAvvisi`,
 `controllaAvvisi`, `disattivaAvvisi`); `MODERAZIONE = true`.
 
@@ -364,7 +356,7 @@ File `promessisposi.gs`, derivato da `housesdash.gs`: si tengono nomi, protocoll
 
 | Punto | Che cosa cambia |
 |---|---|
-| Foglio `Stanze` (era `Livelli`) | Colonne: `chiave, sid, v, stato, aid, nick, casa, cap, titolo, diff, dati, scia, deb, creato, giocate, uscite, aiuti, f, g, d, riquadri, crediti, nota`. `riquadri` = per ognuno dei 9: aperture, errori, spinte, soluzioni, voti «più riuscito». |
+| Foglio `Stanze` (era `Livelli`) | Colonne: `chiave, sid, v, stato, aid, nick, cap, titolo, diff, dati, scia, deb, creato, giocate, uscite, aiuti, f, g, d, riquadri, crediti, nota`. `riquadri` = per ognuno dei 9: aperture, errori, spinte, soluzioni, voti «più riuscito». |
 | Stati | `bozza` (nuovo), `attesa`, `rivedere` (nuovo), `approvato`, `nascosto`. |
 | **Bozze sul server** (nuovo) | Costruire una stanza richiede più di una lezione e il dispositivo non ricorda nulla. L'officina salva la bozza nel foglio (azione `bozza`, in JSONP per avere la conferma) quando si lascia un riquadro e a intervalli. La bozza è visibile solo a chi ha il codice personale. Nessun controllo di forma sulle bozze, solo dimensione e caratteri. |
 | **Rimanda con nota** (nuovo) | `modera` accetta `stato=rivedere` con i riquadri da rivedere (9 bit) e una nota del docente (massimo 200 caratteri). L'autore la legge in «Le mie stanze», corregge e rinvia. |
@@ -412,14 +404,13 @@ collaudo, ma nulla viene salvato né pubblicato, e l'officina lo dice con un riq
 
 ## 10. Dati raccolti e identità
 
-Come Houses Dash: nickname di fantasia, Casata, conteggi aggregati per stanza. L'autore si riconosce dal
+Come Houses Dash: nickname di fantasia, conteggi aggregati per stanza. L'autore si riconosce dal
 **codice personale** di 9 caratteri (8 a caso più 1 di controllo, senza 0 1 I L O); nel foglio c'è solo il
 derivato. Etichette da stampare in `stampabili/`.
 
 Differenza che conta: qui il codice serve **dal primo salvataggio della bozza**, non solo alla pubblicazione.
 Chi lo perde, perde la bozza. Il gioco lo mostra in grande al primo salvataggio e chiede di segnarlo.
-Chi lavora in coppia usa un codice solo e firma la stanza con un nickname e una Casata: i punti dell'autore
-vanno a quella. [C]
+Chi lavora in coppia usa un codice solo e firma la stanza con un nickname. [C]
 
 Nessuna distinzione per classe, come in Houses Dash: una bacheca e una coda per tutti, raggruppate per
 capitolo. È una domanda aperta (vedi 18): separare le classi dopo vorrebbe dire rimettere mano a un foglio
@@ -458,7 +449,7 @@ README.md             istruzioni e soluzioni tecniche riusabili
 ## 12. Leve didattiche (`CONFIG`, in testa a `index.html`)
 
 Capitoli aperti · tetto di indizi per stanza · limite per tipo di serratura · lunghezze dei testi · fasce di
-difficoltà · giocate minime prima di leggere i dati · punti · testo al giocatore · tolleranza della
+difficoltà · giocate minime prima di leggere i dati · testo al giocatore · tolleranza della
 serratura «punto» · raggio dei punti toccabili · intervallo di salvataggio della bozza · stanze per autore ·
 titolo dell'app e credito della schermata iniziale. Quelle che toccano il controllo a monte valgono anche per
 lo script: dopo averle cambiate, `sincronizza-script.js` e Nuova versione.
@@ -510,11 +501,11 @@ Regola della skill: prima il ciclo di gioco di un riquadro in bianco e nero con 
 ## 17. Scelte mie, da confermare
 
 1. Titolo «Promessi Sposi Escape Room» (scelto da Andrea il 29/11/2026).
-2. Casate e classifica a testa come in Houses Dash.
+2. ~~Casate e classifica~~: tolte da Andrea il 29/11/2026.
 3. Bozze salvate sul server; codice personale necessario dal primo salvataggio.
 4. Nuovo stato «rivedere» con nota del docente.
 5. Vincolo: massimo 18 indizi per stanza, nessun tipo di serratura più di 3 volte.
-6. Punti: 1 per serratura aperta senza soluzione, 1 per l'uscita; il resto come Houses Dash.
+6. ~~Punti~~: tolti da Andrea il 29/11/2026; resta il badge «Taratura riuscita».
 7. Debrief a scelte, nessun testo libero oltre alla stanza.
 8. Agganci vignetta → testo preparati da me, con pagina di controllo.
 9. Badge «Fedele al testo» per chi dichiara il passo in tutti i riquadri.
@@ -522,7 +513,7 @@ Regola della skill: prima il ciclo di gioco di un riquadro in bianco e nero con 
 11. Nessuna compressione dei dati della stanza.
 12. La didascalia resta dentro la vignetta ritagliata.
 13. Capitolo aperto = tavola e testo congelati; ogni stanza ricorda la revisione del capitolo.
-14. Una stanza ha una firma sola (un nickname, una Casata), anche se costruita in coppia.
+14. Una stanza ha una firma sola (un nickname), anche se costruita in coppia.
 15. La media degli aiuti si calcola su chi esce; il premio per la previsione centrata chiede almeno 5 uscite
     e che sia uscita almeno metà di chi è entrato.
 16. Serratura «parola»: fino a 16 lettere, anche nomi di più parole; spazi, apostrofi e trattini non contano.

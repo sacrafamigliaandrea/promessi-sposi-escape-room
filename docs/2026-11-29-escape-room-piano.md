@@ -25,7 +25,7 @@ copiano nomi, protocollo e difese è `~/Documents/ClaudeCode/Geometry_Dush/` (`R
 - Colori di base: carta `#F4E8D0`, carta chiara `#FAF1DC`, sabbia `#C8B79A`, filetto `#82623E`, inchiostro `#3A2412`.
 - Ottimizzata per 1920 × 1080 (monitor da 22"); utilizzabile su iPad in orizzontale. Solo Pointer Events, `touch-action` sulle aree di tocco, `100dvh`.
 - Il gioco non scrive nulla sul dispositivo: niente `localStorage`, `sessionStorage`, cookie, IndexedDB.
-- Nessun dato personale: nickname di fantasia e Casata (`aquila`, `cero`, `tasso`, `quercia`). Nessuna IA.
+- Nessun dato personale: nickname di fantasia. Nessuna IA. **Niente Casate, punti né classifiche** (decisione di Andrea, 29/11/2026): al loro posto il badge «Taratura riuscita» sulla scheda della stanza.
 - Testo degli studenti scritto nella pagina solo con `textContent`, mai come HTML.
 - Nessun timer nel punteggio, nessuno «streak», nessuna ricompensa casuale, nessuna classifica dei singoli.
 - Apps Script: scritture con pixel GET, letture e invii in JSONP; mai `|` nelle query (separatore `~`); colonne di testo in formato `@`; «Esegui come Me», accesso «Chiunque», Nuova versione a ogni modifica.
@@ -599,6 +599,22 @@ git commit -m "Interfaccia di base in stile pergamena, rete, server di prova"
 
 ---
 
+### Task 8b: Togliere Casate, punti e classifica
+
+Decisione di Andrea (29/11/2026). Toglie quanto ereditato da Houses Dash e già costruito nei Task 6–8.
+
+**Files:**
+- Modify: `promessisposi.gs`, `strumenti/prova-apps-script.js`, `strumenti/apps-script-finto.js` se serve, `strumenti/sincronizza-script.js` se serve, `index.html`, `docs` no
+
+**Interfaces:**
+- Produces: script senza `presente`, `punti`, `classifica`, `azzera`, `ritira`, foglio `Partite`, costanti `CASE`, `MAX_PUNTI`, `AZZERA_OGNI_NOTTE`; foglio `Stanze` senza le colonne `casa` e `crediti` (le altre restano nell'ordine attuale); parametro `casa` ignorato da `bozza` e `invia`; `stanze` e `autore` portano `tarata: previsioneCentrata(riga)`; la mail di avviso senza Casata. Interfaccia senza scelta della Casata, senza classifica, `S` senza `casa` e `puntiOggi`.
+
+- [ ] **Step 1: Prove** — in `prova-apps-script.js` togliere le prove di classifica, azzeramento e premi; aggiungere: `t('azioni tolte', ['presente','punti','classifica','azzera','ritira'].every(a => g.json({ action: a }).servizio === 'Promessi Sposi Escape Room'))` (un'azione sconosciuta dà la risposta di base), `t('colonne senza casa e crediti', !INTESTAZIONI.includes('casa') && !INTESTAZIONI.includes('crediti'))`, `t('tarata in bacheca', stanzaPortataA({ giocate: 8, uscite: 6, aiuti: 30, diff: 'media' }).tarata === true)`, `t('mail senza Casata', !/casat/i.test(mailDopoTreInvii()[0].body))`.
+- [ ] **Step 2: Lanciarle e vederle fallire.**
+- [ ] **Step 3: Togliere dallo script e dall'interfaccia** quanto elencato in Interfaces; menu con nickname, codice personale, collegamenti, area docente.
+- [ ] **Step 4: Verificare** — `node strumenti/prova-regole.js`, `node strumenti/sincronizza-script.js --controlla`, `node strumenti/prova-apps-script.js`, `node strumenti/prova-capitoli.js`; nel browser: menu senza Casate e classifica a 1920×1080 e 1024×768, console senza errori.
+- [ ] **Step 5: Commit** — `git commit -m "Via Casate, punti e classifica"`
+
 ### Task 9: Motore di gioco e stanza d'esempio
 
 **Files:**
@@ -614,7 +630,7 @@ git commit -m "Interfaccia di base in stile pergamena, rete, server di prova"
   - `prova(p, risposta) → { ok: boolean }` (se ok apre il riquadro successivo; la nona apre l'uscita)
   - `aiuto(p) → { livello: 1 | 2 | 3, testo: string | null }` (1 e 2 = spinte dell'autore, 3 = soluzione: apre il riquadro)
   - `rivedi(p, k)` (torna a un riquadro già aperto senza cambiare `attivo`)
-  - `riepilogo(p) → { aperte, spinte, soluzioni, puntiCasata }` (1 punto per serratura aperta senza soluzione, 1 per l'uscita)
+  - `riepilogo(p) → { aperte, spinte, soluzioni, errori }` (nessun punteggio)
 - `STANZA_ESEMPIO` sul capitolo I, scritta e verificata sul testo, valida per `problemiStanza`; usa tutti e quattro i tipi di serratura.
 
 - [ ] **Step 1: Scrivere `strumenti/prova-gioco.js`**
@@ -633,7 +649,7 @@ t('indizio di un riquadro non ancora aperto', G.tocca(p, stanza.r[5].i[0].x, sta
 G.rivedi(p, 0); t('rivedere non cambia il riquadro attivo', p.attivo === 2);
 apriTutte(p);
 t('uscita', p.fine && p.aperti === 9);
-t('punti: 8 serrature senza soluzione + uscita', G.riepilogo(p).puntiCasata === 9);
+t('riepilogo: 9 aperte, 1 soluzione, 2 spinte', (r => r.aperte === 9 && r.soluzioni === 1 && r.spinte === 2)(G.riepilogo(p)));
 t('stanza d’esempio valida', R.problemiStanza(STANZA_ESEMPIO).length === 0);
 t('carta trovata nel taccuino', G.carteTrovate(p).includes(cartaDelPrimoIndizioConCarta(stanza)));
 t('stanza d’esempio sul capitolo I con i 5 tipi', STANZA_ESEMPIO.cap === 1 && new Set(STANZA_ESEMPIO.r.map(q => q.s.t)).size === 5);
@@ -683,44 +699,38 @@ git commit -m "Motore di gioco, schermata del riquadro, stanza d'esempio sul cap
 
 ---
 
-### Task 10: Bacheca, giocata completa, debrief, Casate
+### Task 10: Bacheca, giocata completa, debrief
 
 **Files:**
 - Modify: `index.html` (schermate `bacheca`, `gioco`, `menu`)
 
 **Interfaces:**
-- Consumes: `Rete` (Task 8), azioni `stanze`, `stanza`, `entra`, `passo`, `uscita`, `voto`, `presente`, `punti`, `classifica` (Task 6, 7), blocco `GIOCO` (Task 9).
+- Consumes: `Rete` (Task 8), azioni `stanze`, `stanza`, `entra`, `passo`, `uscita`, `voto` (Task 6, 7), blocco `GIOCO` (Task 9).
 
 - [ ] **Step 1: Bacheca**
 
 Stanze raggruppate per capitolo (solo capitoli in `CONFIG.CAPITOLI_APERTI`, predefinito: tutti i
-disponibili), scheda con lo scenario di copertina, protagonista, missione, titolo, nickname, Casata, difficoltà dichiarata, badge «Fedele al testo», giocate.
-La stanza d'esempio è sempre in testa al capitolo I. Senza Casata e nickname non si entra in una stanza.
+disponibili), scheda con lo scenario di copertina, protagonista, missione, titolo, nickname, difficoltà dichiarata, badge «Fedele al testo» e «Taratura riuscita», giocate.
+La stanza d'esempio è sempre in testa al capitolo I. Senza nickname non si entra in una stanza.
 
 - [ ] **Step 2: Giocata collegata all'archivio**
 
-All'ingresso `entra` e `presente`; a ogni serratura aperta `passo` con errori, spinte e soluzioni di quel
+All'ingresso `entra`; a ogni serratura aperta `passo` con errori, spinte e soluzioni di quel
 riquadro; all'uscita `uscita`, poi debrief (le due domande a scelta della sezione 6.6 del design), parere
-(più facile · giusta · più difficile) e riquadro più riuscito → un solo `voto`. Punti di oggi in `S.puntiOggi`,
-inviati con `punti` (il server tiene il massimo). La stanza d'esempio non manda nulla all'archivio, ma dà punti. Una stanza giocata dal suo autore (codice personale inserito) non manda dati all'archivio: falserebbe i numeri che gli tornano.
-
-- [ ] **Step 3: Classifica a testa**
-
-Come Houses Dash: punti della Casata diviso presenti, ex aequo a parità, intestazione «a testa», nessun
-nome di singoli.
+(più facile · giusta · più difficile) e riquadro più riuscito → un solo `voto`. La stanza d'esempio non manda nulla all'archivio. Una stanza giocata dal suo autore (codice personale inserito) non manda dati all'archivio: falserebbe i numeri che gli tornano.
 
 - [ ] **Step 4: Verificare con il server di prova**
 
 Con `?reset=1`: pubblicare a mano due stanze (chiamate dirette a `/exec`), approvarle, giocarne una per
 intero e abbandonare l'altra al riquadro 3. Nel foglio in memoria (`/exec?action=coda&chiave=prova-chiave-lunga`):
 prima stanza `giocate 1, uscite 1`, aiuti giusti, voto registrato; seconda `giocate 1, uscite 0`, aperture solo
-sui riquadri 1 e 2. Classifica aggiornata a testa.
+sui riquadri 1 e 2.
 
 - [ ] **Step 5: Commit**
 
 ```bash
 git add index.html
-git commit -m "Bacheca per capitolo, giocata registrata per riquadro, debrief, classifica a testa"
+git commit -m "Bacheca per capitolo, giocata registrata per riquadro, debrief"
 ```
 
 ---
@@ -789,7 +799,7 @@ git commit -m "Officina: editor dei riquadri, testo del capitolo, passo, bozza s
 - Modify: `index.html` (schermate `officina`, `mie`)
 
 **Interfaces:**
-- Consumes: blocco `GIOCO` (Task 9), azioni `invia`, `autore`, `ritira` (Task 6, 7), `previsioneCentrata`, `diffDa` (Task 4).
+- Consumes: blocco `GIOCO` (Task 9), azioni `invia`, `autore` (Task 6, 7), `previsioneCentrata`, `diffDa` (Task 4).
 
 - [ ] **Step 1: Collaudo e invio**
 
@@ -811,13 +821,13 @@ Dopo 5 giocate: giocate, uscite, aiuti medi a chi esce, abbandoni per riquadro (
 precedente meno aperture di questo), errori, spinte, soluzioni per riquadro, pareri, riquadro più riuscito,
 previsione dell'inciampo contro il riquadro con più abbandoni ed errori. «Versione 2» chiede che cosa cambio
 (indizi · serratura · spinte · consegna) e su quale dato (errori · aiuti · abbandoni · pareri), poi apre
-l'officina sulla copia con `v + 1`. Premi con `ritira` (`p`, `v`, `t`): 40, 20, 30 punti alla Casata.
+l'officina sulla copia con `v + 1`. Il badge «Taratura riuscita» compare quando `previsioneCentrata` è vera (lo calcola il server in `stanze` e `autore`).
 
 - [ ] **Step 4: Verificare con il server di prova**
 
 Ciclo intero: bozza → collaudo → invio → rimando con nota sul riquadro 5 → correzione → nuovo invio →
 approvazione → 5 giocate (chiamate dirette) → Dati coerenti con le giocate → versione 2 → invio → approvazione;
-i 40 punti arrivano una volta sola anche riscrivendo il codice dopo una ricarica.
+dopo una ricarica, riscrivendo il codice, l'autore ritrova bozze, stanze in bacheca e Dati.
 
 - [ ] **Step 5: Commit**
 
@@ -875,7 +885,7 @@ git commit -m "Area docente: coda leggibile a colpo d'occhio, rimando con nota, 
 
 - [ ] **Step 1: README completo**
 
-Sul calco di quello di Houses Dash: struttura «Progetta e collauda», regole della stanza, punti, schermate,
+Sul calco di quello di Houses Dash: struttura «Progetta e collauda», regole della stanza, schermate,
 collegare l'archivio (passi di installazione dello script, chiave, Nuova versione, avvisi), controllo a monte,
 dati raccolti, «sul dispositivo non resta nulla», codice personale, leve in `CONFIG`, contenuti (come
 aggiungere le tavole 27–38: ritaglio, didascalie e agganci in `CAPITOLI`, `disponibile: true`, prova dei
