@@ -1,8 +1,8 @@
-# Le nove chiavi
+# Promessi Sposi Escape Room
 
 Escape room sui *Promessi Sposi* costruite dagli studenti della Scuola Sacra Famiglia di Orzinuovi: per un
 capitolo letto, la tavola illustrata (9 vignette) diventa una stanza a catena in cui ogni riquadro nasconde gli
-indizi per aprire il successivo. Il docente approva, i compagni giocano. Titolo provvisorio.
+indizi per aprire il successivo. Il docente approva, i compagni giocano.
 
 Progetto e decisioni: [`docs/2026-11-29-escape-room-design.md`](docs/2026-11-29-escape-room-design.md).
 Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-escape-room-piano.md).
@@ -14,7 +14,7 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 | `index.html` | Tutta l'app. |
 | `vignette/NN/K.webp` | Vignetta K (1–9) del capitolo NN, ritagliata dalle tavole. |
 | `testo/NN.js` | Il capitolo NN diviso in capoversi. |
-| `novechiavi.gs` | Apps Script dell'archivio (Foglio Google). Non va online. |
+| `promessisposi.gs` | Apps Script dell'archivio (Foglio Google). Non va online. |
 | `strumenti/` | Ritaglio, preparazione del testo, prove, server di prova. Non vanno online. |
 | `stampabili/` | Etichette per il codice personale, rubrica. Non vanno online. |
 | `docs/` | Design e piano. Non vanno online. |

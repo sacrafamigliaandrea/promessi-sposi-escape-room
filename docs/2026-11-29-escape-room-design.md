@@ -1,7 +1,7 @@
-# Le nove chiavi — documento di design
+# Promessi Sposi Escape Room — documento di design
 
 Escape room sui *Promessi Sposi* costruite dagli studenti, approvate dal docente, giocate dai compagni.
-Data: 29/11/2026 · Stato: **in attesa dell'approvazione di Andrea** · Titolo provvisorio (vedi «Scelte mie»).
+Data: 29/11/2026 · Stato: **approvato da Andrea il 29/11/2026**, con le aggiunte successive (repertorio, carte, protagonista).
 
 Legenda: **[A]** = deciso da Andrea in conversazione · **[C]** = scelta mia, da confermare leggendo ·
 **[M]** = misurato o verificato il 29/11/2026.
@@ -126,7 +126,7 @@ Una sola meccanica: **progettazione sotto vincolo, con collaudo e revisione sui 
 Non vince la stanza più difficile: una stanza è riuscita quando i compagni la aprono chiedendo più o meno
 gli aiuti che l'autore aveva previsto.
 
-| Houses Dash | Le nove chiavi |
+| Houses Dash | Promessi Sposi Escape Room |
 |---|---|
 | Pezzi con un budget | Indizi con un tetto per stanza; serrature con un limite per tipo |
 | Collaudo: l'autore arriva in fondo, la scia viene rigiocata dal server | L'autore apre tutte e 9 le serrature; le sue 9 risposte vengono ricontrollate dal server |
@@ -342,7 +342,7 @@ su un portale è fuori da questo progetto. Credito della schermata iniziale in `
 
 ## 9. Archivio: Foglio Google + Apps Script
 
-File `novechiavi.gs`, derivato da `housesdash.gs`: si tengono nomi, protocollo e difese.
+File `promessisposi.gs`, derivato da `housesdash.gs`: si tengono nomi, protocollo e difese.
 
 **Si eredita quasi uguale:** `doGet` con `action`, `risposta_` (JSON o JSONP), `foglio_`, `righe_`,
 `conBlocco_`, cache; classifica (`presente`, `punti`, `classifica`, `azzera`); codice personale (`autore`,
@@ -386,7 +386,7 @@ A differenza di Houses Dash, qui il server non può sapere se un indizio è gius
 
 Come in Houses Dash: all'invio (ciò che non passa non entra in coda e lo studente legge il motivo),
 all'apertura dell'Area docente, all'approvazione. Le regole di confronto e di forma sono **lo stesso codice**
-nel gioco e nello script: un blocco di `index.html` copiato in `novechiavi.gs` da
+nel gioco e nello script: un blocco di `index.html` copiato in `promessisposi.gs` da
 `strumenti/sincronizza-script.js`, fra due segnaposto.
 
 **Approvare è leggere.** Il docente legge 9 riquadri per stanza. Stima: 10–15 secondi a riquadro, circa due
@@ -419,7 +419,7 @@ già pieno.
 
 ```
 index.html            tutta l'app
-novechiavi.gs         Apps Script (non va online)
+promessisposi.gs         Apps Script (non va online)
 vignette/NN/K.webp    le vignette ritagliate (NN capitolo, K riquadro)
 vignette/NN/t.webp    la tavola intera ridotta, per la mappa
 repertorio/<tavola>/K.webp  personaggi, luoghi, scenari
@@ -499,7 +499,7 @@ Regola della skill: prima il ciclo di gioco di un riquadro in bianco e nero con 
 
 ## 17. Scelte mie, da confermare
 
-1. Titolo provvisorio «Le nove chiavi».
+1. Titolo «Promessi Sposi Escape Room» (scelto da Andrea il 29/11/2026).
 2. Casate e classifica a testa come in Houses Dash.
 3. Bozze salvate sul server; codice personale necessario dal primo salvataggio.
 4. Nuovo stato «rivedere» con nota del docente.

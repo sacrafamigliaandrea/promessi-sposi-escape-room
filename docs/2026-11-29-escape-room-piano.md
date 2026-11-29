@@ -1,4 +1,4 @@
-# Le nove chiavi — piano di costruzione
+# Promessi Sposi Escape Room — piano di costruzione
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -6,7 +6,7 @@
 escape room a 9 riquadri, il docente la approva e i compagni la giocano.
 
 **Architecture:** un solo `index.html` (vanilla JS/CSS) con accanto le cartelle dei contenuti (`vignette/`,
-`testo/`); archivio su Foglio Google con `novechiavi.gs`, derivato da `housesdash.gs`. Le regole che decidono
+`testo/`); archivio su Foglio Google con `promessisposi.gs`, derivato da `housesdash.gs`. Le regole che decidono
 se una stanza è valida e se una serratura si apre stanno in un blocco `REGOLE` di `index.html`, copiato nello
 script da `strumenti/sincronizza-script.js`: gioco e server danno sempre la stessa risposta.
 
@@ -29,7 +29,7 @@ copiano nomi, protocollo e difese è `~/Documents/ClaudeCode/Geometry_Dush/` (`R
 - Testo degli studenti scritto nella pagina solo con `textContent`, mai come HTML.
 - Nessun timer nel punteggio, nessuno «streak», nessuna ricompensa casuale, nessuna classifica dei singoli.
 - Apps Script: scritture con pixel GET, letture e invii in JSONP; mai `|` nelle query (separatore `~`); colonne di testo in formato `@`; «Esegui come Me», accesso «Chiunque», Nuova versione a ogni modifica.
-- La chiave docente vera non compare mai nel repository: in `novechiavi.gs` resta `'cambiami'`.
+- La chiave docente vera non compare mai nel repository: in `promessisposi.gs` resta `'cambiami'`.
 - Decodifica base64 a ciclo, mai `String.fromCharCode.apply`.
 - Testo del romanzo: solo l'edizione 1840 di Wikisource, con credito (CC BY-SA). Il video `promessi_sposi.mp4` non entra nell'app né nel repository.
 - Limiti misurati: richiesta GET allo script ≤ 10.500 caratteri, campo `dati` ≤ 9.000.
@@ -50,7 +50,7 @@ copiano nomi, protocollo e difese è `~/Documents/ClaudeCode/Geometry_Dush/` (`R
 
 ```
 index.html                 tutta l'app; blocchi marcati: CONFIG, CAPITOLI, REGOLE, GIOCO, STANZA-ESEMPIO
-novechiavi.gs              Apps Script (non va online); blocco REGOLE-COPIA generato
+promessisposi.gs              Apps Script (non va online); blocco REGOLE-COPIA generato
 vignette/NN/K.webp         vignetta K (1–9) del capitolo NN (01–38), didascalia compresa
 vignette/NN/t.webp         tavola intera ridotta a 960 px di larghezza
 repertorio/<tavola>/K.webp personaggi, luoghi, scenari (8 tavole, 72 immagini)
@@ -62,9 +62,9 @@ strumenti/misura-limite.html  misura dal browser della lunghezza massima di una 
 strumenti/prova-regole.js  prove del blocco REGOLE
 strumenti/prova-gioco.js   prove del blocco GIOCO
 strumenti/apps-script-finto.js   ambiente Apps Script in memoria (adattato da Houses Dash)
-strumenti/prova-apps-script.js   prove di novechiavi.gs
-strumenti/sincronizza-script.js  copia REGOLE e tabelle dei capitoli in novechiavi.gs
-strumenti/server-prova.js  server locale: file statici + /exec finto con novechiavi.gs
+strumenti/prova-apps-script.js   prove di promessisposi.gs
+strumenti/sincronizza-script.js  copia REGOLE e tabelle dei capitoli in promessisposi.gs
+strumenti/server-prova.js  server locale: file statici + /exec finto con promessisposi.gs
 stampabili/etichette-codice.html  12 etichette per il codice personale (da Houses Dash)
 docs/                      design e piano (non vanno online)
 README.md  .gitignore  .vercelignore  .claude/launch.json
@@ -121,7 +121,7 @@ git commit -m "Struttura del progetto, design e piano"
 
 Run: `gh repo create sacrafamigliaandrea/<nome> --<public|private> --source . --remote origin --push`
 Expected: URL del repository e `branch 'main' set up to track 'origin/main'`.
-Proposta di nome: `le-nove-chiavi`. Vercel si collega nel Task 14.
+Nome: `promessi-sposi-escape-room` (creato pubblico il 29/11/2026). Vercel si collega nel Task 14.
 
 ---
 
@@ -258,7 +258,7 @@ Serratura = { t: 'c', v: '273' }                  // codice
 
 - Risposte (`apre`, scia del collaudo): codice e parola = testo digitato; ordine = indici dei cartellini nell'ordine scelto, come cifre (`'021'`); punto = `'x.y'`; carta = id della carta.
 - Id delle carte: sigla della tavola + numero della vignetta (1–9). Sigle: `pp` personaggi_principali, `ps` personaggi_secondari, `ap` altri_personaggi, `a1` `a2` `a3` ambienti1–3 (carte), `s1` `s2` scenari1–2 (solo copertine). Il catalogo `REPERTORIO` (Task 5) dà per ogni id nome, ruolo e tipo (`personaggio` · `luogo` · `scenario`); `problemiStanza` rifiuta un `k`, una serratura carta o una `cop` che non ci sono, una serratura carta su uno scenario e una `cop` che non è uno scenario. Finché `REPERTORIO` è vuoto (prima del Task 5), le prove usano un catalogo di prova.
-- Altre leve in `CONFIG` (sezione 12 del design), definite qui con questi valori e usate dai task successivi: `CAPITOLI_APERTI: 'tutti'`, `TESTO_AL_GIOCATORE: 'apertura'`, `RAGGIO_INDIZIO: 70`, `BOZZA_OGNI_SECONDI: 60`, `GIOCATE_PER_DATI: 5`, `PUNTI: { serratura: 1, uscita: 1, parere: 2, approvata: 40, versione2: 20, taratura: 30 }`, `TITOLO: 'Le nove chiavi'`, `CREDITO: ''`, `URL_SCRIPT: ''`.
+- Altre leve in `CONFIG` (sezione 12 del design), definite qui con questi valori e usate dai task successivi: `CAPITOLI_APERTI: 'tutti'`, `TESTO_AL_GIOCATORE: 'apertura'`, `RAGGIO_INDIZIO: 70`, `BOZZA_OGNI_SECONDI: 60`, `GIOCATE_PER_DATI: 5`, `PUNTI: { serratura: 1, uscita: 1, parere: 2, approvata: 40, versione2: 20, taratura: 30 }`, `TITOLO: 'Promessi Sposi Escape Room'`, `CREDITO: ''`, `URL_SCRIPT: ''`.
 - `CONFIG.LIMITI = { indiziMin: 9, indiziMax: 18, perRiquadro: [1, 3], frammento: 80, consegna: 120, spinta: 100, cartellino: 24, carte: [3, 5], codice: [2, 4], parola: [2, 16], tipoMax: 3, passoMax: 600, titolo: [3, 32], raggio: [30, 150], missione: [10, 140], estratto: [80, 900], dati: 9000, richiesta: 10500 }`; `CONFIG.TOLLERANZA_PUNTO = 20`; `CONFIG.FASCE = [3, 8]`.
 
 - [ ] **Step 1: Scrivere `strumenti/prova-regole.js`**
@@ -391,7 +391,7 @@ git commit -m "Elenco dei capitoli con didascalie e agganci al testo"
 ### Task 6: Apps Script — stanze, bozze, controllo, moderazione
 
 **Files:**
-- Create: `novechiavi.gs` (partendo da una copia di `Geometry_Dush/housesdash.gs`)
+- Create: `promessisposi.gs` (partendo da una copia di `Geometry_Dush/housesdash.gs`)
 - Create: `strumenti/apps-script-finto.js` (copia di quello di Houses Dash, con `Utilities` invariato)
 - Create: `strumenti/sincronizza-script.js`, `strumenti/prova-apps-script.js`, `strumenti/misura-limite.html`
 
@@ -417,10 +417,10 @@ git commit -m "Elenco dei capitoli con didascalie e agganci al testo"
 
 - [ ] **Step 1: Scrivere `strumenti/prova-apps-script.js` (stanze, bozze, controllo, moderazione)**
 
-Con `creaAmbiente('novechiavi.gs', { sostituisci: [["const CHIAVE_DOCENTE = 'cambiami';", "const CHIAVE_DOCENTE = 'prova-chiave-lunga'"]] })`:
+Con `creaAmbiente('promessisposi.gs', { sostituisci: [["const CHIAVE_DOCENTE = 'cambiami';", "const CHIAVE_DOCENTE = 'prova-chiave-lunga'"]] })`:
 
 ```js
-t('risposta di base', g.json({}).servizio === 'Le nove chiavi');
+t('risposta di base', g.json({}).servizio === 'Promessi Sposi Escape Room');
 t('bozza salvata', g.json(bozza(K1, 'Sabc12345', 1)).ok === true);
 t('bozza riscritta, nessuna riga doppia', g.json(bozza(K1, 'Sabc12345', 1, altraStanza)).ok && righeDi('Sabc12345~1') === 1);
 t('stesso codice da due dispositivi: vince l’ultimo', decodifica(g.json({ action: 'autore', codice: K1 }).stanze[0].dati).tit === altraStanza.tit);
@@ -454,19 +454,19 @@ Più, invariate da Houses Dash: chiave debole, 10 tentativi in 10 minuti, sblocc
 
 - [ ] **Step 2: Lanciarla e verificare che fallisca**
 
-Run: `node strumenti/prova-apps-script.js` → Expected: errore, `novechiavi.gs` assente.
+Run: `node strumenti/prova-apps-script.js` → Expected: errore, `promessisposi.gs` assente.
 
 - [ ] **Step 3: Scrivere `strumenti/sincronizza-script.js`**
 
-Come quello di Houses Dash: copia il blocco `REGOLE` di `index.html` fra i segnaposto di `novechiavi.gs`,
+Come quello di Houses Dash: copia il blocco `REGOLE` di `index.html` fra i segnaposto di `promessisposi.gs`,
 aggiunge `LIMITI`, `TOLLERANZA_PUNTO`, `FASCE` da `CONFIG` e `rev` e `capoversi` da `CAPITOLI`; `--controlla`
 esce con 1 se le copie divergono; esporta `allineato()`.
 
-- [ ] **Step 4: Scrivere `novechiavi.gs`**
+- [ ] **Step 4: Scrivere `promessisposi.gs`**
 
 Partire da `housesdash.gs`: tenere intestazione d'installazione (con i nomi nuovi), costanti, `doGet`,
 `risposta_`, `foglio_`, `righe_`, `conBlocco_`, cache, classifica, `testo_`, `uguali_`, `docente_`,
-`sbloccaAreaDocente`, `onOpen` (menu «Le nove chiavi»), avvisi. Togliere fisica, scia e livelli; scrivere le
+`sbloccaAreaDocente`, `onOpen` (menu «Promessi Sposi Escape Room»), avvisi. Togliere fisica, scia e livelli; scrivere le
 azioni della tabella. `INDIRIZZO_GIOCO` resta da compilare nel Task 14. Nickname: `testo_(p.nick, 14)` poi solo
 `[A-Za-z0-9_À-ÿ]`, minimo 3. Titolo: `testo_(p.titolo, 32)`, minimo 3. `stanze_` in cache 20 secondi
 come `livelli_`.
@@ -487,7 +487,7 @@ Andrea di ripetere la misura su un iPad.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add novechiavi.gs strumenti/apps-script-finto.js strumenti/sincronizza-script.js strumenti/prova-apps-script.js strumenti/misura-limite.html
+git add promessisposi.gs strumenti/apps-script-finto.js strumenti/sincronizza-script.js strumenti/prova-apps-script.js strumenti/misura-limite.html
 git commit -m "Apps Script: bozze, invio con controllo a monte, bacheca, moderazione con nota"
 ```
 
@@ -496,7 +496,7 @@ git commit -m "Apps Script: bozze, invio con controllo a monte, bacheca, moderaz
 ### Task 7: Apps Script — dati di gioco, premi, avvisi
 
 **Files:**
-- Modify: `novechiavi.gs`, `strumenti/prova-apps-script.js`
+- Modify: `promessisposi.gs`, `strumenti/prova-apps-script.js`
 
 **Interfaces:**
 - Produces, scritture con pixel GET (rispondono `{ok}` ma nessuno le legge):
@@ -548,7 +548,7 @@ Run: `node strumenti/sincronizza-script.js --controlla && node strumenti/prova-a
 - [ ] **Step 5: Commit**
 
 ```bash
-git add novechiavi.gs strumenti/prova-apps-script.js
+git add promessisposi.gs strumenti/prova-apps-script.js
 git commit -m "Apps Script: dati delle giocate per riquadro, premi, avvisi via mail"
 ```
 
@@ -567,7 +567,7 @@ git commit -m "Apps Script: dati delle giocate per riquadro, premi, avvisi via m
   - `mostra(idSchermata)` · `Modale.apri(html)` / `Modale.chiudi()` (contenuto nuovo a ogni apertura, come Houses Dash).
   - `caricaTesto(dati)` globale e `Testo.capitolo(n) → Promise<{ capoversi }>` (carica `testo/NN.js` con un `<script>`, una volta sola).
   - Schermate: `avvio`, `menu`, `bacheca`, `gioco`, `officina`, `mie`, `docente`.
-  - `strumenti/server-prova.js`: `http://localhost:8787` serve i file della cartella; `/exec` esegue `novechiavi.gs` in `apps-script-finto.js` (chiave `prova-chiave-lunga`), con il foglio in memoria e `?reset=1` per svuotarlo.
+  - `strumenti/server-prova.js`: `http://localhost:8787` serve i file della cartella; `/exec` esegue `promessisposi.gs` in `apps-script-finto.js` (chiave `prova-chiave-lunga`), con il foglio in memoria e `?reset=1` per svuotarlo.
 
 - [ ] **Step 1: Scrivere `strumenti/server-prova.js` e aprirlo nel browser dell'app**
 
@@ -860,7 +860,7 @@ git commit -m "Area docente: coda leggibile a colpo d'occhio, rimando con nota, 
 ### Task 14: README, verifica finale, Vercel
 
 **Files:**
-- Modify: `README.md`, `novechiavi.gs` (`INDIRIZZO_GIOCO`), `index.html` (`CONFIG.CREDITO`)
+- Modify: `README.md`, `promessisposi.gs` (`INDIRIZZO_GIOCO`), `index.html` (`CONFIG.CREDITO`)
 
 - [ ] **Step 1: README completo**
 
@@ -884,7 +884,7 @@ chiedendo tutte le soluzioni). Console senza errori; nessuna scrittura sul dispo
 - [ ] **Step 4: Commit e push**
 
 ```bash
-git add README.md novechiavi.gs index.html
+git add README.md promessisposi.gs index.html
 git commit -m "README, crediti, verifica finale"
 git push
 ```
@@ -897,5 +897,5 @@ il suo indirizzo `/exec` va in `CONFIG.URL_SCRIPT`.
 
 - [ ] **Step 6: Prima prova sullo script vero (con Andrea)**
 
-L'indirizzo `/exec` in incognito risponde `{"ok":true,"servizio":"Le nove chiavi",...}`; una stanza di prova
+L'indirizzo `/exec` in incognito risponde `{"ok":true,"servizio":"Promessi Sposi Escape Room",...}`; una stanza di prova
 salvata, inviata, approvata e giocata; poi nascosta.
