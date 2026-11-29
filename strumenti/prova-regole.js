@@ -39,7 +39,7 @@ const t = (nome, cond, extra) => { if (cond) ok++; else { ko++; console.log('  F
 const clona = o => JSON.parse(JSON.stringify(o));
 function stanzaValida() {
   const tipi = [{ t: 'c', v: '273' }, { t: 'p', v: 'Azzeccagarbugli' }, { t: 'o', v: ['Renzo', 'Lucia', 'Agnese'] }, { t: 'u', v: { x: 500, y: 500, r: 60 } },
-    { t: 'k', v: 'pp1' }, { t: 'c', v: '41' }, { t: 'p', v: 'Perpetua' }, { t: 'o', v: ['uno', 'due'] }, { t: 'u', v: { x: 200, y: 300, r: 100 } }];
+    { t: 'k', v: 'pp1' }, { t: 'c', v: '41' }, { t: 'p', v: 'Perpetua' }, { t: 'o', v: ['uno', 'due', 'tre', 'quattro'] }, { t: 'u', v: { x: 200, y: 300, r: 100 } }];
   return { f: 1, cap: 8, rev: 1, tit: 'La notte degli imbrogli', cop: 's13', pro: 'pp1',
     mis: 'Renzo deve entrare in canonica e scoprire che cosa nasconde don Abbondio.', est: [1, 0, 300],
     r: tipi.map((s, n) => ({ i: [{ x: 100 + n, y: 200, t: 'una traccia' }, { x: 600, y: 700 - n, t: 'un\'altra traccia', k: n === 0 ? 'pp1' : undefined }],
@@ -54,7 +54,10 @@ const conMissione = m => mod(s => { s.mis = m; });
 const conEstratto = e => mod(s => { s.est = e; });
 const conCopertina = id => mod(s => { s.cop = id; });
 const con19indizi = () => mod(s => { s.r[0].i.push({ x: 1, y: 1, t: 'extra' }); });
-const con4inUno = () => mod(s => { s.r[0].i.push({ x: 1, y: 1, t: 'e' }, { x: 2, y: 2, t: 'e' }); });
+const con4inUno = () => mod(s => { s.r[0].i.push({ x: 1, y: 1, t: 'e' }, { x: 2, y: 2, t: 'e' }); s.r[1].i.pop(); s.r[2].i.pop(); });   // totale resta 18
+const conZeroIndizi = () => mod(s => { s.r[0].i = []; s.r[1].i.push({ x: 1, y: 1, t: 'e' }); });
+const ordine = v => mod(s => { s.r[2].s = { t: 'o', v }; });
+const parola = v => mod(s => { s.r[1].s = { t: 'p', v }; });
 const quattroCodici = () => mod(s => { s.r[1].s = { t: 'c', v: '12' }; s.r[2].s = { t: 'c', v: '34' }; });
 const ottoRiquadri = () => mod(s => { s.r.pop(); });
 const frammentoLungo = n => mod(s => { s.r[0].i[0].t = 'x'.repeat(n); });
@@ -104,7 +107,15 @@ t('copertina che non è uno scenario', /copertina/.test(R.problemiStanza(conCope
 t('copertina nulla va bene', R.problemiStanza(conCopertina(null)).length === 0);
 t('stanza valida', R.problemiStanza(stanzaValida()).length === 0, R.problemiStanza(stanzaValida()));
 t('19 indizi', /indizi/.test(R.problemiStanza(con19indizi()).join()));
-t('4 indizi in un riquadro', /indizi/.test(R.problemiStanza(con4inUno()).join()));
+t('4 indizi in un riquadro', R.problemiStanza(con4inUno()).length === 1 && /^Riquadro 1: .*indizi/.test(R.problemiStanza(con4inUno())[0]), R.problemiStanza(con4inUno()));
+t('0 indizi in un riquadro', R.problemiStanza(conZeroIndizi()).length === 1 && /^Riquadro 1: .*indizi/.test(R.problemiStanza(conZeroIndizi())[0]), R.problemiStanza(conZeroIndizi()));
+t('ordine con 2 cartellini', /^Riquadro 3: .*cartellini/.test(R.problemiStanza(ordine(['a', 'b'])).join()));
+t('ordine con 3 e 5 cartellini', R.problemiStanza(ordine(['a', 'b', 'c'])).length === 0 && R.problemiStanza(ordine(['a', 'b', 'c', 'd', 'e'])).length === 0);
+t('ordine con 6 cartellini', /^Riquadro 3: .*cartellini/.test(R.problemiStanza(ordine(['a', 'b', 'c', 'd', 'e', 'f'])).join()));
+t('ordine con cartellini uguali', /uguali/.test(R.problemiStanza(ordine(['a', 'b', 'A'])).join()));
+t('parola fatta solo di segni', /^Riquadro 2: .*parola/.test(R.problemiStanza(parola('..')).join()) && /parola/.test(R.problemiStanza(parola("' -")).join()));
+t('parola di una lettera dopo la normalizzazione', /parola/.test(R.problemiStanza(parola('a. ')).join()));
+t('parola con spazi e apostrofi valida', R.problemiStanza(parola("L'Innominato")).length === 0);
 t('4 serrature dello stesso tipo', /serratur/.test(R.problemiStanza(quattroCodici()).join()));
 t('8 riquadri', /riquadri/.test(R.problemiStanza(ottoRiquadri()).join()));
 t('frammento di 81 caratteri', R.problemiStanza(frammentoLungo(81)).length === 1, R.problemiStanza(frammentoLungo(81)));

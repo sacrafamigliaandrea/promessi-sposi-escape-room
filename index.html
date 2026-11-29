@@ -230,9 +230,10 @@ function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
     else {
       tipi[s.t] = (tipi[s.t] || 0) + 1;
       if (s.t === 'c') { if (!(typeof s.v === 'string' && /^\d+$/.test(s.v) && s.v.length >= L.codice[0] && s.v.length <= L.codice[1])) P.push(A + 'il codice deve avere da ' + L.codice[0] + ' a ' + L.codice[1] + ' cifre.'); }
-      else if (s.t === 'p') { if (!lung(s.v, L.parola)) P.push(A + 'la parola segreta deve avere da ' + L.parola[0] + ' a ' + L.parola[1] + ' caratteri.'); testi.push([A, s.v]); }
+      else if (s.t === 'p') { if (!(typeof s.v === 'string' && normalizzaParola(s.v).length >= L.parola[0] && normalizzaParola(s.v).length <= L.parola[1])) P.push(A + 'la parola segreta deve avere da ' + L.parola[0] + ' a ' + L.parola[1] + ' lettere (spazi, apostrofi, trattini e punti non contano).'); testi.push([A, s.v]); }
       else if (s.t === 'o') {
-        if (!(Array.isArray(s.v) && s.v.length >= 2 && s.v.length <= 6 && s.v.every(x => lung(x, [1, L.cartellino])))) P.push(A + 'l\'ordine vuole da 2 a 6 cartellini di al massimo ' + L.cartellino + ' caratteri.');
+        if (!(Array.isArray(s.v) && s.v.length >= L.carte[0] && s.v.length <= L.carte[1] && s.v.every(x => lung(x, [1, L.cartellino])))) P.push(A + 'l\'ordine vuole da ' + L.carte[0] + ' a ' + L.carte[1] + ' cartellini di al massimo ' + L.cartellino + ' caratteri.');
+        else if (new Set(s.v.map(x => normalizzaParola(x))).size !== s.v.length) P.push(A + 'nell\'ordine due cartellini sono uguali: devono essere tutti diversi.');
         else s.v.forEach(x => testi.push([A, x]));
       }
       else if (s.t === 'u') { if (!(s.v && intero(s.v.x, 0, 1000) && intero(s.v.y, 0, 1000) && intero(s.v.r, L.raggio[0], L.raggio[1]))) P.push(A + 'il punto da toccare deve stare sulla vignetta, con una zona da ' + L.raggio[0] + ' a ' + L.raggio[1] + '.'); }
