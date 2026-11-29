@@ -53,6 +53,7 @@ index.html                 tutta l'app; blocchi marcati: CONFIG, CAPITOLI, REGOL
 novechiavi.gs              Apps Script (non va online); blocco REGOLE-COPIA generato
 vignette/NN/K.webp         vignetta K (1–9) del capitolo NN (01–38), didascalia compresa
 vignette/NN/t.webp         tavola intera ridotta a 960 px di larghezza
+repertorio/<tavola>/K.webp personaggi, luoghi, scenari (8 tavole, 72 immagini)
 testo/NN.js                capitolo NN in capoversi
 strumenti/ritaglia.py      tavole → vignette
 strumenti/prepara-testo.py Wikisource → testo/NN.js
@@ -236,9 +237,13 @@ git commit -m "Testo del romanzo (1840) da Wikisource, diviso in capoversi"
 - Formato della stanza (vale per gioco, officina, server):
 
 ```js
-Stanza = { f: 1, cap: 8, rev: 1, tit: 'La notte degli imbrogli', r: [Riquadro × 9] }
+Stanza = { f: 1, cap: 8, rev: 1, tit: 'La notte degli imbrogli', cop: 's13' | null,
+  pro: 'pp1',                       // protagonista: id di una carta personaggio (obbligatorio)
+  mis: 'Renzo deve …',              // missione, 10–140 caratteri (obbligatoria)
+  est: [capoverso, inizio, fine],   // estratto d'ingresso, 80–900 caratteri, dentro un capoverso (obbligatorio)
+  r: [Riquadro × 9] }
 Riquadro = {
-  i: [{ x, y, t }],        // indizi: coordinate intere 0–1000 sulla vignetta, t = frammento
+  i: [{ x, y, t, k? }],    // indizi: coordinate intere 0–1000 sulla vignetta, t = frammento, k = id di una carta (facoltativo)
   c: 'consegna',
   s: Serratura,
   h: ['spinta 1', 'spinta 2'],
@@ -248,15 +253,17 @@ Serratura = { t: 'c', v: '273' }                  // codice
           | { t: 'p', v: 'Azzeccagarbugli' }      // parola
           | { t: 'o', v: ['Renzo', 'Lucia', 'Agnese'] }   // ordine giusto; il gioco mescola
           | { t: 'u', v: { x, y, r } }            // punto: zona sulla vignetta, r fra 30 e 150
+          | { t: 'k', v: 'pp1' }                  // carta: id di un personaggio o di un luogo del repertorio
 ```
 
-- Risposte (`apre`, scia del collaudo): codice e parola = testo digitato; ordine = indici dei cartellini nell'ordine scelto, come cifre (`'021'`); punto = `'x.y'`.
+- Risposte (`apre`, scia del collaudo): codice e parola = testo digitato; ordine = indici dei cartellini nell'ordine scelto, come cifre (`'021'`); punto = `'x.y'`; carta = id della carta.
+- Id delle carte: sigla della tavola + numero della vignetta (1–9). Sigle: `pp` personaggi_principali, `ps` personaggi_secondari, `ap` altri_personaggi, `a1` `a2` `a3` ambienti1–3 (carte), `s1` `s2` scenari1–2 (solo copertine). Il catalogo `REPERTORIO` (Task 5) dà per ogni id nome, ruolo e tipo (`personaggio` · `luogo` · `scenario`); `problemiStanza` rifiuta un `k`, una serratura carta o una `cop` che non ci sono, una serratura carta su uno scenario e una `cop` che non è uno scenario. Finché `REPERTORIO` è vuoto (prima del Task 5), le prove usano un catalogo di prova.
 - Altre leve in `CONFIG` (sezione 12 del design), definite qui con questi valori e usate dai task successivi: `CAPITOLI_APERTI: 'tutti'`, `TESTO_AL_GIOCATORE: 'apertura'`, `RAGGIO_INDIZIO: 70`, `BOZZA_OGNI_SECONDI: 60`, `GIOCATE_PER_DATI: 5`, `PUNTI: { serratura: 1, uscita: 1, parere: 2, approvata: 40, versione2: 20, taratura: 30 }`, `TITOLO: 'Le nove chiavi'`, `CREDITO: ''`, `URL_SCRIPT: ''`.
-- `CONFIG.LIMITI = { indiziMin: 9, indiziMax: 18, perRiquadro: [1, 3], frammento: 80, consegna: 120, spinta: 100, cartellino: 24, carte: [3, 5], codice: [2, 4], parola: [2, 16], tipoMax: 3, passoMax: 600, titolo: [3, 32], raggio: [30, 150], dati: 9000, richiesta: 10500 }`; `CONFIG.TOLLERANZA_PUNTO = 20`; `CONFIG.FASCE = [3, 8]`.
+- `CONFIG.LIMITI = { indiziMin: 9, indiziMax: 18, perRiquadro: [1, 3], frammento: 80, consegna: 120, spinta: 100, cartellino: 24, carte: [3, 5], codice: [2, 4], parola: [2, 16], tipoMax: 3, passoMax: 600, titolo: [3, 32], raggio: [30, 150], missione: [10, 140], estratto: [80, 900], dati: 9000, richiesta: 10500 }`; `CONFIG.TOLLERANZA_PUNTO = 20`; `CONFIG.FASCE = [3, 8]`.
 
 - [ ] **Step 1: Scrivere `strumenti/prova-regole.js`**
 
-Funzione d'appoggio `stanzaValida()`: 9 riquadri, 2 indizi ciascuno (18), serrature `c,p,o,u,c,p,o,u,c`.
+Funzione d'appoggio `stanzaValida()`: 9 riquadri, 2 indizi ciascuno (18, uno con carta `pp1`), serrature `c,p,o,u,k,c,p,o,u`, copertina `s13`.
 
 ```js
 t('parola: maiuscole, accenti, spazi', R.normalizzaParola('Don  Abbondìo') === 'donabbondio');
@@ -268,6 +275,20 @@ t('codice con spazi', R.apre({ t: 'c', v: '273' }, ' 2 7 3 '));
 t('ordine', R.apre({ t: 'o', v: ['a', 'b', 'c'] }, '012') && !R.apre({ t: 'o', v: ['a', 'b', 'c'] }, '021'));
 t('punto nel raggio più tolleranza', R.apre({ t: 'u', v: { x: 500, y: 500, r: 60 } }, '560.540'));   // 72 ≤ 80
 t('punto fuori', !R.apre({ t: 'u', v: { x: 500, y: 500, r: 60 } }, '590.500'));                      // 90 > 80
+t('carta', R.apre({ t: 'k', v: 'pp1' }, 'pp1') && !R.apre({ t: 'k', v: 'pp1' }, 'pp2'));
+t('carta inesistente nella serratura', /carta/.test(R.problemiStanza(serraturaCarta('zz9')).join()));
+t('carta su uno scenario', /carta/.test(R.problemiStanza(serraturaCarta('s13')).join()));
+t('indizio con carta inesistente', /carta/.test(R.problemiStanza(indizioConCarta('pp0')).join()));
+t('senza protagonista', /protagonista/.test(R.problemiStanza(senza('pro')).join()));
+t('protagonista che è un luogo', /protagonista/.test(R.problemiStanza(conProtagonista('a15')).join()));
+t('missione di 9 caratteri', /missione/.test(R.problemiStanza(conMissione('x'.repeat(9))).join()));
+t('missione di 141 caratteri', /missione/.test(R.problemiStanza(conMissione('x'.repeat(141))).join()));
+t('missione con un link', /indirizz/.test(R.problemiStanza(conMissione('vedi www.sito.it per Renzo')).join()));
+t('senza estratto', /estratto/.test(R.problemiStanza(senza('est')).join()));
+t('estratto di 79 caratteri', /estratto/.test(R.problemiStanza(conEstratto([0, 0, 79])).join()));
+t('estratto di 901 caratteri', /estratto/.test(R.problemiStanza(conEstratto([1, 0, 901])).join()));
+t('estratto oltre il capoverso', /estratto/.test(R.problemiStanza(conEstratto([0, 50, 150])).join()));   // capoverso 0 lungo 100
+t('copertina che non è uno scenario', /copertina/.test(R.problemiStanza(conCopertina('pp1')).join()));
 t('risposta vuota o assurda', !R.apre({ t: 'c', v: '273' }, '') && !R.apre({ t: 'u', v: { x: 1, y: 1, r: 30 } }, 'abc'));
 t('stanza valida', R.problemiStanza(stanzaValida()).length === 0);
 t('19 indizi', /indizi/.test(R.problemiStanza(con19indizi()).join()));
@@ -296,7 +317,7 @@ t('previsione: tutti abbandonano', !R.previsioneCentrata({ diff: 'facile', gioca
 t('previsione centrata', R.previsioneCentrata({ diff: 'media', giocate: 8, uscite: 6, aiuti: 30 }));
 ```
 
-`passoFuori()` usa un `CAPITOLI` di prova con `capoversi: [100, 200]` per il capitolo 8.
+`passoFuori()` e gli estratti usano un `CAPITOLI` di prova con `capoversi: [100, 1000]` per il capitolo 8; `stanzaValida()` ha `pro: 'pp1'`, una missione di 60 caratteri, `est: [1, 0, 300]`.
 
 - [ ] **Step 2: Lanciarla e verificare che fallisca**
 
@@ -330,6 +351,7 @@ git commit -m "Regole condivise: serrature, forma della stanza, codifica, codice
 - Create: `strumenti/agganci.html`, `strumenti/prova-capitoli.js`
 
 **Interfaces:**
+- Produces also (blocco `/*REPERTORIO-INIZIO*/ … /*REPERTORIO-FINE*/`): `REPERTORIO = { pp1: { nome: 'Renzo Tramaglino', ruolo: 'Il giovane filatore', tipo: 'personaggio', img: 'repertorio/personaggi_principali/1.webp' }, … }` per le 72 immagini, nomi e ruoli trascritti dalle didascalie (per gli scenari `ruolo` vuoto e `nome` = didascalia senza numero). Prova in `strumenti/prova-capitoli.js`: 72 voci, 27 personaggi, 27 luoghi, 18 scenari, ogni `img` esiste, `pp1.nome === 'Renzo Tramaglino'`, `a15.nome === 'Il castello dell’Innominato'` (verificare la grafia sulla tavola).
 - Produces: `CAPITOLI = { 1: { rev: 1, titolo: 'Don Abbondio e i Bravi', didascalie: [9 stringhe], agganci: [9 indici di capoverso], capoversi: [lunghezze in caratteri], disponibile: true }, … }` per i capitoli 1–38 (dal 27 in poi `disponibile: false`, didascalie e agganci vuoti).
 
 - [ ] **Step 1: Scrivere `strumenti/prova-capitoli.js`**
@@ -375,7 +397,7 @@ git commit -m "Elenco dei capitoli con didascalie e agganci al testo"
 
 **Interfaces:**
 - Consumes: blocco `REGOLE` e tabella `CAPITOLI` (Task 4 e 5).
-- Produces: fra `/*REGOLE-COPIA-INIZIO` e `/*REGOLE-COPIA-FINE*/` lo script contiene il blocco `REGOLE`, `const LIMITI = …`, `const TOLLERANZA_PUNTO = …`, `const FASCE = …` e `const CAPITOLI = { N: { rev, capoversi } }` (solo questi due campi).
+- Produces: fra `/*REGOLE-COPIA-INIZIO` e `/*REGOLE-COPIA-FINE*/` lo script contiene il blocco `REGOLE`, `const LIMITI = …`, `const TOLLERANZA_PUNTO = …`, `const FASCE = …`, `const CAPITOLI = { N: { rev, capoversi } }` (solo questi due campi) e `const REPERTORIO = { id: { tipo } }` (solo il tipo).
 - Foglio `Stanze`, colonne in quest'ordine: `chiave, sid, v, stato, aid, nick, casa, cap, titolo, diff, dati, scia, deb, creato, salvato, giocate, uscite, aiuti, f, g, d, riquadri, sblocchi, crediti, nota, rivedere`. Le prime 13 in formato `@`. `chiave = sid + '~' + v`. `riquadri` = `'r'` + 54 numeri separati da `.` (per ognuno dei 9: aperture, errori, spinte, soluzioni, più riuscito, ripensato). `sblocchi` = `'s'` + 5 numeri. `rivedere` = 9 caratteri `0`/`1`.
 - Stati: `bozza`, `attesa`, `rivedere`, `approvato`, `nascosto`.
 - Azioni (oltre a quelle ereditate senza modifiche `presente`, `punti`, `classifica`, `azzera`):
@@ -384,7 +406,7 @@ git commit -m "Elenco dei capitoli con didascalie e agganci al testo"
 |---|---|---|
 | `bozza` (JSONP) | `codice, sid, v, cap, titolo, nick, casa, dati` | `{ ok, salvato }` · errori `codice`, `in-attesa`, `approvata`, `altro-autore`, `troppe`, `pesante` |
 | `invia` (JSONP) | `codice, sid, v, cap, titolo, nick, casa, diff, dati, scia, deb` | `{ ok, stato: 'attesa' }` · `{ ok:false, errore:'controllo', motivo }` |
-| `stanze` (JSONP) | — | `{ ok, stanze: [{ sid, v, cap, titolo, nick, casa, diff, fedele, giocate, uscite, aiuti, creato }] }` (senza `dati`; esclude le stanze con `rev` superato) |
+| `stanze` (JSONP) | — | `{ ok, stanze: [{ sid, v, cap, titolo, nick, casa, diff, fedele, cop, pro, mis, giocate, uscite, aiuti, creato }] }` (senza `dati`: `cop`, `pro`, `mis` estratti dalla stanza decodificata; esclude le stanze con `rev` superato) |
 | `stanza` (JSONP) | `sid, v` | `{ ok, sid, v, nick, casa, diff, dati }` (solo approvate e con `rev` attuale) |
 | `autore` (JSONP) | `codice` | tutte le righe dell'autore, complete, con `nota`, `rivedere`, `crediti` e `superata: true` se `rev` non è più attuale |
 | `coda` (JSONP, docente) | `chiave` | come Houses Dash; ogni stanza non in bacheca porta `verifica` = esito di `controlla_` rifatto ora |
@@ -576,6 +598,7 @@ git commit -m "Interfaccia di base in stile pergamena, rete, server di prova"
 **Interfaces:**
 - Consumes: `apre`, `Stanza` (Task 4).
 - Produces (blocco `GIOCO`, puro, senza DOM):
+  - `carteTrovate(p) → string[]` (id delle carte degli indizi trovati, in ordine di ritrovamento, senza doppioni)
   - `nuovaPartita(stanza) → Partita` con `attivo` (0–8), `aperti` (0–9), `trovati[9]` (indici degli indizi trovati), `errori[9]`, `spinte[9]`, `soluzioni[9]`, `fine: boolean`
   - `tocca(p, x, y) → indice dell'indizio trovato | -1` (raggio `CONFIG.RAGGIO_INDIZIO = 70`, solo nel riquadro attivo)
   - `prova(p, risposta) → { ok: boolean }` (se ok apre il riquadro successivo; la nona apre l'uscita)
@@ -602,7 +625,9 @@ apriTutte(p);
 t('uscita', p.fine && p.aperti === 9);
 t('punti: 8 serrature senza soluzione + uscita', G.riepilogo(p).puntiCasata === 9);
 t('stanza d’esempio valida', R.problemiStanza(STANZA_ESEMPIO).length === 0);
-t('stanza d’esempio sul capitolo I con i 4 tipi', STANZA_ESEMPIO.cap === 1 && new Set(STANZA_ESEMPIO.r.map(q => q.s.t)).size === 4);
+t('carta trovata nel taccuino', G.carteTrovate(p).includes(cartaDelPrimoIndizioConCarta(stanza)));
+t('stanza d’esempio sul capitolo I con i 5 tipi', STANZA_ESEMPIO.cap === 1 && new Set(STANZA_ESEMPIO.r.map(q => q.s.t)).size === 5);
+t('stanza d’esempio con protagonista don Abbondio', STANZA_ESEMPIO.pro === 'pp3' && REPERTORIO.pp3.nome === 'Don Abbondio' && STANZA_ESEMPIO.mis.length >= 10);
 ```
 
 - [ ] **Step 2: Lanciarla e verificare che fallisca**
@@ -619,11 +644,17 @@ Run: `node strumenti/prova-gioco.js` → Expected: `0 fallite`.
 
 Un riquadro giocabile con pulsanti grezzi (vignetta, tocco, taccuino, serratura, aiuto): giocare la stanza
 d'esempio dall'inizio alla fine. Solo dopo, la veste: mappa della tavola con celle sigillate (sabbia), riquadro
-attivo grande, taccuino con «indizi trovati 1 di 2», serratura del tipo giusto (cifre, campo parola,
-cartellini da riordinare toccandoli in sequenza, tocco sulla vignetta), aiuto con il costo detto prima,
+attivo grande, taccuino con «indizi trovati 1 di 2» e le carte trovate (immagine e nome), serratura del
+tipo giusto (cifre, campo parola, cartellini da riordinare toccandoli in sequenza, tocco sulla vignetta,
+repertorio intero di personaggi e luoghi da cui scegliere la carta, con le carte già trovate in evidenza),
+schermata d'uscita con lo scenario di copertina come fondo, aiuto con il costo detto prima,
 passo del romanzo all'apertura secondo `CONFIG.TESTO_AL_GIOCATORE` (`'apertura'` predefinito, `'mai'`,
 `'sempre'` = pannello del testo senza ricerca). Riscontri sul compito («Non è questo. Hai trovato tutti e 2
 gli indizi?»), mai sulla persona. Nessun timer.
+**Finestra d'ingresso** (`Modale`): copertina, protagonista con immagine e nome, missione, estratto del capitolo
+(caricato da `testo/NN.js` con le posizioni di `est`) con la firma «Manzoni, capitolo …»; pulsante «Entra nella
+stanza». Pulsante «La missione» sempre visibile durante il gioco per riaprirla. Uscita: «<nome del protagonista>
+ce l'ha fatta». Nel testo dell'interfaccia il protagonista è il soggetto («Aiuta Renzo ad aprire…»).
 Tutorial della stanza d'esempio nei quattro momenti (contesto → obiettivo → come si gioca → riassunto), primi
 due riquadri guidati.
 
@@ -653,7 +684,7 @@ git commit -m "Motore di gioco, schermata del riquadro, stanza d'esempio sul cap
 - [ ] **Step 1: Bacheca**
 
 Stanze raggruppate per capitolo (solo capitoli in `CONFIG.CAPITOLI_APERTI`, predefinito: tutti i
-disponibili), scheda con titolo, nickname, Casata, difficoltà dichiarata, badge «Fedele al testo», giocate.
+disponibili), scheda con lo scenario di copertina, protagonista, missione, titolo, nickname, Casata, difficoltà dichiarata, badge «Fedele al testo», giocate.
 La stanza d'esempio è sempre in testa al capitolo I. Senza Casata e nickname non si entra in una stanza.
 
 - [ ] **Step 2: Giocata collegata all'archivio**
@@ -695,10 +726,14 @@ git commit -m "Bacheca per capitolo, giocata registrata per riquadro, debrief, c
 
 - [ ] **Step 1: Editor del riquadro**
 
-Scelta del capitolo (solo disponibili e aperti); striscia dei 9 riquadri (vuoto · in lavorazione ·
+Scelta del capitolo (solo disponibili e aperti); **scheda della stanza** prima dei riquadri: titolo,
+protagonista (solo carte personaggio), missione con contatore, estratto proposto partendo dal capoverso
+agganciato alla vignetta 1 (i primi 600 caratteri, tagliati a fine frase) che l'autore sposta o accorcia
+evidenziando nel pannello del testo, copertina fra gli scenari; striscia dei 9 riquadri (vuoto · in lavorazione ·
 completo); vignetta grande su cui si piazzano gli indizi toccando e si spostano trascinando (Pointer Events),
-distanza minima fra due indizi 140 unità; frammenti, consegna, serratura (quattro tipi; per «punto» si disegna
-la zona sulla vignetta), due spinte, con contatori di caratteri; contatore «indizi 11 di 18» e «serrature:
+distanza minima fra due indizi 140 unità; frammenti, carta facoltativa per ogni indizio (scelta dal
+repertorio di personaggi e luoghi), consegna, serratura (cinque tipi; per «punto» si disegna la zona sulla
+vignetta, per «carta» si sceglie dal repertorio), due spinte, scelta della copertina fra gli scenari, con contatori di caratteri; contatore «indizi 11 di 18» e «serrature:
 codice 2 di 3 …» sempre visibili; i problemi di `problemiStanza` mostrati sul riquadro che li causa, in ambra.
 «Prova questo riquadro» lo apre nel motore di gioco.
 
@@ -786,7 +821,8 @@ git commit -m "Collaudo, invio, Le mie stanze con nota del docente, Dati e versi
 
 - [ ] **Step 1: Coda**
 
-Come Houses Dash per chiave, blocco dei tentativi, chiavi sbagliate di oggi, «Esci». Ogni stanza in una
+Come Houses Dash per chiave, blocco dei tentativi, chiavi sbagliate di oggi, «Esci». In testa a ogni stanza:
+protagonista, missione ed estratto, come li vedrà chi gioca. Poi una
 riga per riquadro: miniatura della vignetta con indizi e zona del «punto», frammenti, consegna, soluzione,
 spinte, passo del romanzo accanto quando c'è; esito del controllo del server; lista di controllo di chi
 approva (sezione 13 del design). Pulsanti «Approva», «Rimanda» (si toccano i riquadri da rivedere e si scrive

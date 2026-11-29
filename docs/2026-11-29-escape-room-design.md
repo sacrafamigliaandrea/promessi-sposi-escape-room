@@ -138,6 +138,16 @@ gli aiuti che l'autore aveva previsto.
 
 - Una stanza = un capitolo = **9 riquadri**, uno per vignetta, nell'ordine della tavola. [A]
 - La catena è lineare: la serratura del riquadro *k* scopre il riquadro *k + 1*; la nona apre l'uscita. [A]
+- **Protagonista, missione, estratto** [A, obbligatori]. Ogni stanza ha un personaggio del romanzo che deve
+  risolvere gli enigmi: lo studente gioca nei suoi panni. L'autore sceglie il **protagonista** fra le carte
+  personaggio del repertorio, scrive la **missione** (da 10 a 140 caratteri: «Renzo deve uscire dallo studio
+  dell'Azzeccagarbugli prima che il dottore capisca contro chi vuole fare causa») e fissa l'**estratto** del
+  capitolo da cui la stanza parte (da 80 a 900 caratteri). L'officina propone l'estratto partendo dal punto
+  del capitolo agganciato alla prima vignetta; l'autore lo sposta o lo accorcia. Il protagonista vale per
+  tutta la stanza, non per il singolo riquadro; nei capitoli corali si sceglie un testimone.
+- **Finestra d'ingresso** [A]. Entrando nella stanza si apre una finestra con copertina, protagonista
+  (immagine e nome), missione ed estratto del libro («Manzoni, capitolo VIII»). Si riapre durante il gioco
+  dal pulsante «La missione». All'uscita: «Renzo ce l'ha fatta».
 - Chi gioca può sempre tornare ai riquadri già aperti. Un indizio può quindi rimandare a un riquadro
   precedente («ricorda il numero del riquadro 2»), mai a uno successivo.
 
@@ -145,7 +155,7 @@ gli aiuti che l'autore aveva previsto.
 
 | Elemento | Regola |
 |---|---|
-| **Indizi** | Da 1 a 3 punti piazzati sulla vignetta. Ognuno, toccato, rivela un frammento di testo (massimo 80 caratteri). |
+| **Indizi** | Da 1 a 3 punti piazzati sulla vignetta. Ognuno, toccato, rivela un frammento di testo (massimo 80 caratteri). A un indizio si può legare una **carta del repertorio** (un personaggio o un luogo): trovata, finisce nel taccuino con immagine e nome. [A] |
 | **Consegna** | La domanda della serratura (massimo 120 caratteri). |
 | **Serratura** | Una fra quattro, tutte a risposta esatta (tabella sotto). |
 | **Spinte** | Due aiuti scritti dall'autore (massimo 100 caratteri l'uno): il primo orienta, il secondo quasi risolve. Il terzo aiuto è la soluzione e la mostra il gioco. |
@@ -157,12 +167,18 @@ gli aiuti che l'autore aveva previsto.
 | **Parola** | Una parola o un nome, da 2 a 16 lettere contate senza spazi («Azzeccagarbugli», «don Abbondio») | Senza maiuscole, accenti, spazi, apostrofi, trattini |
 | **Ordine** | Da 3 a 5 cartellini (massimo 24 caratteri) nell'ordine giusto | Il gioco li mescola; conta la sequenza |
 | **Punto** | Una zona della vignetta | Il giocatore tocca il dettaglio giusto, con una tolleranza |
+| **Carta** [A] | Una carta del repertorio (personaggio o luogo) | Il giocatore la sceglie dal repertorio intero, non da poche opzioni: così non diventa una scelta multipla |
+
+**Il repertorio.** Otto tavole di Andrea, ritagliate in `repertorio/`: personaggi (3 tavole, 27 figure), luoghi
+(3 tavole, 27) e scenari senza figure umane (2 tavole, 18). Personaggi e luoghi sono le carte; ognuna ha un
+nome e una riga di ruolo, trascritti dalla didascalia. Gli scenari fanno da **copertina** della stanza,
+scelta dall'autore: compare sulla scheda in bacheca e come fondo della schermata d'uscita. [C]
 
 ### 6.3 Il vincolo (il «budget»)
 
 - **Al massimo 18 indizi in tutta la stanza** (da 9 a 18). Tre indizi in ogni riquadro non ci stanno: bisogna
   decidere dove servono. La rinuncia è la decisione.
-- **Nessun tipo di serratura più di 3 volte.** Con 9 serrature e 4 tipi ne compaiono almeno 3.
+- **Nessun tipo di serratura più di 3 volte.** Con 9 serrature e 5 tipi ne compaiono almeno 3.
 - **Autosufficienza** (la controlla chi approva, non la macchina): una serratura si apre con ciò che si vede
   nel riquadro, con i riquadri già aperti e con ciò che si sa del capitolo.
 
@@ -406,6 +422,7 @@ index.html            tutta l'app
 novechiavi.gs         Apps Script (non va online)
 vignette/NN/K.webp    le vignette ritagliate (NN capitolo, K riquadro)
 vignette/NN/t.webp    la tavola intera ridotta, per la mappa
+repertorio/<tavola>/K.webp  personaggi, luoghi, scenari
 testo/NN.js           il capitolo NN diviso in capoversi
 stampabili/           etichette del codice, rubrica
 strumenti/            ritaglio, preparazione del testo, agganci, verifiche (non vanno online)
@@ -502,6 +519,10 @@ Regola della skill: prima il ciclo di gioco di un riquadro in bianco e nero con 
 17. Tetti di peso: `dati` ≤ 9.000 caratteri, richiesta ≤ 10.500.
 18. Indirizzo Vercel proprio, come Houses Dash; nessuna scheda di portale in questo progetto.
 19. Colori di riscontro ambra, verde oliva e azzurro lago, presi dalle tavole.
+20. Scenari del repertorio come copertina della stanza e fondo dell'uscita; serratura «carta» con scelta dal
+    repertorio intero.
+21. Estratto d'ingresso proposto dall'officina a partire dall'aggancio della vignetta 1; lunghezza 80–900
+    caratteri; missione 10–140 caratteri.
 
 ## 18. Domanda aperta
 
