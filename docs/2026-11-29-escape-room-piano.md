@@ -23,7 +23,7 @@ copiano nomi, protocollo e difese è `~/Documents/ClaudeCode/Geometry_Dush/` (`R
 - Mai emoji Unicode nell'interfaccia: icone SVG, CSS o badge di testo.
 - Mai rosso: errori e avvisi in ambra; riscontri in ambra/ocra, verde oliva, azzurro lago.
 - Colori di base: carta `#F4E8D0`, carta chiara `#FAF1DC`, sabbia `#C8B79A`, filetto `#82623E`, inchiostro `#3A2412`.
-- Ottimizzata per 1920 × 1080 (monitor da 22"); utilizzabile su iPad in orizzontale. Solo Pointer Events, `touch-action` sulle aree di tocco, `100dvh`.
+- Ottimizzata per 1920 × 1080 (monitor da 22"); utilizzabile su iPad in orizzontale. **Deve funzionare in SPIN Safe Browser su iPad** (richiesta di Andrea): motore WebKit dentro un'app con filtro dei contenuti. Niente `window.open`, download, Fullscreen API, service worker, `navigator.share` obbligatorio; audio solo dopo un tocco; domini necessari, da far sbloccare se il filtro li ferma: l'indirizzo Vercel dell'app, `script.google.com`, `script.googleusercontent.com`, `fonts.googleapis.com`, `fonts.gstatic.com`. Solo Pointer Events, `touch-action` sulle aree di tocco, `100dvh`.
 - Il gioco non scrive nulla sul dispositivo: niente `localStorage`, `sessionStorage`, cookie, IndexedDB.
 - Nessun dato personale: nickname di fantasia. Nessuna IA. **Niente Casate, punti né classifiche** (decisione di Andrea, 29/11/2026): al loro posto il badge «Taratura riuscita» sulla scheda della stanza.
 - Testo degli studenti scritto nella pagina solo con `textContent`, mai come HTML.
@@ -615,6 +615,17 @@ Decisione di Andrea (29/11/2026). Toglie quanto ereditato da Houses Dash e già 
 - [ ] **Step 4: Verificare** — `node strumenti/prova-regole.js`, `node strumenti/sincronizza-script.js --controlla`, `node strumenti/prova-apps-script.js`, `node strumenti/prova-capitoli.js`; nel browser: menu senza Casate e classifica a 1920×1080 e 1024×768, console senza errori.
 - [ ] **Step 5: Commit** — `git commit -m "Via Casate, punti e classifica"`
 
+### Task 8c: Pagina di controllo per SPIN Safe Browser
+
+Da eseguire subito dopo il Task 9: serve ad Andrea per provare sugli iPad della scuola, prima del resto, che il filtro di SPIN non blocchi ciò da cui l'app dipende.
+
+**Files:**
+- Create: `prova-dispositivo.html` (nella radice, va online con l'app; nessun dato personale, sola lettura)
+
+- [ ] **Step 1:** Pagina autonoma (CSS e JS in linea, stessa veste pergamena) che esegue e mostra in una tabella, con esito verde oliva / ambra e una frase chiara per ogni riga: browser e versione (user agent), larghezza e altezza dello schermo; caricamento dei caratteri Google Fonts (`document.fonts.check`); immagine WebP (`vignette/01/1.webp`); un `testo/01.js` caricato con `<script>`; JSONP verso `CONFIG.URL_SCRIPT` letto da `index.html` (azione di base, attende `servizio: 'Promessi Sposi Escape Room'`) e, se risponde, `action=stanze`; richiesta JSONP lunga 10.500 caratteri; Pointer Events (`window.PointerEvent`); attributo `inert` (`'inert' in HTMLElement.prototype`); `100dvh` (`CSS.supports('height','100dvh')`); `String.prototype.normalize`; riproduzione di un breve suono dopo il tocco di un pulsante (Web Audio, nessun file); storage non usato. In fondo: «Fai una foto a questa pagina e mandala al docente» e l'elenco dei domini da sbloccare se una riga è ambra.
+- [ ] **Step 2:** Verifica nel browser dell'app a 1024×768: tutte le righe verdi con il server di prova (`?script=` accettato solo in locale) e con lo script reale in sola lettura.
+- [ ] **Step 3:** Commit — `git commit -m "Pagina di controllo per SPIN Safe Browser"`
+
 ### Task 9: Motore di gioco e stanza d'esempio
 
 **Files:**
@@ -877,6 +888,19 @@ git commit -m "Area docente: coda leggibile a colpo d'occhio, rimando con nota, 
 ```
 
 ---
+
+### Task 13b: Trailer d'apertura
+
+Copione approvato da Andrea: `docs/trailer-copione.md` (testo, SSML per Speech Studio, sottotitoli). Voce: `audio/trailer.mp3`, generata da Andrea con Azure AI Speech (livello gratuito). Finché il file manca, il trailer funziona con i soli sottotitoli.
+
+**Files:**
+- Modify: `index.html` (schermata `trailer`, blocco `/*TRAILER-INIZIO*/ … /*TRAILER-FINE*/` con la sequenza dei quadri)
+- Create: `audio/` (il file lo aggiunge Andrea)
+
+- [ ] **Step 1: Sequenza** — 60–70 s, orizzontale, una frase dei sottotitoli per quadro, ognuna con il suo tempo d'inizio in secondi (allineati alle pause del copione; se l'MP3 c'è, i tempi si correggono sulla traccia vera). Immagini solo del progetto: tavole del capitolo I e altri capitoli, vignette di Manzoni, repertorio. Movimenti in stile trailer social: zoom lenti, carrellate, tagli netti, scritte cinetiche grandi, una vignetta che si chiude con una serratura e si riapre. Solo CSS (transform, opacity) e `requestAnimationFrame`; nessuna libreria.
+- [ ] **Step 2: Comportamento** — parte dopo «Entra» alla prima apertura della sessione (dopo un tocco: l'audio è sbloccato), si salta in ogni momento («Salta», Esc), si rivede dalla home («Guarda il trailer»). Sottotitoli sempre visibili, leggibili a 3 metri. Con «riduci movimento» del sistema: dissolvenze al posto dei movimenti. Tappeto musicale sintetizzato con Web Audio, sotto la voce (volume basso), spegnibile. Funziona in SPIN Safe Browser (niente Fullscreen API).
+- [ ] **Step 3: Verifica** — nel browser a 1920×1080 e 1024×768, con e senza `audio/trailer.mp3`; durata misurata; «Salta» porta al menu; console pulita.
+- [ ] **Step 4: Commit** — `git commit -m "Trailer d'apertura"`
 
 ### Task 14: README, verifica finale, Vercel
 
