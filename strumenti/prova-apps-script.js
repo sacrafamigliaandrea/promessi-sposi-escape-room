@@ -45,14 +45,17 @@ const bozza = (codice, sid, v, stanza = stanzaValida(), extra = {}) =>
 function invia(codice, sid, v, opz = {}) {
   let stanza = opz.stanza || stanzaValida();
   if (opz.testo) stanza = mod(s => { s.r[2].c = opz.testo; });
+  if (opz.tit) stanza = { ...stanza, tit: opz.tit };                 // il titolo vero è quello dentro la stanza
   return { action: 'invia', codice, sid, v, cap: stanza.cap, titolo: opz.titolo || stanza.tit, nick: opz.nick || 'TassoTenace', casa: 'tasso', diff: 'media',
            dati: codifica(stanza), scia: opz.scia || sciaDi(stanza, opz.sciaSbagliataAl), deb: '5' };
 }
 const CHIAVE = 'prova-chiave-lunga', RIGA_CHIAVE = "const CHIAVE_DOCENTE = 'cambiami';";
 const CON_CHIAVE = [RIGA_CHIAVE, "const CHIAVE_DOCENTE = 'prova-chiave-lunga';"];
-const modera = (sid, v, stato, rivedere, nota) => ({ action: 'modera', chiave: CHIAVE, sid, v, stato, rivedere, nota });
 const g = creaAmbiente(GS, { sostituisci: [CON_CHIAVE] });
-const TITOLO = 8, NICK = 5, AID = 4, STATO = 3;
+const TITOLO = 8, NICK = 5, AID = 4, STATO = 3, SALVATO = 14;
+/* il docente modera la riga che ha letto: "salvato" (predefinito: quello attuale nel foglio) dice quale versione del contenuto */
+const modera = (sid, v, stato, rivedere, nota, salvato) => ({ action: 'modera', chiave: CHIAVE, sid, v, stato, rivedere, nota,
+  salvato: salvato === undefined ? rigaDi(sid + '~' + v)[SALVATO] : salvato });
 const righe = () => (g.fogli.Stanze ? g.fogli.Stanze.righe.slice(1) : []);
 const righeDi = chiave => righe().filter(r => r[0] === chiave).length;
 const rigaDi = chiave => righe().find(r => r[0] === chiave) || [];
@@ -79,6 +82,7 @@ t('bozza con codice sbagliato', g.json(bozza('AAAAAAAAA', 'Sxyz12345', 1)).error
 t('bozza con identificativo storto', g.json(bozza(K1, 'Lxyz12345', 1)).ok === false && g.json(bozza(K1, 'Sxyz', 1)).ok === false && g.json(bozza(K1, 'Sxyz12345', 0)).ok === false);
 t('bozza con dati non decifrabili', g.json({ ...bozza(K1, 'Sxyz12345', 1), dati: 'abc<script>' }).ok === false && g.json({ ...bozza(K1, 'Sxyz12345', 1), dati: 'AAAA' }).ok === false);
 t('una bozza non va in coda né in bacheca', g.json({ action: 'stanze' }).stanze.length === 0 && g.json({ action: 'coda', chiave: CHIAVE }).stanze.length === 0);
+t('il titolo della bozza viene dalla stanza, non dal parametro', g.json(bozza(K1, 'Sabc12345', 1, altraStanza, { titolo: 'www.sito.it/x' })).ok && rigaDi('Sabc12345~1')[TITOLO] === altraStanza.tit);
 t('una bozza non si modera', g.json(modera('Sabc12345', 1, 'approvato')).ok === false && rigaDi('Sabc12345~1')[STATO] === 'bozza');
 
 // --- invio con controllo a monte
@@ -96,6 +100,8 @@ r = g.json(invia(K1, 'Sabc12345', 1));
 t('invio valido → attesa', r.ok === true && r.stato === 'attesa', r);
 t('l\'invio segna l\'avviso per il docente', JSON.parse(g.props.avvisi || '[]').includes('Sabc12345~1'));
 t('bozza su stanza in attesa', g.json(bozza(K1, 'Sabc12345', 1)).errore === 'in-attesa');
+const datiInAttesa = rigaDi('Sabc12345~1')[10];
+t('nuovo invio su stanza in attesa: rifiutato, il contenuto non cambia', g.json(invia(K1, 'Sabc12345', 1, { stanza: altraStanza })).errore === 'in-attesa' && rigaDi('Sabc12345~1')[10] === datiInAttesa);
 t('invio di un altro autore', g.json(invia(K2, 'Sabc12345', 1)).errore === 'altro-autore');
 t('nessuna stanza in bacheca prima dell’approvazione', g.json({ action: 'stanze' }).stanze.length === 0);
 t('stanza in attesa non si scarica', g.json({ action: 'stanza', sid: 'Sabc12345', v: 1 }).ok === false);
@@ -107,14 +113,22 @@ t('coda senza chiave', g.json({ action: 'coda', chiave: 'sbagliata' }).ok === fa
 t('rimanda senza nota', g.json(modera('Sabc12345', 1, 'rivedere', '000010000', '')).ok === false);
 t('rimanda senza riquadri segnati', g.json(modera('Sabc12345', 1, 'rivedere', '000000000', 'Il codice del 5 non torna col testo')).ok === false);
 t('rimanda con nota troppo lunga', g.json(modera('Sabc12345', 1, 'rivedere', '000010000', 'x'.repeat(201))).ok === false);
+const salvatoLetto = cd.stanze[0].salvato;
+t('la coda porta il salvato della riga', salvatoLetto === rigaDi('Sabc12345~1')[SALVATO] && salvatoLetto > 0);
+t('moderare senza dire quale versione si è letta', g.json(modera('Sabc12345', 1, 'approvato', undefined, undefined, '')).errore === 'cambiata');
 t('stato inesistente', g.json(modera('Sabc12345', 1, 'bozza')).ok === false && g.json(modera('Sabc12345', 1, 'cancellato')).ok === false);
 t('rimanda con nota', g.json(modera('Sabc12345', 1, 'rivedere', '000010000', 'Il codice del 5 non torna col testo')).ok);
 let au = mia(g, K1, 'Sabc12345');
 t('l’autore legge la nota', g.json({ action: 'autore', codice: K1 }).stanze[0].nota.startsWith('Il codice'));
 t('...con i riquadri da rivedere e lo stato', au.rivedere === '000010000' && au.stato === 'rivedere' && au.superata === false && au.crediti === '', au);
+t('una stanza rimandata non si approva così com\'è', g.json(modera('Sabc12345', 1, 'approvato')).errore === 'stato' && rigaDi('Sabc12345~1')[STATO] === 'rivedere');
 t('dopo il rimando la bozza si può salvare', g.json(bozza(K1, 'Sabc12345', 1)).ok);
-t('...e la nota resta leggibile', mia(g, K1, 'Sabc12345').nota.startsWith('Il codice'));
-t('approvazione', g.json(invia(K1, 'Sabc12345', 1)).ok && g.json(modera('Sabc12345', 1, 'approvato')).ok);
+t('...e torna bozza, con nota e riquadri ancora leggibili', (q => q.stato === 'bozza' && q.nota.startsWith('Il codice') && q.rivedere === '000010000')(mia(g, K1, 'Sabc12345')));
+t('una bozza rimandata non si approva', g.json(modera('Sabc12345', 1, 'approvato')).errore === 'bozza');
+t('rinvio dopo il rimando → attesa', g.json(invia(K1, 'Sabc12345', 1)).stato === 'attesa');
+t('approvare da una coda letta prima del rinvio: «cambiata»', g.json(modera('Sabc12345', 1, 'approvato', undefined, undefined, salvatoLetto)).errore === 'cambiata' && rigaDi('Sabc12345~1')[STATO] === 'attesa');
+t('...e anche rimandare', g.json(modera('Sabc12345', 1, 'rivedere', '100000000', 'Nota su una versione vecchia', salvatoLetto)).errore === 'cambiata');
+t('approvazione', g.json(modera('Sabc12345', 1, 'approvato')).ok);
 t('approvata: nota e riquadri da rivedere azzerati', mia(g, K1, 'Sabc12345').nota === '' && mia(g, K1, 'Sabc12345').rivedere === '000000000');
 t('bozza su stanza approvata', g.json(bozza(K1, 'Sabc12345', 1)).errore === 'approvata');
 t('nuovo invio su stanza approvata', g.json(invia(K1, 'Sabc12345', 1)).errore === 'approvata');
@@ -129,18 +143,33 @@ t('stanza inesistente', g.json({ action: 'stanza', sid: 'Snone12345', v: 1 }).ok
 t('una stanza fedele al testo lo dice in bacheca', g.json(invia(K2, 'Sfed12345', 1, { stanza: fedele() })).stato === 'attesa' && g.json(modera('Sfed12345', 1, 'approvato')).ok
   && g.json({ action: 'stanze' }).stanze.find(s => s.sid === 'Sfed12345').fedele === true);
 t('nascondere toglie dalla bacheca', g.json(modera('Sfed12345', 1, 'nascosto')).ok && !g.json({ action: 'stanze' }).stanze.some(s => s.sid === 'Sfed12345'));
+t('una stanza nascosta non si rinvia né si riscrive', g.json(invia(K2, 'Sfed12345', 1, { stanza: fedele() })).errore === 'nascosta' && g.json(bozza(K2, 'Sfed12345', 1)).errore === 'nascosta' && rigaDi('Sfed12345~1')[STATO] === 'nascosto');
+t('una stanza nascosta non si approva direttamente', g.json(modera('Sfed12345', 1, 'approvato')).errore === 'stato');
+g.props.avvisi = '[]'; g.json(invia(K2, 'Sfed12345', 1, { stanza: fedele() }));
+t('...né genera un nuovo avviso', g.props.avvisi === '[]');
 t('versione 2 approvata: in bacheca solo la più recente', g.json(invia(K1, 'Sabc12345', 2, { stanza: altraStanza })).stato === 'attesa' && g.json(modera('Sabc12345', 2, 'approvato')).ok
   && (q => q.length === 1 && q[0].v === 2)(g.json({ action: 'stanze' }).stanze.filter(s => s.sid === 'Sabc12345')));
 g.json(modera('Sabc12345', 2, 'nascosto'));
 t('...e nascosta la 2 torna la 1', g.json({ action: 'stanze' }).stanze.find(s => s.sid === 'Sabc12345').v === 1);
+// versioni: una alla volta, e la nuova solo dopo che la precedente è in bacheca
+t('versione che salta un numero', g.json(bozza(K1, 'Sabc12345', 5)).errore === 'versione');
+t('versione 3 con la 2 non approvata', g.json(bozza(K1, 'Sabc12345', 3)).errore === 'versione' && g.json(invia(K1, 'Sabc12345', 3)).errore === 'versione');
+t('versione 2 senza la 1', g.json(bozza(K2, 'Snuo12345', 2)).errore === 'versione');
 
 // --- testo maldestro o malevolo
-t('invio con titolo-formula e nickname con tag', g.json(invia(K3, 'Sdef12345', 1, { titolo: '=HYPERLINK("x")', nick: '<img>Nick_ok' })).ok);
+t('invio con titolo-formula e nickname con tag', g.json(invia(K3, 'Sdef12345', 1, { tit: '=HYPERLINK("x")', nick: '<img>Nick_ok' })).ok);
 t('formula neutralizzata', !/^[=+\-@]/.test(rigaDi('Sdef12345~1')[TITOLO]));
 t('tag tolti dal nickname', !/[<>]/.test(rigaDi('Sdef12345~1')[NICK]));
 t('invio con nickname «Mario Rossi»', g.json(invia(K3, 'Sghi12345', 1, { nick: 'Mario Rossi' })).ok);
 t('nickname con spazio ridotto', rigaDi('Sghi12345~1')[NICK] === 'MarioRossi');
-t('nickname troppo corto', g.json(invia(K3, 'Sjkl12345', 1, { nick: 'a b' })).ok === false && g.json(invia(K3, 'Sjkl12345', 1, { titolo: '==' })).ok === false);
+t('nickname troppo corto', g.json(invia(K3, 'Sjkl12345', 1, { nick: 'a b' })).ok === false && g.json(invia(K3, 'Sjkl12345', 1, { tit: '==' })).ok === false);
+t('versione 2 con la 1 ancora in attesa', g.json(invia(K3, 'Sghi12345', 2)).errore === 'versione');
+r = g.json(invia(K3, 'Stit12345', 1, { tit: 'www.sito.it/x' }));
+t('titolo con link rifiutato', r.errore === 'controllo' && /indirizz/.test(r.motivo), r);
+t('titolo con caratteri di controllo rifiutato', /invisibili/.test(g.json(invia(K3, 'Stit12345', 1, { tit: 'Ti\u0001tolo\u0007' })).motivo || ''));
+t('un titolo-link nel parametro non arriva nel foglio', g.json(invia(K3, 'Stit12345', 1, { titolo: 'www.sito.it/x' })).ok && rigaDi('Stit12345~1')[TITOLO] === stanzaValida().tit);
+t('caratteri di controllo tolti dal nickname', g.json(invia(K3, 'Sctl12345', 1, { nick: 'Ma\u0001rio\u007F_1' })).ok && rigaDi('Sctl12345~1')[NICK] === 'Mario_1');
+t('...e dalla nota del docente', g.json(modera('Sctl12345', 1, 'rivedere', '010000000', 'Ri\u0007leggi\u0000 il riquadro 2')).ok && rigaDi('Sctl12345~1')[24] === 'Rileggi il riquadro 2');
 t('link rifiutato', /indirizz/.test(g.json(invia(K3, 'Slnk12345', 1, { testo: 'www.sito.it' })).motivo));
 t('nessuna cella comincia con =', righe().every(q => q.every(x => !(typeof x === 'string' && /^[=+\-@]/.test(x)))));
 
@@ -172,7 +201,8 @@ t('la revisione è cambiata davvero nello script rilanciato', g2.json({ action: 
 t('stanza vecchia fuori dalla bacheca', g2.json({ action: 'stanze' }).stanze.length === 0);
 t('...e non si scarica', g2.json({ action: 'stanza', sid: 'Sabc12345', v: 1 }).ok === false);
 t('l’autore la vede superata', g2.json({ action: 'autore', codice: K1 }).stanze[0].superata === true);
-t('approvare una stanza superata', g2.json(modera('Sabc12345', 1, 'approvato')).errore === 'controllo');
+t('approvare una stanza superata (in attesa)', g2.json(modera('Sdef12345', 1, 'approvato')).errore === 'controllo' && rigaDi('Sdef12345~1')[STATO] === 'attesa');
+t('...una già approvata non si «riapprova»', g2.json(modera('Sabc12345', 1, 'approvato')).errore === 'stato');
 t('coda: le stanze in attesa superate risultano non valide', g2.json({ action: 'coda', chiave: CHIAVE }).stanze.filter(q => q.stato === 'attesa').every(q => q.verifica && q.verifica.ok === false));
 
 // --- regole allineate

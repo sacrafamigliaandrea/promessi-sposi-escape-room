@@ -22,20 +22,26 @@
    ?action=classifica&callback=         { case: { tasso: { punti, presenti }, ... } }
    ?action=bozza&codice=&sid=&v=&cap=&titolo=&nick=&casa=&dati=&callback=
                                         salva la bozza (nessun controllo di forma, solo peso e caratteri) → { ok, salvato }
-                                        errori: codice · in-attesa · approvata · altro-autore · troppe · pesante
+                                        errori: codice · in-attesa · approvata · nascosta · altro-autore · troppe · versione · pesante
+                                        Il titolo salvato è sempre stanza.tit (dentro dati): il parametro titolo è ignorato.
    ?action=invia&codice=&sid=&v=&cap=&titolo=&nick=&casa=&diff=&dati=&scia=&deb=&callback=
                                         CONTROLLO A MONTE (vedi controlla_): se la stanza non lo supera la risposta è
                                         { ok:false, errore:"controllo", motivo:"..." } e non si scrive nulla; altrimenti { ok, stato:"attesa" }
+                                        Si inviano solo righe nuove, bozze e stanze rimandate: errori in-attesa · approvata · nascosta ·
+                                        versione (una versione alla volta, la nuova solo dopo l'approvazione della precedente)
    ?action=stanze&callback=             bacheca: per ogni stanza la versione approvata più recente, SENZA dati
    ?action=stanza&sid=&v=&callback=     una stanza intera (solo approvata e sulla revisione attuale del capitolo)
    ?action=autore&codice=&callback=     tutte le righe di chi possiede quel codice, complete, con nota, rivedere, crediti
                                         e "superata": true se la revisione del capitolo è cambiata
    ?action=coda&chiave=&callback=       (docente) tutte le stanze inviate (non le bozze); "sbagliati" = chiavi errate di oggi;
                                         ogni stanza non ancora in bacheca porta "verifica" = esito del controllo rifatto adesso
-   ?action=modera&chiave=&sid=&v=&stato=&rivedere=&nota=&callback=
-                                        (docente) attesa · rivedere · approvato · nascosto. "rivedere" chiede i riquadri da
-                                        rivedere (9 caratteri 0/1, almeno un 1) e una nota da 3 a 200 caratteri; "approvato" è
-                                        accettato solo se la stanza supera il controllo: altrimenti errore "controllo" con "motivo"
+   ?action=modera&chiave=&sid=&v=&stato=&salvato=&rivedere=&nota=&callback=
+                                        (docente) attesa · rivedere · approvato · nascosto. "approvato" e "rivedere" valgono solo per
+                                        una stanza in attesa (altrimenti errore "stato") e chiedono "salvato" = il campo salvato della
+                                        riga come la coda l'ha mostrata: se nel frattempo è cambiata, errore "cambiata" (ricaricare la
+                                        coda). "rivedere" chiede i riquadri da rivedere (9 caratteri 0/1, almeno un 1) e una nota da 3
+                                        a 200 caratteri; "approvato" è accettato solo se la stanza supera il controllo: altrimenti
+                                        errore "controllo" con "motivo"
    ?action=azzera&chiave=               (docente) azzera la classifica
    Errori delle azioni del docente: "chiave" (con "rimasti") · "bloccato" (con "attesa" in secondi) · "chiave-debole"
    Ogni azione: una richiesta più lunga di LIMITI.richiesta caratteri, o un campo dati più lungo di LIMITI.dati, è
@@ -215,7 +221,7 @@ const RE_B64 = /^[A-Za-z0-9_-]+$/;            // dati e scia sono base64url (cod
 const RE_DEB = /^[0-9a-z.]{0,24}$/;           // debrief dell'autore: solo scelte, nessun testo libero
 const DIFF = ['facile', 'media', 'difficile'], STATI_DOCENTE = ['attesa', 'rivedere', 'approvato', 'nascosto'];
 function testo_(s, max) {
-  return String(s == null ? '' : s).replace(/[<>"\\]/g, '').replace(/^[\s=+\-@]+/, '').replace(/\s+/g, ' ').trim().slice(0, max);
+  return String(s == null ? '' : s).replace(/[\x00-\x1F\x7F]/g, '').replace(/[<>"\\]/g, '').replace(/^[\s=+\-@]+/, '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 function versione_(v) { const n = parseInt(v, 10); return String(n) === String(v).trim() && n >= 1 && n <= 99 ? n : 0; }
 function trova_(valori, chiave) { for (let k = valori.length - 1; k >= 0; k--) if (String(valori[k][C.chiave]) === chiave) return k; return -1; }
@@ -260,7 +266,7 @@ function controlla_(dati, scia, cap) {
 }
 
 /* campi comuni a bozza e invio. Restituisce i campi puliti oppure { errore } */
-function campi_(p, invio) {
+function campi_(p) {
   const dati = String(p.dati == null ? '' : p.dati);
   if (dati.length > LIMITI.dati) return { errore: 'pesante' };            // prima di tutto, e prima di decifrare
   const aid = aidDi(String(p.codice || ''));                               // l'autore si ricava SOLO dal codice
@@ -269,75 +275,95 @@ function campi_(p, invio) {
   if (!RE_SID.test(sid) || !v) return { errore: 'identificativi non validi' };
   if (!haCapitolo_(cap) || String(cap) !== String(p.cap)) return { errore: 'capitolo inesistente' };
   if (CASE.indexOf(casa) < 0) return { errore: 'Casata mancante' };
-  const nick = testo_(p.nick, 14).replace(/[^A-Za-z0-9_\u00C0-\u00FF]/g, ''), titolo = testo_(p.titolo, LIMITI.titolo[1]);
+  const nick = testo_(p.nick, 14).replace(/[^A-Za-z0-9_\u00C0-\u00FF]/g, '');
   if (nick.length < 3) return { errore: 'nickname troppo corto' };
-  if (invio && titolo.length < LIMITI.titolo[0]) return { errore: 'titolo troppo corto' };
   if (!RE_B64.test(dati)) return { errore: 'dati non validi' };
-  return { aid: aid, sid: sid, v: v, chiave: sid + '~' + v, cap: cap, casa: casa, nick: nick, titolo: titolo, dati: dati };
+  // il titolo NON viene dal parametro "titolo": lo prende il chiamante dalla stanza decodificata (stanza.tit),
+  // l'unico testo che problemiStanza controlla (lunghezza, indirizzi web, < >, caratteri invisibili)
+  return { aid: aid, sid: sid, v: v, chiave: sid + '~' + v, cap: cap, casa: casa, nick: nick, titolo: '', dati: dati };
 }
 function rigaNuova_(f, stato, diff, scia, deb, ora) {
   return [f.chiave, f.sid, f.v, stato, f.aid, f.nick, f.casa, f.cap, f.titolo, diff, f.dati, scia, deb, ora, ora,
           0, 0, 0, 0, 0, 0, RIQUADRI_VUOTI, SBLOCCHI_VUOTI, '', '', NIENTE_DA_RIVEDERE];
 }
-/* dentro il blocco: la stanza appartiene a un altro autore? quante righe ha questo autore? dov'è la riga sid~v? */
+/* dentro il blocco: la stanza appartiene a un altro autore? quante righe ha questo autore? dov'è la riga sid~v?
+   VERSIONI: una alla volta (v al massimo una oltre la più alta di quel sid) e una nuova solo se la precedente è
+   stata approvata: altrimenti errore "versione". */
 function situazione_(r, f) {
-  let miei = 0;
+  let miei = 0, massima = 0, precedente = '';
   for (let k = 0; k < r.valori.length; k++) {
     const q = r.valori[k];
-    if (String(q[C.sid]) === f.sid && String(q[C.aid]) !== f.aid) return { errore: 'altro-autore' };
+    if (String(q[C.sid]) === f.sid) {
+      if (String(q[C.aid]) !== f.aid) return { errore: 'altro-autore' };
+      massima = Math.max(massima, Number(q[C.v]) || 0);
+      if (Number(q[C.v]) === f.v - 1) precedente = String(q[C.stato]);
+    }
     if (String(q[C.aid]) === f.aid) miei++;
   }
-  return { miei: miei, i: trova_(r.valori, f.chiave) };
+  const i = trova_(r.valori, f.chiave);
+  if (i < 0 && (f.v > massima + 1 || (f.v > 1 && precedente !== 'approvato'))) return { errore: 'versione' };
+  return { miei: miei, i: i };
 }
+/* "salvato" cresce a ogni scrittura della riga, anche due nello stesso millisecondo: modera lo usa per sapere
+   se il docente sta decidendo sulla versione che ha letto */
+const salvatoNuovo_ = q => Math.max(Date.now(), (q ? Number(q[C.salvato]) || 0 : 0) + 1);
 
 /* Bozza: costruire una stanza richiede più di una lezione e il dispositivo non ricorda nulla. Nessun controllo di
    forma, solo peso, caratteri e una stanza che si lasci decifrare. Due dispositivi con lo stesso codice: vince
    l'ultimo salvataggio, sulla stessa riga (identità = sid~v, mai il testo di "dati"). */
 function bozza_(p) {
-  const f = campi_(p, false);
+  const f = campi_(p);
   if (f.errore) return { ok: false, errore: f.errore };
   const st = decodificaStanza(f.dati);
   if (!st || typeof st !== 'object' || Array.isArray(st)) return { ok: false, errore: 'dati non validi' };
+  f.titolo = testo_(st.tit, LIMITI.titolo[1]);      // in bozza può essere ancora corto: il minimo si chiede all'invio
   return conBlocco_(function () {
-    const sh = stanzeSh_(), r = righe_(sh, N_COL), s = situazione_(r, f), ora = Date.now();
+    const sh = stanzeSh_(), r = righe_(sh, N_COL), s = situazione_(r, f);
     if (s.errore) return { ok: false, errore: s.errore };
     if (s.i >= 0) {
-      const q = r.valori[s.i], prima = String(q[C.stato]);
+      const q = r.valori[s.i], prima = String(q[C.stato]), ora = salvatoNuovo_(q);
       if (prima === 'attesa') return { ok: false, errore: 'in-attesa' };
       if (prima === 'approvato') return { ok: false, errore: 'approvata' };
-      // rimandata dal docente: resta "rivedere" (con nota e riquadri) finché l'autore non la rinvia
-      const stato = prima === 'rivedere' ? 'rivedere' : 'bozza';
-      sh.getRange(r.prima + s.i, C.stato + 1, 1, 8).setValues([[stato, f.aid, f.nick, f.casa, f.cap, f.titolo, String(q[C.diff] || ''), f.dati]]);
+      if (prima === 'nascosto') return { ok: false, errore: 'nascosta' };      // decisione del docente: l'autore può fare la versione dopo
+      // bozza, oppure rimandata dal docente: torna bozza; nota e riquadri da rivedere restano nelle loro colonne
+      sh.getRange(r.prima + s.i, C.stato + 1, 1, 8).setValues([['bozza', f.aid, f.nick, f.casa, f.cap, f.titolo, String(q[C.diff] || ''), f.dati]]);
       sh.getRange(r.prima + s.i, C.salvato + 1).setValue(ora);
       return { ok: true, salvato: ora };
     }
     if (s.miei >= MAX_PER_AUTORE) return { ok: false, errore: 'troppe' };
+    const ora = salvatoNuovo_(null);
     sh.appendRow(rigaNuova_(f, 'bozza', '', '', '', ora));
     return { ok: true, salvato: ora };
   });
 }
 
 function invia_(p) {
-  const f = campi_(p, true);
+  const f = campi_(p);
   if (f.errore) return { ok: false, errore: f.errore };
   const diff = String(p.diff || ''), scia = String(p.scia == null ? '' : p.scia), deb = String(p.deb == null ? '' : p.deb);
   if (DIFF.indexOf(diff) < 0) return { ok: false, errore: 'difficoltà mancante' };
   if (!RE_DEB.test(deb)) return { ok: false, errore: 'dati non validi' };
   const esame = controlla_(f.dati, scia, f.cap);
   if (!esame.ok) return { ok: false, errore: 'controllo', motivo: esame.motivo };
+  f.titolo = testo_(decodificaStanza(f.dati).tit, LIMITI.titolo[1]);      // dalla stanza controllata, mai dal parametro
+  if (f.titolo.length < LIMITI.titolo[0]) return { ok: false, errore: 'titolo troppo corto' };
   const statoNuovo = MODERAZIONE ? 'attesa' : 'approvato';
   const esito = conBlocco_(function () {
-    const sh = stanzeSh_(), r = righe_(sh, N_COL), s = situazione_(r, f), ora = Date.now();
+    const sh = stanzeSh_(), r = righe_(sh, N_COL), s = situazione_(r, f);
     if (s.errore) return { ok: false, errore: s.errore };
     if (s.i >= 0) {
-      const prima = String(r.valori[s.i][C.stato]);
+      // si inviano solo bozze e stanze rimandate: una stanza in coda non cambia sotto gli occhi del docente
+      const q = r.valori[s.i], prima = String(q[C.stato]), ora = salvatoNuovo_(q);
+      if (prima === 'attesa') return { ok: false, errore: 'in-attesa' };
       if (prima === 'approvato') return { ok: false, errore: 'approvata' };      // già in bacheca: si fa una versione nuova
+      if (prima === 'nascosto') return { ok: false, errore: 'nascosta' };
       sh.getRange(r.prima + s.i, C.stato + 1, 1, 10).setValues([[statoNuovo, f.aid, f.nick, f.casa, f.cap, f.titolo, diff, f.dati, scia, deb]]);
       sh.getRange(r.prima + s.i, C.salvato + 1).setValue(ora);
-      if (statoNuovo === 'attesa' && prima !== 'attesa') daAvvisare_(f.chiave);      // bozza o rimandata: entra in coda adesso
+      if (statoNuovo === 'attesa') daAvvisare_(f.chiave);      // bozza o rimandata: entra in coda adesso
       return { ok: true, stato: statoNuovo };
     }
     if (s.miei >= MAX_PER_AUTORE) return { ok: false, errore: 'troppe' };
+    const ora = salvatoNuovo_(null);
     sh.appendRow(rigaNuova_(f, statoNuovo, diff, scia, deb, ora));
     if (statoNuovo === 'attesa') daAvvisare_(f.chiave);
     return { ok: true, stato: statoNuovo };
@@ -488,6 +514,11 @@ function modera_(p) {
     if (i < 0) return { ok: false, errore: 'stanza non trovata' };
     const q = r.valori[i];
     if (String(q[C.stato]) === 'bozza') return { ok: false, errore: 'bozza' };      // non ancora inviata dall'autore
+    if (stato === 'approvato' || stato === 'rivedere') {
+      // si decide solo su una stanza in coda, e solo sulla versione che il docente ha letto (salvato della coda)
+      if (String(q[C.stato]) !== 'attesa') return { ok: false, errore: 'stato', motivo: 'la stanza non è in attesa: ricarica la coda' };
+      if (String(Number(q[C.salvato]) || 0) !== String(p.salvato == null ? '' : p.salvato).trim()) return { ok: false, errore: 'cambiata', motivo: 'la stanza è cambiata da quando hai aperto la coda: ricaricala' };
+    }
     if (stato === 'approvato') {      // in bacheca entra solo ciò che supera il controllo, qualunque cosa ci sia nel foglio
       const esame = controlla_(q[C.dati], q[C.scia], q[C.cap]);
       if (!esame.ok) return { ok: false, errore: 'controllo', motivo: esame.motivo };
@@ -835,6 +866,7 @@ function previsioneCentrata(d) {
 
 /* ----- validità della stanza: messaggi in italiano per l'autore; "Riquadro N: " = si aggancia al riquadro (1-based) ----- */
 const RE_LINK = /(https?:|www\.|\.(it|com|org|net)\b)/i;
+const RE_SPORCO = /[<>\x00-\x1F\x7F]/;      // segni da HTML e caratteri invisibili (di controllo): mai nei testi dello studente
 function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
   const P = [];
   if (!stanza || typeof stanza !== 'object' || Array.isArray(stanza)) return ['La stanza è vuota o rovinata: riparti dalla bozza.'];
@@ -906,6 +938,7 @@ function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
   if (totIndizi < L.indiziMin || totIndizi > L.indiziMax) P.push('Gli indizi in tutto devono essere da ' + L.indiziMin + ' a ' + L.indiziMax + ' (ora sono ' + totIndizi + ').');
   Object.keys(tipi).forEach(t => { if (tipi[t] > L.tipoMax) P.push('Ci sono ' + tipi[t] + ' serrature dello stesso tipo: al massimo ' + L.tipoMax + '.'); });
   testi.forEach(([A, x]) => { if (typeof x === 'string' && RE_LINK.test(x)) P.push(A + 'niente indirizzi internet nei testi.'); });
+  testi.forEach(([A, x]) => { if (typeof x === 'string' && RE_SPORCO.test(x)) P.push(A + 'niente segni < > né caratteri invisibili nei testi.'); });
   if (pesoStanza(stanza) > L.dati) P.push('La stanza è troppo pesante: accorcia qualche testo.');
   return P;
 }

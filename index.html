@@ -409,6 +409,7 @@ function previsioneCentrata(d) {
 
 /* ----- validità della stanza: messaggi in italiano per l'autore; "Riquadro N: " = si aggancia al riquadro (1-based) ----- */
 const RE_LINK = /(https?:|www\.|\.(it|com|org|net)\b)/i;
+const RE_SPORCO = /[<>\x00-\x1F\x7F]/;      // segni da HTML e caratteri invisibili (di controllo): mai nei testi dello studente
 function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
   const P = [];
   if (!stanza || typeof stanza !== 'object' || Array.isArray(stanza)) return ['La stanza è vuota o rovinata: riparti dalla bozza.'];
@@ -480,6 +481,7 @@ function problemiStanza(stanza, limiti = CONFIG.LIMITI) {
   if (totIndizi < L.indiziMin || totIndizi > L.indiziMax) P.push('Gli indizi in tutto devono essere da ' + L.indiziMin + ' a ' + L.indiziMax + ' (ora sono ' + totIndizi + ').');
   Object.keys(tipi).forEach(t => { if (tipi[t] > L.tipoMax) P.push('Ci sono ' + tipi[t] + ' serrature dello stesso tipo: al massimo ' + L.tipoMax + '.'); });
   testi.forEach(([A, x]) => { if (typeof x === 'string' && RE_LINK.test(x)) P.push(A + 'niente indirizzi internet nei testi.'); });
+  testi.forEach(([A, x]) => { if (typeof x === 'string' && RE_SPORCO.test(x)) P.push(A + 'niente segni < > né caratteri invisibili nei testi.'); });
   if (pesoStanza(stanza) > L.dati) P.push('La stanza è troppo pesante: accorcia qualche testo.');
   return P;
 }

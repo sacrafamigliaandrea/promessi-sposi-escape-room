@@ -121,6 +121,12 @@ t('8 riquadri', /riquadri/.test(R.problemiStanza(ottoRiquadri()).join()));
 t('frammento di 81 caratteri', R.problemiStanza(frammentoLungo(81)).length === 1, R.problemiStanza(frammentoLungo(81)));
 t('frammento: messaggio col numero del riquadro', /^Riquadro 1: /.test(R.problemiStanza(frammentoLungo(81))[0]));
 t('link nel testo', /indirizz/.test(R.problemiStanza(conTesto('vai su www.sito.it')).join()));
+const sporco = x => /invisibili/.test(R.problemiStanza(x).join());
+t('segni < > nella consegna', sporco(conTesto('apri <b>qui</b>')) && sporco(conTesto('a > b')));
+t('carattere di controllo nella consegna', sporco(conTesto('Tro\u0001va')) && sporco(conTesto('a\u007Fb')) && sporco(conTesto('riga\nnuova')));
+t('segni vietati in titolo, missione, frammento, spinta, cartellino, parola', sporco(mod(s => { s.tit = 'Ti\u0007tolo'; })) && sporco(conMissione('Renzo deve <fuggire> dal paese natale'))
+  && sporco(mod(s => { s.r[0].i[0].t = 'un <indizio>'; })) && sporco(mod(s => { s.r[0].h[0] = 'guarda\tbene'; })) && sporco(ordine(['Renzo', 'Lu<cia', 'Agnese'])) && sporco(parola('Perpe>tua')));
+t('accenti, apostrofi e virgolette restano ammessi', !sporco(conTesto('Perché l’Innominato dice «sì»? È "vero"?')));
 t('una spinta sola', R.problemiStanza(senzaSpinta2()).length === 1, R.problemiStanza(senzaSpinta2()));
 t('codice di 5 cifre', R.problemiStanza(codiceLungo('12345')).length === 1, R.problemiStanza(codiceLungo('12345')));
 t('passo oltre il capitolo', /passo/.test(R.problemiStanza(passoFuori()).join()));
