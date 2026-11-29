@@ -361,6 +361,56 @@ h3{font-size:24px;}
   .g-griglia{grid-template-columns:1fr;height:auto;} .g-vig{flex:none;height:60vw;}
   .ing-griglia{grid-template-columns:1fr;}
 }
+/* ---------- bacheca: indice dei capitoli a sinistra, schede del capitolo scelto a destra (le due colonne scorrono da sole) ---------- */
+#s-bacheca .corpo{overflow:hidden;}
+.ba-griglia{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;height:100%;}
+.ba-indice{display:flex;flex-direction:column;min-height:0;padding:14px 10px 10px 14px;}
+.ba-indice h2{margin:0 0 8px 4px;}
+.ba-indice ol{list-style:none;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:4px;padding-right:4px;}
+.ba-voce{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 10px;text-align:left;cursor:pointer;
+  touch-action:manipulation;background:transparent;border:1px solid transparent;border-radius:var(--raggio);}
+.ba-voce:hover{background:#FFF8E8;border-color:var(--sabbia);}
+.ba-voce.scelta{background:var(--carta);border-color:var(--filetto);box-shadow:inset 4px 0 0 var(--bruno);}
+.ba-num{font-family:var(--f-titoli);font-weight:700;font-size:20px;letter-spacing:.03em;}
+.ba-nome{font-size:15px;line-height:1.25;color:var(--inchiostro-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ba-voce.scelta .ba-nome{color:var(--inchiostro);}
+.ba-conta{min-width:30px;padding:1px 8px;text-align:center;font-size:14px;font-weight:700;border-radius:12px;background:var(--carta-chiara);border:1px solid var(--sabbia);}
+.ba-capitolo{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px;padding:2px 6px 12px 2px;}
+.ba-testa h2{font-size:32px;}
+.ba-errore{display:flex;align-items:center;gap:16px;justify-content:space-between;}
+.ba-schede{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;}
+.ba-scheda{display:flex;flex-direction:column;width:100%;height:100%;padding:0;overflow:hidden;text-align:left;cursor:pointer;touch-action:manipulation;}
+.ba-scheda:hover{background:#FFF8E8;}
+.ba-cop{display:block;width:100%;height:150px;object-fit:cover;object-position:center 45%;border-bottom:1px solid var(--filetto);background:var(--sabbia);}
+.ba-dentro{flex:1;display:flex;flex-direction:column;gap:8px;padding:12px 16px 14px;}
+.ba-pro{display:flex;align-items:center;gap:12px;margin-top:-42px;}
+.ba-pro img{flex:none;width:86px;aspect-ratio:690/460;object-fit:cover;object-position:top;border:1px solid var(--filetto);background:var(--sabbia);box-shadow:var(--ombra);}
+.ba-pro > span{display:flex;flex-direction:column;padding-top:34px;line-height:1.2;}
+.ba-pro b{font-size:16px;}
+.ba-pro > span > span{font-size:14px;color:var(--inchiostro-2);}
+.ba-titolo{font-family:var(--f-titoli);font-weight:700;font-size:27px;line-height:1.1;letter-spacing:.02em;}
+.ba-firma{font-size:16px;color:var(--inchiostro-2);margin-top:-4px;}
+.ba-mis{font-size:16px;line-height:1.4;}
+.ba-badges{display:flex;flex-wrap:wrap;gap:6px;}
+.ba-badge{padding:2px 10px;font-size:14px;font-weight:700;border-radius:12px;border:1px solid var(--sabbia);background:var(--carta);color:var(--inchiostro-2);}
+.ba-badge.oliva{background:var(--oliva-fondo);border-color:var(--oliva-filo);color:var(--oliva);}
+.ba-badge.lago{background:var(--lago-fondo);border-color:var(--lago-filo);color:var(--lago);}
+.ba-badge.bruno{background:var(--bruno);border-color:var(--inchiostro);color:var(--carta-chiara);}
+.ba-piede{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid var(--sabbia);}
+.ba-entra{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--bruno);}
+@media (max-width:1100px){
+  .ba-griglia{grid-template-columns:250px minmax(0,1fr);gap:14px;}
+  .ba-voce{grid-template-columns:44px minmax(0,1fr) auto;padding:5px 6px;}
+  .ba-schede{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+  .ba-cop{height:120px;}
+  .ba-titolo{font-size:24px;}
+}
+@media (max-width:760px){
+  #s-bacheca .corpo{overflow:auto;}
+  .ba-griglia{grid-template-columns:1fr;height:auto;}
+  .ba-indice ol{max-height:220px;}
+  .ba-capitolo{overflow:visible;}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;} .g-anello{animation:none;opacity:.7;}}
 </style>
 </head>
@@ -461,12 +511,9 @@ h3{font-size:24px;}
     <h1 id="t-bacheca" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Bacheca</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
-  <div class="corpo"><div class="largo" id="bacheca-corpo">
-    <div class="in-arrivo filetto pannello">
-      <span class="targhetta">Capitolo per capitolo</span>
-      <p>Qui compaiono le stanze approvate dal docente, raggruppate per capitolo. In testa al capitolo I c'è sempre la stanza d'esempio.</p>
-      <button class="btn primo" id="b-esempio"><svg class="ic" aria-hidden="true"><use href="#i-gioca"/></svg>Stanza d'esempio · Capitolo I</button>
-    </div>
+  <div class="corpo"><div class="largo ba-griglia" id="bacheca-corpo">
+    <nav class="ba-indice filetto" aria-labelledby="ba-t-indice"><h2 class="etichetta" id="ba-t-indice">Capitoli</h2><ol id="ba-capitoli"></ol></nav>
+    <section class="ba-capitolo" id="ba-capitolo" aria-labelledby="ba-t-capitolo"></section>
   </div></div>
 </section>
 
@@ -1108,6 +1155,91 @@ function mescola(n, caso) {
 }
 /*GIOCO-FINE*/
 
+/* ---------- BACHECA: elenco delle stanze e dati della giocata. JavaScript puro, niente DOM (lo prova strumenti/prova-bacheca.js). ----------
+   Il server (azione stanze) manda per ogni stanza la versione approvata più recente, senza dati; qui la si ripulisce
+   (mai fidarsi di ciò che arriva), la si raggruppa per capitolo e si decide che cosa mandare all'archivio durante la giocata.
+   Le risposte del debrief sono tutte a scelta (sezione 6.6 del design): l'ordine di SBLOCCHI è il k (1-5) dell'azione voto. */
+/*BACHECA-INIZIO*/
+const SBLOCCHI = [['consegna', 'rileggere la consegna'], ['indizio', 'un indizio che avevo saltato'], ['capitolo', 'ricordare il capitolo'],
+  ['spinta', 'una spinta'], ['soluzione', 'la soluzione']];
+const PARERI = [['facile', 'più facile', 'f'], ['giusta', 'giusta', 'g'], ['difficile', 'più difficile', 'd']];
+const DIFFICOLTA = ['facile', 'media', 'difficile'];
+const RE_SID_STANZA = /^S[0-9a-z]{6,16}$/;           // come RE_SID di promessisposi.gs
+
+/* CONFIG.CAPITOLI_APERTI: 'tutti' (o vuoto) · un elenco [1, 2, 5] · un testo '1-8, 12'. Solo capitoli disponibili, in ordine. */
+function capitoliAperti(leva, capitoli) {
+  const disp = Object.keys(capitoli).map(Number).filter(n => capitoli[n] && capitoli[n].disponibile).sort((a, b) => a - b);
+  if (leva == null || leva === '' || leva === 'tutti') return disp;
+  const scelti = {};
+  (Array.isArray(leva) ? leva : String(leva).split(',')).forEach(x => {
+    const m = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(String(x));
+    if (!m) return;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    for (let n = Math.min(a, b); n <= Math.max(a, b) && n <= 99; n++) scelti[n] = true;
+  });
+  return disp.filter(n => scelti[n]);
+}
+/* una voce dell'elenco «stanze» controllata campo per campo; null se non è una stanza giocabile */
+function vocePulita(s) {
+  if (!s || typeof s !== 'object') return null;
+  const sid = String(s.sid || ''), v = Number(s.v), cap = Number(s.cap);
+  if (!RE_SID_STANZA.test(sid) || !(v >= 1 && v <= 99 && v === Math.floor(v)) || !CAPITOLI[cap]) return null;
+  const carta = (id, tipo) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(REPERTORIO, id) && REPERTORIO[id].tipo === tipo ? id : null;
+  const testo = (x, n) => String(x == null ? '' : x).replace(/[\x00-\x1F\x7F]/g, ' ').slice(0, n);
+  const intero = x => { const n = Math.floor(Number(x)); return n >= 0 ? n : 0; };
+  return { sid, v, cap, titolo: testo(s.titolo, CONFIG.LIMITI.titolo[1]) || 'Stanza senza titolo', nick: testo(s.nick, 14),
+    diff: DIFFICOLTA.indexOf(s.diff) >= 0 ? s.diff : '', fedele: s.fedele === true, tarata: s.tarata === true,
+    cop: carta(s.cop, 'scenario'), pro: carta(s.pro, 'personaggio'), mis: testo(s.mis, CONFIG.LIMITI.missione[1]),
+    giocate: intero(s.giocate), creato: intero(s.creato) };
+}
+/* la stanza d'esempio come voce della bacheca */
+function voceEsempio(st) {
+  return { esempio: true, sid: '', v: 0, cap: st.cap, titolo: st.tit, nick: '', diff: 'facile', fedele: st.r.every(q => Array.isArray(q.p)),
+    tarata: false, cop: st.cop || null, pro: st.pro, mis: st.mis, giocate: 0, creato: 0 };
+}
+/* gruppi per capitolo, uno per ogni capitolo aperto (il I c'è sempre: ospita la stanza d'esempio, sempre in testa;
+   se il I non è aperto, mostra solo l'esempio).
+   Dentro il capitolo le stanze più recenti prima; una stanza (sid) compare una volta sola, con la versione più alta. */
+function raggruppaBacheca(voci, aperti, esempio) {
+  const caps = aperti.slice();
+  if (esempio && caps.indexOf(esempio.cap) < 0) caps.push(esempio.cap);
+  caps.sort((a, b) => a - b);
+  const perSid = {};
+  (voci || []).forEach(x => { if (x && aperti.indexOf(x.cap) >= 0 && (!perSid[x.sid] || x.v > perSid[x.sid].v)) perSid[x.sid] = x; });
+  const tutte = Object.keys(perSid).map(k => perSid[k])
+    .sort((a, b) => b.creato - a.creato || (a.titolo < b.titolo ? -1 : a.titolo > b.titolo ? 1 : 0));
+  return caps.map(cap => {
+    const stanze = tutte.filter(x => x.cap === cap);
+    return { cap, approvate: stanze.length, stanze: esempio && esempio.cap === cap ? [esempio].concat(stanze) : stanze };
+  });
+}
+/* la giocata va all'archivio? Mai per la stanza d'esempio, mai per una stanza dell'autore (falserebbe i suoi numeri).
+   mie = sid delle stanze firmate con il codice personale in uso (azione autore, o inviate in questa sessione). */
+function registraGiocata(voce, mie) {
+  if (!voce || voce.esempio || !RE_SID_STANZA.test(String(voce.sid || ''))) return false;
+  return !(Array.isArray(mie) && mie.indexOf(voce.sid) >= 0);
+}
+/* una stanza arrivata dall'archivio (decodificaStanza) regge il motore di gioco? */
+function stanzaGiocabile(st, cap) {
+  if (!st || typeof st !== 'object' || !Array.isArray(st.r) || st.r.length !== 9) return false;
+  if (typeof st.cap !== 'number' || !CAPITOLI[st.cap] || (cap != null && st.cap !== cap) || typeof st.tit !== 'string') return false;
+  return st.r.every(q => q && Array.isArray(q.i) && q.i.length >= 1 && q.i.every(d => d && typeof d.x === 'number' && typeof d.y === 'number')
+    && typeof q.c === 'string' && Array.isArray(q.h) && q.h.length === 2 && q.s && typeof q.s === 'object' && ['c','p', 'o', 'u', 'k'].indexOf(q.s.t) >= 0);
+}
+/* parametri delle scritture (pixel): passo del riquadro k appena aperto, uscita, voto del debrief */
+function datiPasso(p, k) { return { r: k, e: p.errori[k], s: p.spinte[k], l: p.soluzioni[k] }; }
+function datiUscita(p) { const r = riepilogo(p); return { s: r.spinte, l: r.soluzioni }; }
+/* deb = { d1: riquadro ripensato '1'-'9', d2: id di SBLOCCHI, d3: id di PARERI, d4: riquadro più riuscito '1'-'9' }; null se manca qualcosa */
+function datiVoto(deb) {
+  if (!deb) return null;
+  const riq = x => { const n = parseInt(x, 10); return String(n) === String(x) && n >= 1 && n <= 9 ? n - 1 : -1; };
+  const parere = PARERI.filter(x => x[0] === deb.d3)[0], k = SBLOCCHI.map(x => x[0]).indexOf(deb.d2) + 1;
+  const q = riq(deb.d1), m = riq(deb.d4);
+  if (!parere || k < 1 || q < 0 || m < 0) return null;
+  return { voto: parere[2], m, q, k };
+}
+/*BACHECA-FINE*/
+
 /* ---------- STANZA_ESEMPIO: la stanza d'esempio sul capitolo I, scritta a mano, che fa anche da tutorial. ----------
    Ogni indizio, risposta e passo è controllato su testo/01.js (capoversi indicati nei passi) e sulle vignette vignette/01/K.webp;
    strumenti/prova-gioco.js verifica che sia valida per problemiStanza e che ogni soluzione stia nel passo del suo riquadro.
@@ -1203,8 +1335,10 @@ const IN_LOCALE = location.hostname === 'localhost' || location.hostname === '12
 const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slice(0, 14);
 
 /* ---------- S: stato della sessione. Vive solo in memoria: salva() resta vuota come in Houses Dash ----------
-   nick = la firma (nome di fantasia) · codice = codice personale (firma di autore). Niente Casate, punti o classifica. */
-const S = { nick: '', codice: nuovoCodice(), ritrovato: false };
+   nick = la firma (nome di fantasia) · codice = codice personale (firma di autore). Niente Casate, punti o classifica.
+   mie = sid delle stanze firmate con il codice in uso (dall'azione autore quando si riprende un codice; l'officina vi
+   aggiunge quelle inviate): una stanza giocata dal suo autore non manda dati all'archivio (registraGiocata). */
+const S = { nick: '', codice: nuovoCodice(), ritrovato: false, mie: [] };
 function salva() {}
 const firmaCompleta = () => pulisciNick(S.nick).length >= 3;
 
@@ -1395,12 +1529,15 @@ const Menu = (() => {
     aggiornaFirma();
   }
   function proponiNick() {
+    S.nick = nickCasuale(); salva();
+    $('#nick').value = S.nick; aggiornaFirma();
+  }
+  function nickCasuale() {
     const nomi = ['Gelso', 'Airone', 'Mulino', 'Lanterna', 'Castagno', 'Filanda', 'Campanile', 'Brughiera', 'Torchio', 'Tabarro', 'Barchetta', 'Ponte'];
     const agg = ['Lesto', 'Tenace', 'Arguto', 'Quieto', 'Audace', 'Saggio', 'Leale', 'Svelto', 'Gentile', 'Accorto'];
     const n = new Uint32Array(3);
     if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(n); else for (let i = 0; i < 3; i++) n[i] = Math.floor(Math.random() * 4294967296);
-    S.nick = pulisciNick((nomi[n[0] % nomi.length] + agg[n[1] % agg.length]).slice(0, 12) + (10 + n[2] % 90)); salva();
-    $('#nick').value = S.nick; aggiornaFirma();
+    return pulisciNick((nomi[n[0] % nomi.length] + agg[n[1] % agg.length]).slice(0, 12) + (10 + n[2] % 90));
   }
   /* «Ne ho già uno»: riprendere il codice personale scritto su un'etichetta */
   function codicePersonale() {
@@ -1415,7 +1552,7 @@ const Menu = (() => {
     const campo = d.querySelector('#cp-campo'), ok = d.querySelector('#cp-ok'), esito = d.querySelector('#cp-esito');
     d.querySelector('#cp-copia').onclick = () => copia(codiceLeggibile(S.codice), 'Codice personale copiato');
     const di = (testo, tipo) => { esito.innerHTML = `<p class="riquadro ${tipo || ''}" style="margin-top:12px">${testo}</p>`; };
-    const adotta = (c, messaggio) => { S.codice = c; S.ritrovato = true; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, 5000); };
+    const adotta = (c, messaggio, mie) => { S.codice = c; S.ritrovato = true; S.mie = mie || []; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, 5000); };
     const usa = () => {
       const c = codiceValido(campo.value);
       if (!c) return di('Questo codice non torna. Sono 9 fra lettere maiuscole e cifre, senza 0, 1, I, L e O: ricontrolla come l\'hai scritto.', 'ambra');
@@ -1429,7 +1566,8 @@ const Menu = (() => {
         if (ultima) { if (!S.nick) S.nick = pulisciNick(ultima.nick); }
         const n = x.stanze.length;
         adotta(c, n ? (n === 1 ? 'Codice ripreso: 1 stanza ritrovata, è in Le mie stanze.' : `Codice ripreso: ${n} stanze ritrovate, sono in Le mie stanze.`)
-          : 'Codice ripreso. Con questo codice non c\'è ancora nessuna stanza.');
+          : 'Codice ripreso. Con questo codice non c\'è ancora nessuna stanza.',
+          x.stanze.map(s => String(s.sid || '')).filter((s, i, a) => s && a.indexOf(s) === i));
       }).catch(() => { ok.disabled = false; di('Archivio non raggiungibile: controlla la rete e riprova.', 'ambra'); });
     };
     ok.onclick = usa;
@@ -1443,7 +1581,7 @@ const Menu = (() => {
     document.addEventListener('schermo', e => { if (e.detail === 'menu') aggiorna(); });
     aggiorna();
   }
-  return { avvia, aggiorna, codicePersonale };
+  return { avvia, aggiorna, codicePersonale, nickCasuale };
 })();
 
 /* =====================================================================
@@ -1514,6 +1652,136 @@ const Docente = (() => {
 })();
 
 /* =====================================================================
+   BACHECA — le stanze approvate, capitolo per capitolo (solo i capitoli di CONFIG.CAPITOLI_APERTI).
+   A sinistra l'indice dei capitoli con il numero di stanze, a destra le schede del capitolo scelto.
+   La stanza d'esempio è sempre la prima del capitolo I, anche senza archivio. Elenco: azione stanze (JSONP, senza dati);
+   una stanza si scarica intera (azione stanza) solo quando ci si entra. Senza nickname non si entra.
+   Testi dal server (titolo, nickname, missione): ripuliti da vocePulita e scritti sempre con esc().
+   ===================================================================== */
+const Bacheca = (() => {
+  let voci = null, stato = 'vuoto', scelto = 1, giro = 0, giroStanza = 0, gruppi = [];
+  const ESEMPIO = voceEsempio(STANZA_ESEMPIO);
+  const DIFF_TESTO = { facile: 'facile', media: 'media', difficile: 'difficile' };
+
+  function carica() {
+    if (!Rete.attiva) { voci = []; stato = 'prova'; return disegna(); }
+    // con un elenco già sulla pagina si aggiorna in silenzio: ridisegnare uguale farebbe ricaricare le copertine
+    stato = voci ? 'aggiorno' : 'carico'; if (stato === 'carico') disegna();
+    const g = ++giro;
+    Rete.jsonp({ action: 'stanze' }, 15000).then(d => {
+      if (g !== giro) return;
+      if (!d || !d.ok || !Array.isArray(d.stanze)) throw new Error('risposta');
+      voci = d.stanze.map(vocePulita).filter(Boolean); stato = 'pronta'; disegna();
+    }).catch(() => { if (g === giro) { stato = 'errore'; disegna(); } });
+  }
+
+  function disegna() {
+    gruppi = raggruppaBacheca(voci || [], capitoliAperti(CONFIG.CAPITOLI_APERTI, CAPITOLI), ESEMPIO);
+    if (!gruppi.some(x => x.cap === scelto)) scelto = gruppi.length ? gruppi[0].cap : 1;
+    const caricate = stato === 'pronta' || stato === 'prova';
+    $('#ba-capitoli').innerHTML = gruppi.map(x => `<li><button class="ba-voce${x.cap === scelto ? ' scelta' : ''}" data-cap="${x.cap}" ${x.cap === scelto ? 'aria-current="true"' : ''}>
+      <span class="ba-num">${romano(x.cap)}</span><span class="ba-nome">${esc(CAPITOLI[x.cap].titolo)}</span>
+      <span class="ba-conta" aria-label="${x.approvate === 1 ? '1 stanza' : x.approvate + ' stanze'}">${caricate || x.approvate ? x.approvate : stato === 'errore' ? '–' : '…'}</span></button></li>`).join('');
+    const gr = gruppi.filter(x => x.cap === scelto)[0] || { cap: scelto, approvate: 0, stanze: [] };
+    const avviso = stato === 'carico' ? '<p class="riquadro lago" role="status">Carico le stanze approvate dal docente…</p>'
+      : stato === 'errore' ? `<div class="riquadro ambra ba-errore" role="alert"><p><b>L'archivio non risponde.</b> Controlla la rete e riprova${voci && voci.length ? ': intanto vedi le stanze caricate prima' : ''}. La stanza d'esempio si gioca comunque.</p>
+          <button class="btn piccolo" id="ba-riprova">Riprova</button></div>`
+      : stato === 'prova' ? '<p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> In bacheca c\'è solo la stanza d\'esempio.</p>' : '';
+    const vuoto = (stato === 'pronta' || stato === 'aggiorno') && !gr.approvate
+      ? `<p class="riquadro lago ba-vuoto">Ancora nessuna stanza approvata in questo capitolo.${gr.cap === ESEMPIO.cap ? ' Intanto c\'è la stanza d\'esempio.' : ''}</p>` : '';
+    $('#ba-capitolo').innerHTML = `${avviso}
+      <header class="ba-testa"><p class="nota">Capitolo ${romano(gr.cap)}</p><h2 id="ba-t-capitolo">${esc(CAPITOLI[gr.cap] ? CAPITOLI[gr.cap].titolo : '')}</h2></header>
+      ${vuoto}
+      ${gr.stanze.length ? `<ul class="ba-schede">${gr.stanze.map((v, i) => scheda(v, i)).join('')}</ul>` : ''}`;
+    const r = $('#ba-riprova'); if (r) r.addEventListener('click', carica);
+  }
+
+  /* la scheda: copertina, protagonista, titolo, firma, missione, difficoltà dichiarata, badge, giocate */
+  function scheda(v, i) {
+    const cop = v.cop && REPERTORIO[v.cop], pro = v.pro && REPERTORIO[v.pro], mia = registraGiocata(v, []) && !registraGiocata(v, S.mie);
+    const fondo = cop ? cop.img : `vignette/${String(v.cap).padStart(2, '0')}/1.webp`;
+    const badge = [
+      v.diff ? `<span class="ba-badge">Difficoltà dichiarata: ${esc(DIFF_TESTO[v.diff])}</span>` : '',
+      v.fedele ? '<span class="ba-badge oliva">Fedele al testo</span>' : '',
+      v.tarata ? '<span class="ba-badge lago">Taratura riuscita</span>' : '',
+      mia ? '<span class="ba-badge bruno">La tua stanza</span>' : '',
+    ].join('');
+    const giocate = v.esempio ? 'Il tutorial: da qui si comincia' : v.giocate ? (v.giocate === 1 ? 'Giocata 1 volta' : `Giocata ${v.giocate} volte`) : 'Ancora nessuna giocata';
+    return `<li><button class="ba-scheda filetto" data-stanza="${i}">
+      <img class="ba-cop" src="${esc(fondo)}" alt="" loading="lazy" decoding="async">
+      <span class="ba-dentro">
+        ${pro ? `<span class="ba-pro"><img src="${esc(pro.img)}" alt="" loading="lazy" decoding="async"><span><b>${esc(pro.nome)}</b><span>${esc(pro.ruolo)}</span></span></span>` : ''}
+        <span class="ba-titolo">${esc(v.titolo)}</span>
+        <span class="ba-firma">${v.esempio ? 'Stanza d\'esempio' : 'di ' + esc(v.nick)}</span>
+        ${v.mis ? `<span class="ba-mis">${esc(v.mis)}</span>` : ''}
+        <span class="ba-badges">${badge}</span>
+        <span class="ba-piede"><span class="nota">${giocate}</span><span class="ba-entra">Entra${ic('freccia')}</span></span>
+      </span></button></li>`;
+  }
+
+  /* senza nickname non si entra: lo si chiede qui, poi si prosegue */
+  function conFirma(poi) {
+    if (firmaCompleta()) return poi();
+    const d = Modale.apri(`<h2>Prima la tua firma</h2>
+      <p>Per entrare in una stanza serve un nickname: un nome di fantasia, mai il tuo nome e cognome veri.</p>
+      <div class="campo" style="margin-top:12px"><input id="bn-campo" maxlength="14" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nome di fantasia" aria-label="Nickname" data-autofocus>
+        <button class="btn piccolo" id="bn-proponi">Proponi</button></div>
+      <p class="nota" style="margin-top:6px">Lettere, cifre e trattino basso, da 3 a 14.</p><div id="bn-esito" aria-live="polite"></div>
+      <div class="riga-btn"><button class="btn" data-chiudi>Annulla</button><button class="btn primo" id="bn-ok">Entra nella stanza${ic('freccia')}</button></div>`);
+    const campo = d.querySelector('#bn-campo');
+    campo.addEventListener('input', () => { const v = pulisciNick(campo.value); if (v !== campo.value) campo.value = v; });
+    d.querySelector('#bn-proponi').onclick = () => { campo.value = Menu.nickCasuale(); campo.focus(); };
+    const ok = () => {
+      const v = pulisciNick(campo.value);
+      if (v.length < 3) { d.querySelector('#bn-esito').innerHTML = '<p class="riquadro ambra" style="margin-top:10px">Il nickname deve avere almeno 3 caratteri: scrivilo o tocca «Proponi».</p>'; campo.focus(); return; }
+      S.nick = v; salva(); aggiornaFirma(); poi();
+    };
+    d.querySelector('#bn-ok').onclick = ok;
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  }
+
+  function entra(v) {
+    conFirma(() => {
+      if (v.esempio) return Gioco.apri(STANZA_ESEMPIO, { esempio: true, diff: 'facile' });
+      const d = Modale.apri(`<h2>${esc(v.titolo)}</h2><p class="riquadro lago" role="status">Apro la stanza…</p>`, { chiudibile: false });
+      const g = ++giroStanza;
+      Rete.jsonp({ action: 'stanza', sid: v.sid, v: v.v }, 15000).then(x => {
+        if (g !== giroStanza || !document.contains(d)) return;
+        const st = x && x.ok ? decodificaStanza(String(x.dati || '')) : null;
+        if (!stanzaGiocabile(st, v.cap)) {
+          Modale.apri(`<h2>Stanza non disponibile</h2><p class="riquadro ambra">Questa stanza non è più in bacheca: forse il docente l'ha ritirata o ne è uscita una versione nuova.</p>
+            <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Aggiorna la bacheca</button></div>`, { alChiudi: carica });
+          return;
+        }
+        const diff = DIFFICOLTA.indexOf(x.diff) >= 0 ? x.diff : v.diff;
+        Gioco.apri(st, { autore: pulisciNick(x.nick) || v.nick, diff, sid: v.sid, v: v.v, registra: registraGiocata(v, S.mie), mia: !registraGiocata(v, S.mie) });
+      }).catch(() => {
+        if (g !== giroStanza || !document.contains(d)) return;
+        const e = Modale.apri(`<h2>${esc(v.titolo)}</h2><p class="riquadro ambra">L'archivio non risponde: la stanza non si è aperta. Controlla la rete e riprova.</p>
+          <div class="riga-btn"><button class="btn" data-chiudi>Chiudi</button><button class="btn primo" id="ba-riapri" data-autofocus>Riprova</button></div>`);
+        e.querySelector('#ba-riapri').onclick = () => entra(v);
+      });
+    });
+  }
+
+  function avvia() {
+    $('#ba-capitoli').addEventListener('click', e => {
+      const b = e.target.closest('[data-cap]'); if (!b) return;
+      scelto = +b.dataset.cap; disegna();
+      const c = $('#ba-capitolo'); c.scrollTop = 0;
+      const t = $('#ba-t-capitolo'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    });
+    $('#ba-capitolo').addEventListener('click', e => {
+      const b = e.target.closest('[data-stanza]'); if (!b) return;
+      const gr = gruppi.filter(x => x.cap === scelto)[0], v = gr && gr.stanze[+b.dataset.stanza];
+      if (v) entra(v);
+    });
+    document.addEventListener('schermo', e => { if (e.detail === 'bacheca') carica(); });
+  }
+  return { avvia, carica };
+})();
+
+/* =====================================================================
    GIOCO — la schermata della stanza. Lo stato della partita è del blocco GIOCO (puro); qui solo disegno e tocchi.
    Ogni azione aggiorna la partita e ridisegna la schermata (disegna); ciò che è solo dell'interfaccia sta in U.
    Testi dello studente (titolo, missione, indizi, consegne, spinte, cartellini): sempre da esc() o textContent.
@@ -1521,6 +1789,10 @@ const Docente = (() => {
    «carta» scegliendo dal repertorio intero (54 carte). Niente timer, niente punti, nulla salvato sul dispositivo.
    La stanza d'esempio (opz.esempio) aggiunge il tutorial: contesto e obiettivo nella finestra d'ingresso,
    come si gioca nei riquadri 1 e 2, riassunto all'uscita. Non manda nulla all'archivio.
+   Una stanza della bacheca (opz.sid, opz.v) con opz.registra manda all'archivio, con pixel: entra all'apertura,
+   passo a ogni serratura aperta (errori, spinte, soluzioni di quel riquadro), uscita all'apertura della nona
+   (anche se poi il debrief resta senza risposta), un solo voto con il debrief. Chi esce a metà manda solo ciò che ha aperto.
+   Senza opz.registra (stanza d'esempio, stanza dell'autore: opz.mia) non parte nulla.
    ===================================================================== */
 const romano = n => { const t = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s; };
 const Gioco = (() => {
@@ -1535,8 +1807,12 @@ const Gioco = (() => {
   const annuncia = testo => { const a = $('#g-annuncio'); a.textContent = ''; setTimeout(() => { a.textContent = testo; }, 30); };
   const nuovaU = () => ({ esito: null, conferma: false, ordine: null, armato: false, punto: null, carta: null, testo: '' });
 
+  /* una scrittura all'archivio per questa giocata (solo con opz.registra) */
+  const manda = (azione, dati) => { if (opz.registra && opz.sid && opz.v) Rete.pixel({ action: azione, sid: opz.sid, v: opz.v, ...dati }); };
+
   function apri(stanza, o = {}) {
     p = nuovaPartita(stanza); opz = o; U = nuovaU();
+    manda('entra', {});
     $('#g-titolo').textContent = stanza.tit;
     $('#g-testo').hidden = CONFIG.TESTO_AL_GIOCATORE !== 'sempre';
     mostra('gioco');
@@ -1549,7 +1825,8 @@ const Gioco = (() => {
     const s = p.stanza, c = CAPITOLI[cap()] || {}, cop = s.cop && REPERTORIO[s.cop];
     const tutorial = opz.esempio ? `<div class="riquadro lago ing-guida"><b>Stanza d'esempio.</b> Siamo all'inizio del romanzo, sul lago di Como:
         don Abbondio, curato di un paesino, torna a casa dalla passeggiata e non sa ancora che cosa lo aspetta alla svolta della strada.
-        Aiuta ${esc(proInFrase())} ad aprire le nove serrature della tavola, una per vignetta: la nona apre l'uscita.</div>` : '';
+        Aiuta ${esc(proInFrase())} ad aprire le nove serrature della tavola, una per vignetta: la nona apre l'uscita.</div>`
+      : opz.mia ? `<div class="riquadro lago ing-guida"><b>È una tua stanza.</b> Puoi giocarla quanto vuoi: questa giocata non manda dati all'archivio, così i numeri che ti tornano restano quelli dei compagni.</div>` : '';
     const d = Modale.apri(`<div class="ingresso">
       ${cop ? `<img class="ing-copertina" src="${esc(cop.img)}" alt="">` : ''}
       <p class="nota">Capitolo ${romano(cap())} · ${esc(c.titolo || '')}${opz.esempio ? ' · stanza d\'esempio' : opz.autore ? ' · di ' + esc(opz.autore) : ''}</p>
@@ -1806,6 +2083,8 @@ const Gioco = (() => {
   function dopoApertura(k, soluzione) {
     // sotto la finestra c'è già il riquadro dopo (o l'uscita): mappa e contatori aggiornati
     U = nuovaU(); if (p.fine) U.uscita = true;
+    manda('passo', datiPasso(p, k));
+    if (p.fine) manda('uscita', datiUscita(p));
     disegna();
     // il fuoco va subito sul primo comando del riquadro nuovo (o del debrief): la finestra, chiudendosi, lo restituisce lì
     const f = $('#g-campo') || $('[data-metti]', corpo()) || $('#g-arma') || $('#g-repertorio') || $('#g-debrief input');
@@ -1884,10 +2163,11 @@ const Gioco = (() => {
         </ul>
         ${p.debrief && p.debrief.fatto ? fineDebrief() : `<form class="filetto pannello g-debrief" id="g-debrief">
           <fieldset><legend id="d1-t">In quale riquadro hai dovuto ripensare al capitolo?</legend>${scelte('d1', nove)}</fieldset>
-          <fieldset><legend id="d2-t">Che cosa ti ha sbloccato?</legend>${scelte('d2', [['consegna', 'rileggere la consegna'], ['indizio', 'un indizio che avevo saltato'], ['capitolo', 'ricordare il capitolo'], ['spinta', 'una spinta'], ['soluzione', 'la soluzione']])}</fieldset>
+          <fieldset><legend id="d2-t">Che cosa ti ha sbloccato?</legend>${scelte('d2', SBLOCCHI)}</fieldset>
           <h3 class="g-per-autore">Un parere per l'autore</h3>
-          <fieldset><legend id="d3-t">Rispetto alla difficoltà dichiarata${opz.diff ? ` (${esc(opz.diff)})` : ''}, la stanza è stata…</legend>${scelte('d3', [['facile', 'più facile'], ['giusta', 'giusta'], ['difficile', 'più difficile']])}</fieldset>
+          <fieldset><legend id="d3-t">Rispetto alla difficoltà dichiarata${opz.diff ? ` (${esc(opz.diff)})` : ''}, la stanza è stata…</legend>${scelte('d3', PARERI)}</fieldset>
           <fieldset><legend id="d4-t">Il riquadro più riuscito</legend>${scelte('d4', nove)}</fieldset>
+          <div id="g-deb-esito" aria-live="polite"></div>
           <div class="riga-btn"><button class="btn primo" type="submit">Fatto</button></div>
         </form>`}
       </div>
@@ -1896,8 +2176,17 @@ const Gioco = (() => {
     if (f) f.addEventListener('submit', e => {
       e.preventDefault();
       const v = n => { const x = f.querySelector(`input[name="${n}"]:checked`); return x ? x.value : ''; };
-      // le risposte restano nella partita, in memoria: il Task 10 le manda all'archivio (la stanza d'esempio no)
-      p.debrief = { d1: v('d1'), d2: v('d2'), d3: v('d3'), d4: v('d4'), fatto: true };
+      const deb = { d1: v('d1'), d2: v('d2'), d3: v('d3'), d4: v('d4') }, voto = datiVoto(deb);
+      if (!voto) {
+        // tutte e quattro le risposte servono: il voto parte una volta sola e solo intero
+        const manca = ['d1', 'd2', 'd3', 'd4'].filter(n => !deb[n]).length;
+        $('#g-deb-esito').innerHTML = `<p class="riquadro ambra">${manca === 1 ? 'Manca una risposta' : `Mancano ${manca} risposte`}: tocca una scelta per ogni domanda.</p>`;
+        const primo = ['d1', 'd2', 'd3', 'd4'].filter(n => !deb[n])[0], el = primo && f.querySelector(`input[name="${primo}"]`);
+        if (el) el.focus({ preventScroll: false });
+        return;
+      }
+      manda('voto', voto);
+      p.debrief = { ...deb, fatto: true };
       uscita();
       const h = $('#g-fine'); if (h) h.focus({ preventScroll: true });
     });
@@ -1907,7 +2196,9 @@ const Gioco = (() => {
   function fineDebrief() {
     return `<div class="filetto pannello g-debrief">
       <h3 id="g-fine" tabindex="-1">Grazie</h3>
-      <p>${opz.esempio ? 'La stanza d\'esempio non manda nulla all\'archivio: le tue risposte restano qui.' : 'Il tuo parere arriva all\'autore della stanza.'}</p>
+      <p>${opz.esempio ? 'La stanza d\'esempio non manda nulla all\'archivio: le tue risposte restano qui.'
+        : opz.mia ? 'È una tua stanza: questa giocata e le tue risposte non vanno all\'archivio.'
+        : 'Il tuo parere arriva all\'autore della stanza, insieme ai numeri della giocata (mai il tuo nickname).'}</p>
       ${opz.esempio ? `<div class="riquadro lago g-guida"><b>Riassunto.</b> In ogni riquadro hai cercato gli indizi nella vignetta, aperto una serratura
         (codice, parola, ordine, punto o carta) e letto il passo di Manzoni da cui nasceva l'indizio. In Officina puoi costruire una stanza così
         su un altro capitolo: decidi tu dove nascondere gli indizi e quanto aiutare chi gioca.</div>` : ''}
@@ -1935,7 +2226,6 @@ const Gioco = (() => {
       const k = +b.dataset.cella;
       if (rivedi(p, k)) { U.uscita = false; if (k === p.attivo) U.esito = null; disegna(); }
     });
-    $('#b-esempio').addEventListener('click', () => apri(STANZA_ESEMPIO, { esempio: true, diff: 'facile' }));
   }
   return { avvia, apri, get partita() { return p; } };
 })();
@@ -1950,6 +2240,7 @@ const Gioco = (() => {
   $('#officina-testo').appendChild(Testo.intestazione());
   Menu.avvia();
   Gioco.avvia();
+  Bacheca.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
   $('#b-entra').addEventListener('click', () => mostra('menu'));
