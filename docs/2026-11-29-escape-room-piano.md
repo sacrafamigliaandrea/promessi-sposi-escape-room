@@ -352,7 +352,7 @@ git commit -m "Regole condivise: serrature, forma della stanza, codifica, codice
 
 **Interfaces:**
 - Produces also (blocco `/*REPERTORIO-INIZIO*/ … /*REPERTORIO-FINE*/`): `REPERTORIO = { pp1: { nome: 'Renzo Tramaglino', ruolo: 'Il giovane filatore', tipo: 'personaggio', img: 'repertorio/personaggi_principali/1.webp' }, … }` per le 72 immagini, nomi e ruoli trascritti dalle didascalie (per gli scenari `ruolo` vuoto e `nome` = didascalia senza numero). Prova in `strumenti/prova-capitoli.js`: 72 voci, 27 personaggi, 27 luoghi, 18 scenari, ogni `img` esiste, `pp1.nome === 'Renzo Tramaglino'`, `a15.nome === 'Il castello dell’Innominato'` (verificare la grafia sulla tavola).
-- Produces: `CAPITOLI = { 1: { rev: 1, titolo: 'Don Abbondio e i Bravi', didascalie: [9 stringhe], agganci: [9 indici di capoverso], capoversi: [lunghezze in caratteri], disponibile: true }, … }` per i capitoli 1–38 (dal 27 in poi `disponibile: false`, didascalie e agganci vuoti).
+- Produces: `CAPITOLI = { 1: { rev: 1, titolo: 'Don Abbondio e i Bravi', didascalie: [9 stringhe], agganci: [9 indici di capoverso], capoversi: [lunghezze in caratteri], fuori: [numeri dei riquadri la cui scena è raccontata in un altro capitolo], disponibile: true }, … }` per i capitoli 1–38 (dal 27 in poi `disponibile: false`, didascalie e agganci vuoti).
 
 - [ ] **Step 1: Scrivere `strumenti/prova-capitoli.js`**
 
@@ -747,7 +747,9 @@ codice 2 di 3 …» sempre visibili; i problemi di `problemiStanza` mostrati sul
 
 - [ ] **Step 2: Testo del capitolo e passo**
 
-Pannello «Testo del capitolo» che si apre all'aggancio del riquadro, si scorre, cerca una parola; si
+Pannello «Testo del capitolo» che si apre all'aggancio del riquadro, si scorre, cerca una parola (se il riquadro
+è in `CAPITOLI[cap].fuori`, sopra il testo compare in azzurro «Questa scena è raccontata in un altro capitolo:
+cerca nel capitolo vicino il punto giusto»); si
 evidenzia un brano (massimo 600 caratteri) e «Usa come passo» lo salva come `[capoverso, inizio, fine]`.
 Su iPad il pannello è un cassetto a comparsa.
 
