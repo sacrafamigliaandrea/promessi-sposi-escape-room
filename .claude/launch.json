@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prova",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["strumenti/server-prova.js"],
+      "port": 8787
+    }
+  ]
+}

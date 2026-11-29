@@ -1,0 +1,11 @@
+# Tavole originali (9-14 MB l'una): restano sul Mac. Nel sito vanno le vignette ritagliate in vignette/.
+/*.png
+
+# Video riassuntivo: è di un editore e contiene pubblicità, non va né nel repository né nel sito.
+*.mp4
+
+# macOS, Python, impostazioni locali, lavoro degli agenti
+.DS_Store
+__pycache__/
+.claude/settings.local.json
+.superpowers/
