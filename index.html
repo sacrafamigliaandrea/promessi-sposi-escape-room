@@ -143,7 +143,6 @@ h3{font-size:24px;}
 .intestazione-testo{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--sabbia);text-align:left;}
 .intestazione-testo img{flex:none;width:150px;border-radius:2px;}
 .intestazione-testo .it-autore{font-family:var(--f-titoli);font-weight:700;font-size:23px;line-height:1.15;}
-.officina-testo{max-width:900px;margin:18px auto 0;}
 
 /* ---------- menu ---------- */
 .menu-griglia{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.25fr);gap:24px;align-items:start;}
@@ -411,6 +410,131 @@ h3{font-size:24px;}
   .ba-indice ol{max-height:220px;}
   .ba-capitolo{overflow:visible;}
 }
+/* ---------- officina: scelta del capitolo ---------- */
+#s-officina .corpo{padding:14px 20px 16px;}
+#s-officina .corpo.of-pieno{overflow:hidden;}
+.of-inizio{display:flex;flex-direction:column;gap:16px;}
+.of-inizio-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.of-in-corso{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.of-capitoli{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px;}
+.of-cap{display:flex;flex-direction:column;width:100%;height:100%;padding:0;overflow:hidden;text-align:left;cursor:pointer;touch-action:manipulation;}
+.of-cap:hover{background:#FFF8E8;}
+.of-cap img{display:block;width:100%;aspect-ratio:690/463;object-fit:cover;border-bottom:1px solid var(--filetto);background:var(--sabbia);}
+.of-cap .ba-num{padding:6px 10px 0;}
+.of-cap-nome{padding:0 10px 10px;font-size:15px;line-height:1.25;color:var(--inchiostro-2);}
+.of-bozze{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.of-bozza{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;border:1px solid var(--sabbia);border-radius:var(--raggio);background:var(--carta-chiara);}
+.of-bozza > div{display:flex;flex-direction:column;line-height:1.3;}
+.of-codice{font-size:52px;}
+
+/* ---------- officina: l'editor (barra, striscia, centro, testo del capitolo) ---------- */
+#officina-corpo.of-editor{display:flex;flex-direction:column;gap:8px;height:100%;}
+.of-barra{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;}
+.of-dove{display:flex;flex-direction:column;line-height:1.15;min-width:0;max-width:420px;}
+.of-dove b{font-family:var(--f-titoli);font-size:25px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.of-conti{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-left:auto;font-size:14px;color:var(--inchiostro-2);}
+.of-chip{padding:1px 9px;font-size:14px;font-weight:700;border-radius:12px;border:1px solid var(--sabbia);background:var(--carta-chiara);color:var(--inchiostro-2);white-space:nowrap;}
+.of-chip.pieno{border-color:var(--oliva-filo);background:var(--oliva-fondo);color:var(--oliva);}
+.of-chip.troppo{border-color:var(--ambra-filo);background:var(--ambra-fondo);color:var(--ambra);}
+.of-salva{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 12px;border-radius:var(--raggio);border:1px solid var(--lago-filo);background:var(--lago-fondo);font-size:15px;font-weight:700;white-space:nowrap;}
+.of-salva .ic{width:18px;height:18px;}
+.of-salva.oliva{border-color:var(--oliva-filo);background:var(--oliva-fondo);color:var(--oliva);}
+.of-salva.ambra{border-color:var(--ambra-filo);background:var(--ambra-fondo);color:var(--ambra);}
+.of-barra-btn{display:flex;gap:6px;}
+.of-salva-dett{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 12px;}
+.of-striscia{flex:none;display:grid;grid-template-columns:auto repeat(9,minmax(0,120px));justify-content:start;gap:6px;}
+.of-cella{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:690/463;padding:0;overflow:hidden;cursor:pointer;touch-action:manipulation;
+  border:1px solid var(--filetto);border-radius:2px;background:var(--sabbia);color:var(--inchiostro);}
+.of-cella img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.of-cella.vuoto img{filter:grayscale(.7) opacity(.55);}
+.of-cella .num{position:absolute;left:2px;bottom:2px;min-width:20px;padding:0 4px;font-size:13px;font-weight:700;line-height:18px;border-radius:2px;background:rgba(250,241,220,.92);}
+.of-cella .of-stato{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--carta-chiara);background:var(--sabbia);}
+.of-cella .of-stato .ic{width:13px;height:13px;stroke-width:3;color:#FFFCF4;}
+.of-cella.lavoro .of-stato{background:var(--ambra-filo);}
+.of-cella.completo .of-stato{background:var(--oliva);}
+.of-cella.qui{border:2px solid var(--bruno);box-shadow:0 0 0 2px var(--carta), 0 0 0 4px var(--lago);}
+.of-cella.rivedere{outline:3px dashed var(--ambra-filo);outline-offset:1px;}
+.of-cella-scheda{aspect-ratio:auto;min-width:110px;padding:0 14px 0 12px;background:var(--carta-chiara);font-family:var(--f-titoli);font-weight:700;font-size:20px;}
+.of-lavoro{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:16px;}
+.of-centro{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;}
+.of-riq{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:16px;height:100%;}
+.of-modulo{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;padding:2px 6px 12px 2px;}
+.of-vig{touch-action:none;cursor:crosshair;}
+.of-segno.stretto{border-color:var(--ambra);color:var(--ambra);background:var(--ambra-fondo);}
+.of-vig-nota{flex:none;text-align:center;min-height:1.5em;}
+.of-vig-nota.ambra-testo,.ambra-testo{color:var(--ambra);font-weight:700;}
+.of-campo{display:flex;flex-direction:column;gap:4px;margin-top:10px;}
+.of-campo .etichetta{font-size:19px;}
+.of-riga{display:flex;align-items:center;gap:8px;}
+.of-riga input:not([type=range]),.of-cerca input{flex:1;min-width:0;min-height:46px;padding:6px 10px;border:1px solid var(--filetto);border-radius:var(--raggio);background:#FFFCF4;}
+.of-cc{flex:none;min-width:62px;text-align:right;font-size:13px;color:var(--inchiostro-2);white-space:nowrap;}
+.of-indizi,.of-cartellini{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.of-ind{display:flex;gap:10px;align-items:flex-start;}
+.of-ind .g-lettera{margin-top:9px;}
+.of-ind-dentro{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.of-ind-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.of-mini{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;}
+.of-mini img{width:54px;aspect-ratio:690/460;object-fit:cover;object-position:top;border:1px solid var(--filetto);}
+.of-tipi{display:flex;flex-wrap:wrap;gap:6px;}
+.of-tipo{display:flex;flex-direction:column;align-items:center;min-width:76px;min-height:48px;padding:4px 10px;line-height:1.2;border:1px solid var(--filetto);border-radius:var(--raggio);
+  background:#FFFCF4;font-weight:700;cursor:pointer;touch-action:manipulation;}
+.of-tipo small{font-weight:400;font-size:12px;color:var(--inchiostro-2);}
+.of-tipo[aria-checked="true"]{background:var(--bruno);border-color:var(--inchiostro);color:var(--carta-chiara);}
+.of-tipo[aria-checked="true"] small{color:var(--carta);}
+.of-azioni{margin-top:8px;justify-content:flex-start;}
+.of-carta-scelta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.of-carta-scelta img{width:120px;aspect-ratio:690/460;object-fit:cover;object-position:top;border:1px solid var(--filetto);background:var(--sabbia);}
+.of-carta-scelta > span{display:flex;flex-direction:column;flex:1;min-width:140px;line-height:1.3;}
+.of-problemi ul{margin:6px 0 0 20px;}
+.of-nav{margin-top:4px;justify-content:space-between;align-items:center;}
+.of-brano{font-size:17px;max-height:260px;overflow:auto;margin:6px 0 4px;}
+input[type=range]{width:100%;accent-color:var(--bruno);min-height:36px;}
+.of-scheda{display:flex;flex-direction:column;gap:14px;padding:2px 4px 12px 2px;}
+.of-scheda-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+/* pannello «Testo del capitolo»: colonna a destra; su iPad e finestre strette un cassetto a comparsa */
+.of-testo{display:flex;flex-direction:column;min-height:0;padding:12px 14px 10px;}
+.of-testo-testa{flex:none;display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--sabbia);}
+.of-testo-riga{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.of-testo .intestazione-testo{padding-bottom:6px;border-bottom:0;}
+.of-testo .intestazione-testo img{width:104px;}
+.of-testo .intestazione-testo .it-autore{font-size:19px;}
+.of-testo .intestazione-testo .nota{font-size:14px;line-height:1.35;}
+.of-cerca{gap:6px;}
+.of-cerca .btn{padding:6px 10px;}
+.of-testo-scorri{position:relative;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 8px 10px 14px;}
+.of-testo-scorri p{margin-top:12px;font-size:17px;line-height:1.62;}
+.of-testo-scorri p.aggancio{border-left:4px solid var(--lago-filo);padding-left:10px;margin-left:-14px;}
+.of-tocchi .of-testo-scorri{user-select:none;-webkit-user-select:none;cursor:text;}
+mark.of-trovato{background:#F2DC92;color:inherit;border-radius:2px;}
+mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo);}
+.of-passo{background:var(--lago-fondo);box-shadow:inset 0 -2px 0 var(--lago-filo);}
+.of-scelta{background:var(--oliva-fondo);box-shadow:inset 0 -2px 0 var(--oliva-filo);}
+.of-testo-piede{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--sabbia);}
+.of-testo-azioni{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;}
+.of-chiudi-testo,#of-apri-testo{display:none;}
+@media (max-width:1700px){ .of-lavoro{grid-template-columns:minmax(0,1fr) 400px;} .of-riq{grid-template-columns:minmax(0,1fr) 420px;} }
+@media (max-width:1366px){
+  .of-lavoro{grid-template-columns:minmax(0,1fr);}
+  .of-testo{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(500px,94vw);border-radius:0;transform:translateX(105%);visibility:hidden;
+    transition:transform .2s, visibility .2s;box-shadow:-8px 0 24px rgba(58,36,18,.28);}
+  .of-testo.aperto{transform:none;visibility:visible;}
+  .of-chiudi-testo,#of-apri-testo{display:inline-flex;}
+}
+@media (max-width:1100px){
+  #s-officina .corpo{padding:10px 12px 12px;}
+  .of-riq{grid-template-columns:minmax(0,1fr) 380px;gap:12px;}
+  .of-striscia{grid-template-columns:auto repeat(9,minmax(0,64px));gap:5px;}
+  .of-cella-scheda{min-width:76px;font-size:17px;}
+  .of-dove b{font-size:21px;}
+  .of-scheda-griglia{grid-template-columns:1fr;}
+  .of-chip{font-size:13px;padding:0 7px;}
+}
+@media (max-width:760px){
+  #s-officina .corpo.of-pieno{overflow:auto;}
+  #officina-corpo.of-editor{height:auto;}
+  .of-riq{grid-template-columns:1fr;height:auto;} .of-riq .g-vig{flex:none;height:60vw;}
+  .of-striscia{grid-template-columns:repeat(5,minmax(0,1fr));}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;} .g-anello{animation:none;opacity:.7;}}
 </style>
 </head>
@@ -531,18 +655,12 @@ h3{font-size:24px;}
 
 <section class="schermo" id="s-officina" aria-labelledby="t-officina">
   <header class="testata">
-    <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
+    <div><button class="btn piccolo" id="of-menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
     <h1 id="t-officina" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Officina</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
-  <div class="corpo"><div class="largo" id="officina-corpo">
-    <p class="riquadro ambra" data-prova hidden style="margin-bottom:18px"><b>Modalità prova: nulla viene salvato né pubblicato.</b> Puoi costruire e collaudare la stanza, ma se ricarichi la pagina sparisce.</p>
-    <div class="in-arrivo filetto pannello">
-      <span class="targhetta">Dalla tavola alla stanza</span>
-      <p>Scegli un capitolo, posa gli indizi sulle vignette, scrivi serrature e spinte appoggiandoti al testo del romanzo, poi collauda e invia.</p>
-    </div>
-    <div class="officina-testo filetto pannello" id="officina-testo" aria-label="Testo del romanzo"></div>
-  </div></div>
+  <!-- il contenuto lo scrive Officina: scelta del capitolo, oppure l'editor della stanza (barra, striscia, riquadro, testo) -->
+  <div class="corpo" id="of-corpo"><div class="largo" id="officina-corpo"></div></div>
 </section>
 
 <section class="schermo" id="s-mie" aria-labelledby="t-mie">
@@ -1214,9 +1332,8 @@ function raggruppaBacheca(voci, aperti, esempio) {
   });
 }
 /* la giocata va all'archivio? Mai per la stanza d'esempio, mai per una stanza dell'autore (falserebbe i suoi numeri).
-   mie = sid delle stanze firmate con il codice personale in uso (S.mie). OGGI lo riempie solo «Ne ho già uno» del menu,
-   con i sid dell'azione autore; le stanze salvate o inviate dall'officina in questa sessione NON ci sono ancora:
-   aggiungerle a S.mie è compito dei Task 11/12 (officina, invio). */
+   mie = sid delle stanze firmate con il codice personale in uso (S.mie): lo riempiono «Ne ho già uno» del menu e
+   «Riprendi una bozza» (sid dell'azione autore) e l'officina, che aggiunge il sid dopo ogni bozza salvata. */
 function registraGiocata(voce, mie) {
   if (!voce || voce.esempio || !RE_SID_STANZA.test(String(voce.sid || ''))) return false;
   return !(Array.isArray(mie) && mie.indexOf(voce.sid) >= 0);
@@ -1246,6 +1363,199 @@ function datiVoto(deb) {
   return { voto: parere[2], m, q, k };
 }
 /*BACHECA-FINE*/
+
+/* ---------- OFFICINA: la logica dell'editor delle stanze. JavaScript puro, niente DOM (lo prova strumenti/prova-officina.js). ----------
+   Campi su una riga, sid nuovo, stanza nuova e ripresa dall'archivio, estratto proposto, passo dalla selezione,
+   distanza fra indizi, conteggi, problemi per riquadro, parametri della bozza, errori tradotti, macchina del salvataggio. */
+/*OFFICINA-INIZIO*/
+const DISTANZA_INDIZI = 140;                      // distanza minima fra due indizi dello stesso riquadro, in unità 0-1000
+/* tutti i campi dell'officina sono su una riga: un «a capo» o una tabulazione incollati diventano uno spazio
+   (le regole rifiutano i caratteri di controllo, \n e \t compresi) */
+function unaRiga(s) { return s == null ? '' : String(s).replace(/[\x00-\x1F\x7F]/g, ' '); }
+/* copia della stanza con ogni testo dello studente su una riga: si manda sempre questa */
+function stanzaPulita(st) {
+  const s = JSON.parse(JSON.stringify(st));
+  const riga = x => (typeof x === 'string' ? unaRiga(x) : x);
+  s.tit = riga(s.tit); s.mis = riga(s.mis);
+  (Array.isArray(s.r) ? s.r : []).forEach(q => {
+    if (!q || typeof q !== 'object') return;
+    (Array.isArray(q.i) ? q.i : []).forEach(d => { if (d && typeof d === 'object') d.t = riga(d.t); });
+    q.c = riga(q.c);
+    if (Array.isArray(q.h)) q.h = q.h.map(riga);
+    if (q.s && q.s.t === 'p') q.s.v = riga(q.s.v);
+    if (q.s && q.s.t === 'o' && Array.isArray(q.s.v)) q.s.v = q.s.v.map(riga);
+  });
+  return s;
+}
+/* sid di una stanza nuova: S + 10 caratteri base36 a caso (crypto.getRandomValues; riempi serve alle prove) */
+function nuovoSid(riempi) {
+  const n = new Uint32Array(10);
+  if (riempi) riempi(n);
+  else if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(n);
+  else for (let i = 0; i < n.length; i++) n[i] = Math.floor(Math.random() * 4294967296);
+  let s = 'S'; for (let i = 0; i < n.length; i++) s += (n[i] % 36).toString(36);
+  return s;
+}
+const riquadroVuoto = () => ({ i: [], c: '', s: null, h: ['', ''] });
+function stanzaNuova(cap, capitoli) {
+  return { f: 1, cap, rev: capitoli[cap].rev, tit: '', cop: null, pro: null, mis: '', est: null, r: Array.from({ length: 9 }, riquadroVuoto) };
+}
+/* una bozza tornata dall'archivio: la forma si ripara (9 riquadri, due spinte, indizi con le coordinate), il contenuto
+   non si inventa mai. null se non è una stanza di un capitolo che esiste. */
+function completaStanza(st) {
+  if (!st || typeof st !== 'object' || Array.isArray(st) || typeof st.cap !== 'number' || !Object.prototype.hasOwnProperty.call(CAPITOLI, st.cap)) return null;
+  const testo = x => (typeof x === 'string' ? x : '');
+  const carta = x => (typeof x === 'string' && Object.prototype.hasOwnProperty.call(REPERTORIO, x) ? x : null);
+  const pos = p => (Array.isArray(p) && p.length === 3 && p.every(n => typeof n === 'number') ? p.slice() : null);
+  const out = { f: 1, cap: st.cap, rev: typeof st.rev === 'number' ? st.rev : CAPITOLI[st.cap].rev, tit: testo(st.tit), cop: carta(st.cop),
+    pro: carta(st.pro), mis: testo(st.mis), est: pos(st.est), r: [] };
+  for (let k = 0; k < 9; k++) {
+    const q = Array.isArray(st.r) ? st.r[k] : null;
+    if (!q || typeof q !== 'object' || Array.isArray(q)) { out.r.push(riquadroVuoto()); continue; }
+    const i = (Array.isArray(q.i) ? q.i : []).filter(d => d && typeof d === 'object' && typeof d.x === 'number' && typeof d.y === 'number').slice(0, 3)
+      .map(d => { const o = { x: d.x, y: d.y, t: testo(d.t) }; if (carta(d.k)) o.k = d.k; return o; });
+    const s = q.s && typeof q.s === 'object' && ['c', 'p', 'o', 'u', 'k'].indexOf(q.s.t) >= 0 ? JSON.parse(JSON.stringify(q.s)) : null;
+    const h = Array.isArray(q.h) ? q.h : [];
+    const r = { i, c: testo(q.c), s, h: [testo(h[0]), testo(h[1])] };
+    if (pos(q.p)) r.p = pos(q.p);
+    out.r.push(r);
+  }
+  return out;
+}
+/* estratto d'ingresso proposto: dal capoverso agganciato alla vignetta 1 (o dal primo dopo, se è troppo corto),
+   i primi max caratteri tagliati a fine frase; senza fine frase utile, all'ultimo spazio. [capoverso, inizio, fine] o null. */
+function propostaEstratto(capoversi, da, max) {
+  max = max || CONFIG.LIMITI.passoMax;
+  const min = CONFIG.LIMITI.estratto[0];
+  if (!Array.isArray(capoversi) || !capoversi.length) return null;
+  let n = da >= 0 && da < capoversi.length ? da : 0;
+  while (n < capoversi.length && String(capoversi[n] || '').trim().length < min) n++;
+  if (n >= capoversi.length) return null;
+  const t = String(capoversi[n]);
+  let a = 0; while (a < t.length && /\s/.test(t[a])) a++;
+  let fine = t.length; while (fine > a && /\s/.test(t[fine - 1])) fine--;
+  if (fine - a <= max) return [n, a, fine];
+  // fini di frase (punto, esclamativo, interrogativo, puntini, con le virgolette che chiudono) fra min e il massimo dell'estratto
+  const tetto = CONFIG.LIMITI.estratto[1], re = /[.!?…][»”’"]*/g; re.lastIndex = a;
+  let b = -1, oltre = -1, m;
+  while ((m = re.exec(t)) && m.index + m[0].length - a <= tetto) {
+    const f = m.index + m[0].length, dopo = t[f];
+    if (!(dopo === undefined || /\s/.test(dopo)) || f - a < min) continue;
+    if (f - a <= max) b = f; else if (oltre < 0) oltre = f;
+  }
+  // nessuna fine frase entro max: la prima dopo (la prima frase del capitolo I ne ha 629), purché dentro il massimo
+  if (b < 0) b = oltre;
+  if (b < 0) { const sp = t.lastIndexOf(' ', a + max); b = sp - a >= min ? sp : a + max; }
+  return [n, a, b];
+}
+/* brano scelto nel testo (inizio e fine in un capoverso): spazi ai bordi tolti, lunghezza fra min e max.
+   { pos: [n, inizio, fine], lunghezza } oppure { errore: 'vuoto' | 'corto' | 'lungo', lunghezza } */
+function passoDaSelezione(testo, n, a, b, max, min) {
+  testo = String(testo || '');
+  if (a > b) { const x = a; a = b; b = x; }
+  a = Math.max(0, a); b = Math.min(testo.length, b);
+  while (a < b && /\s/.test(testo[a])) a++;
+  while (b > a && /\s/.test(testo[b - 1])) b--;
+  const lunghezza = Math.max(0, b - a);
+  if (!lunghezza) return { errore: 'vuoto', lunghezza };
+  if (lunghezza > max) return { errore: 'lungo', lunghezza };
+  if (lunghezza < (min || 1)) return { errore: 'corto', lunghezza };
+  return { pos: [n, a, b], lunghezza };
+}
+/* ripiego «tocca l'inizio e la fine»: i due tocchi si allargano a parole intere */
+function allargaParola(s, a, b) {
+  const lettera = c => c !== undefined && /[0-9A-Za-zÀ-ÖØ-öø-ÿ’']/.test(c);
+  if (a > b) { const x = a; a = b; b = x; }
+  while (a > 0 && lettera(s[a - 1])) a--;
+  while (b < s.length && lettera(s[b])) b++;
+  return [a, b];
+}
+/* un indizio in (x, y) sta ad almeno min unità dagli altri? salta = indice dell'indizio che si sta spostando */
+function postoLibero(indizi, x, y, salta, min) {
+  min = min || DISTANZA_INDIZI;
+  return indizi.every((d, i) => i === salta || DISTANZA(x, y, d.x, d.y) >= min);
+}
+function contaSerrature(stanza) {
+  const n = { c: 0, p: 0, o: 0, u: 0, k: 0 };
+  (stanza && Array.isArray(stanza.r) ? stanza.r : []).forEach(q => { if (q && q.s && Object.prototype.hasOwnProperty.call(n, q.s.t)) n[q.s.t]++; });
+  return n;
+}
+/* i messaggi di problemiStanza divisi: «Riquadro N: …» va sul riquadro N (senza prefisso), il resto sulla scheda della stanza */
+function problemiPerRiquadro(problemi) {
+  const out = { stanza: [], riquadri: Array.from({ length: 9 }, () => []) };
+  (problemi || []).forEach(m => {
+    const x = /^Riquadro (\d+): (.*)$/.exec(m), n = x ? +x[1] : 0;
+    if (n >= 1 && n <= 9) out.riquadri[n - 1].push(x[2]); else out.stanza.push(m);
+  });
+  return out;
+}
+/* striscia dei riquadri: vuoto (non c'è ancora nulla) · lavoro (qualcosa c'è, ma ha problemi) · completo */
+function statoRiquadro(q, problemi) {
+  const pieno = x => typeof x === 'string' && x.trim() !== '';
+  if (!q || (!(q.i && q.i.length) && !pieno(q.c) && !q.s && !(q.h || []).some(pieno) && !q.p)) return 'vuoto';
+  return problemi && problemi.length ? 'lavoro' : 'completo';
+}
+/* parametri dell'azione bozza (titolo dentro dati, niente parametro titolo). Il peso si guarda PRIMA di mandare:
+   oltre CONFIG.LIMITI.dati → { errore: 'pesante', peso } e non parte nulla. */
+function paramBozza(stanza, sid, v, codice, nick) {
+  const pulita = stanzaPulita(stanza), dati = codificaStanza(pulita);
+  if (dati.length > CONFIG.LIMITI.dati) return { errore: 'pesante', peso: dati.length };
+  return { action: 'bozza', codice, sid, v, cap: pulita.cap, nick, dati };
+}
+/* risposte d'errore dell'azione bozza (e della rete) dette allo studente */
+const ERRORI_BOZZA = {
+  'codice': 'Il codice personale non torna: ricontrollalo nel menu, alla voce Codice personale.',
+  'in-attesa': 'La stanza aspetta il docente: non si può modificare finché non la approva o te la rimanda.',
+  'approvata': 'È già in bacheca: per cambiarla crea la versione successiva.',
+  'nascosta': 'Il docente ha tolto questa stanza dalla bacheca: per lavorarci ancora crea la versione successiva.',
+  'versione': 'Questa versione non si può ancora salvare: la precedente deve prima essere approvata o tolta dal docente.',
+  'altro-autore': 'Questa stanza è firmata con un altro codice personale: riprendila con il codice giusto.',
+  'troppe': 'Con il tuo codice ci sono già troppe stanze salvate: chiedi al docente di toglierne una che non serve più.',
+  'pesante': 'La stanza è troppo pesante per l\'archivio: accorcia qualche testo e si salverà.',
+  'rete': 'L\'archivio non ha risposto: controlla la rete. Riprovo da solo fra poco.',
+  'nickname troppo corto': 'Serve un nickname di almeno 3 caratteri: scrivilo nel menu, alla voce La tua firma.',
+};
+function erroreBozza(errore) {
+  const e = String(errore || '');
+  if (Object.prototype.hasOwnProperty.call(ERRORI_BOZZA, e)) return ERRORI_BOZZA[e];
+  return 'L\'archivio non ha accettato il salvataggio' + (e ? ' (' + e + ')' : '') + ': riprova fra poco e, se succede ancora, avvisa il docente.';
+}
+const oraMinuti = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+/* ----- macchina del salvataggio della bozza -----
+   versione cresce a ogni modifica; salvata = versione confermata dall'ultima risposta ok; inVolo = { giro, versione } del
+   tentativo in corso. «salvata alle HH:MM» SOLO dopo una risposta ok e solo se nel frattempo non è cambiato nulla.
+   Una risposta che non arriva (rete, tempo scaduto) dà «non salvata» e si ritenta al giro dopo; un rifiuto del server
+   si ritenta solo dopo una modifica (ritentare uguale darebbe lo stesso rifiuto). Le risposte di un giro superato si ignorano. */
+function nuovoSalvataggio(oraArchivio) {
+  const s = { versione: 0, salvata: 0, giri: 0, inVolo: null, tentata: -1, stato: 'nuovo', ora: '', errore: '' };
+  if (oraArchivio) { s.stato = 'salvata'; s.ora = oraArchivio; }
+  return s;
+}
+function modificato(s) { s.versione++; }
+function daSalvare(s) {
+  if (s.inVolo !== null || s.versione === s.salvata) return false;
+  return !(s.stato === 'non salvata' && s.errore !== 'rete' && s.tentata === s.versione);
+}
+function iniziaSalvataggio(s) { s.giri++; s.inVolo = { giro: s.giri, versione: s.versione }; s.stato = 'in corso'; return s.giri; }
+/* giro = quello dato da iniziaSalvataggio (null: il salvataggio non è nemmeno partito, motivo dice perché) */
+function esitoSalvataggio(s, giro, risposta, ora, motivo) {
+  if (giro == null) { s.stato = 'non salvata'; s.errore = motivo || 'altro'; s.tentata = s.versione; return false; }
+  if (!s.inVolo || s.inVolo.giro !== giro) return false;
+  const v = s.inVolo.versione; s.inVolo = null;
+  if (risposta && risposta.ok === true) { s.salvata = v; s.stato = 'salvata'; s.ora = ora; s.errore = ''; return true; }
+  s.stato = 'non salvata'; s.errore = risposta ? String(risposta.errore || 'altro') : (motivo || 'rete'); s.tentata = v;
+  return false;
+}
+/* l'indicatore: { testo, tipo: oliva · lago · ambra, dettaglio (frase per lo studente, solo se non salvata) } */
+function testoSalvataggio(s) {
+  if (s.inVolo) return { testo: 'salvataggio in corso…', tipo: 'lago', dettaglio: '' };
+  if (s.stato === 'non salvata') return { testo: 'non salvata', tipo: 'ambra', dettaglio: erroreBozza(s.errore) };
+  if (s.stato === 'salvata') return s.versione === s.salvata ? { testo: 'salvata alle ' + s.ora, tipo: 'oliva', dettaglio: '' }
+    : { testo: 'modifiche da salvare (ultimo salvataggio alle ' + s.ora + ')', tipo: 'lago', dettaglio: '' };
+  return { testo: 'non ancora salvata', tipo: 'lago', dettaglio: '' };
+}
+/*OFFICINA-FINE*/
 
 /* ---------- STANZA_ESEMPIO: la stanza d'esempio sul capitolo I, scritta a mano, che fa anche da tutorial. ----------
    Ogni indizio, risposta e passo è controllato su testo/01.js (capoversi indicati nei passi) e sulle vignette vignette/01/K.webp;
@@ -1344,8 +1654,8 @@ const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slic
 /* ---------- S: stato della sessione. Vive solo in memoria: salva() resta vuota come in Houses Dash ----------
    nick = la firma (nome di fantasia) · codice = codice personale (firma di autore). Niente Casate, punti o classifica.
    mie = sid delle stanze firmate con il codice in uso: una stanza giocata dal suo autore non manda dati all'archivio
-   (registraGiocata). OGGI la riempie solo «Ne ho già uno» (Menu, azione autore); le stanze salvate o inviate
-   dall'officina in questa sessione vanno aggiunte dai Task 11/12: finché non lo fanno, non ci sono. */
+   (registraGiocata). La riempiono «Ne ho già uno» (Menu, azione autore), «Riprendi una bozza» dell'officina e ogni
+   bozza salvata dall'officina (il sid entra dopo la risposta ok). */
 const S = { nick: '', codice: nuovoCodice(), ritrovato: false, mie: [] };
 function salva() {}
 const firmaCompleta = () => pulisciNick(S.nick).length >= 3;
@@ -1728,14 +2038,15 @@ const Bacheca = (() => {
   }
 
   /* senza nickname non si entra: lo si chiede qui, poi si prosegue */
-  function conFirma(poi) {
+  /* testi.perche / testi.bottone: lo usa anche l'officina (lo script vuole un nickname anche per salvare la bozza) */
+  function conFirma(poi, testi = {}) {
     if (firmaCompleta()) return poi();
     const d = Modale.apri(`<h2>Prima la tua firma</h2>
-      <p>Per entrare in una stanza serve un nickname: un nome di fantasia, mai il tuo nome e cognome veri.</p>
+      <p>${testi.perche || 'Per entrare in una stanza serve un nickname'}: un nome di fantasia, mai il tuo nome e cognome veri.</p>
       <div class="campo" style="margin-top:12px"><input id="bn-campo" maxlength="14" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nome di fantasia" aria-label="Nickname" data-autofocus>
         <button class="btn piccolo" id="bn-proponi">Proponi</button></div>
       <p class="nota" style="margin-top:6px">Lettere, cifre e trattino basso, da 3 a 14.</p><div id="bn-esito" aria-live="polite"></div>
-      <div class="riga-btn"><button class="btn" data-chiudi>Annulla</button><button class="btn primo" id="bn-ok">Entra nella stanza${ic('freccia')}</button></div>`);
+      <div class="riga-btn"><button class="btn" data-chiudi>Annulla</button><button class="btn primo" id="bn-ok">${testi.bottone || 'Entra nella stanza'}${ic('freccia')}</button></div>`);
     const campo = d.querySelector('#bn-campo');
     campo.addEventListener('input', () => { const v = pulisciNick(campo.value); if (v !== campo.value) campo.value = v; });
     d.querySelector('#bn-proponi').onclick = () => { campo.value = Menu.nickCasuale(); campo.focus(); };
@@ -1786,7 +2097,7 @@ const Bacheca = (() => {
     });
     document.addEventListener('schermo', e => { if (e.detail === 'bacheca') carica(); });
   }
-  return { avvia, carica };
+  return { avvia, carica, conFirma };
 })();
 
 /* =====================================================================
@@ -1802,6 +2113,19 @@ const Bacheca = (() => {
    (anche se poi il debrief resta senza risposta), un solo voto con il debrief. Chi esce a metà manda solo ciò che ha aperto.
    Senza opz.registra (stanza d'esempio, stanza dell'autore: opz.mia) non parte nulla.
    ===================================================================== */
+/* Ripiego per WebKit senza container query (iPadOS < 16, anche dentro SPIN Safe Browser) e senza aspect-ratio:
+   la vignetta (.g-vig-box dentro .g-vig) prende la misura più grande che sta nello spazio, con il rapporto 690:463, calcolata qui.
+   Con la classe senza-cq su <html> il ripiego si forza anche dove le container query ci sono (per provarlo).
+   La usano il gioco e l'officina. */
+const CQ = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('container-type', 'size');
+function dimensionaVignetta(box) {
+  if (!box) return;
+  if (CQ && !document.documentElement.classList.contains('senza-cq')) { box.style.width = box.style.height = ''; return; }
+  const v = box.parentElement, w = v.clientWidth, h = v.clientHeight;
+  if (!w || !h) return;
+  const larg = Math.floor(Math.min(w, h * 690 / 463));
+  box.style.width = larg + 'px'; box.style.height = Math.floor(larg * 463 / 690) + 'px';
+}
 const romano = n => { const t = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s; };
 const Gioco = (() => {
   let p = null, opz = {}, U = {};
@@ -1818,14 +2142,20 @@ const Gioco = (() => {
   /* una scrittura all'archivio per questa giocata (solo con opz.registra) */
   const manda = (azione, dati) => { if (opz.registra && opz.sid && opz.v) Rete.pixel({ action: azione, sid: opz.sid, v: opz.v, ...dati }); };
 
+  /* opz.solo = k: «Prova questo riquadro» dell'officina. Si gioca solo il riquadro k (gli altri restano chiusi, possono
+     essere ancora incompleti), senza finestra d'ingresso né archivio; aperta la serratura, opz.torna riporta all'officina. */
+  const solo = () => opz.solo != null;
   function apri(stanza, o = {}) {
     p = nuovaPartita(stanza); opz = o; U = nuovaU();
+    if (solo()) { p.attivo = p.vista = p.aperti = opz.solo; }
     manda('entra', {});
-    $('#g-titolo').textContent = stanza.tit;
+    $('#g-titolo').textContent = solo() ? 'Prova del riquadro ' + (opz.solo + 1) : stanza.tit;
     $('#g-testo').hidden = CONFIG.TESTO_AL_GIOCATORE !== 'sempre';
+    $('#g-missione').hidden = solo();
+    $('#g-esci').lastChild.textContent = solo() ? 'Officina' : 'Bacheca';
     mostra('gioco');
     disegna();
-    ingresso(true);
+    if (!solo()) ingresso(true);
   }
 
   /* ---------- finestra d'ingresso (e «La missione» durante il gioco) ---------- */
@@ -1871,14 +2201,14 @@ const Gioco = (() => {
   function barra() {
     const r = riepilogo(p), c = CAPITOLI[cap()] || {};
     const celle = p.stanza.r.map((q, k) => {
-      const aperta = k < p.aperti, attiva = k === p.attivo && !p.fine, vista = k === p.vista && !U.uscita;
+      const aperta = k < p.aperti && !solo(), attiva = k === p.attivo && !p.fine, vista = k === p.vista && !U.uscita;
       const stato = aperta ? 'aperta' : attiva ? 'attiva' : 'sigillata';
       const dida = c.didascalie ? c.didascalie[k] : '';
       return `<button class="g-cella ${stato}${vista ? ' vista' : ''}" data-cella="${k}" ${aperta || attiva ? '' : 'disabled'}
         aria-label="Riquadro ${k + 1}: ${esc(dida)}, ${aperta ? 'aperto' : attiva ? 'da aprire' : 'sigillato'}" ${vista ? 'aria-current="true"' : ''}>
         ${aperta || attiva ? `<img src="${vignetta(k)}" alt="" decoding="async">` : ic('lucchetto')}<span class="num">${k + 1}</span></button>`;
     }).join('');
-    $('#g-barra').innerHTML = `<p class="g-dove">Capitolo ${romano(cap())}<span>${opz.esempio ? 'stanza d\'esempio' : opz.autore ? 'di ' + esc(opz.autore) : ''}</span></p>
+    $('#g-barra').innerHTML = `<p class="g-dove">Capitolo ${romano(cap())}<span>${solo() ? 'prova dall\'officina' : opz.esempio ? 'stanza d\'esempio' : opz.autore ? 'di ' + esc(opz.autore) : ''}</span></p>
       <nav class="g-mappa" aria-label="La tavola: riquadri aperti e sigillati">${celle}</nav>
       <p class="g-conti"><span><b>${r.aperte}</b> di 9 serrature</span><span><b>${r.spinte}</b> ${r.spinte === 1 ? 'spinta' : 'spinte'}</span><span><b>${r.soluzioni}</b> ${r.soluzioni === 1 ? 'soluzione' : 'soluzioni'}</span></p>`;
   }
@@ -1910,18 +2240,7 @@ const Gioco = (() => {
     dimensiona();
     if (fuoco) { const f = document.getElementById(fuoco); if (f) f.focus({ preventScroll: true }); }
   }
-  /* Ripiego per WebKit senza container query (iPadOS < 16, anche dentro SPIN Safe Browser) e senza aspect-ratio:
-     la vignetta prende la misura più grande che sta nello spazio, con il rapporto 690:463, calcolata qui.
-     Con la classe senza-cq su <html> il ripiego si forza anche dove le container query ci sono (per provarlo). */
-  const CQ = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('container-type', 'size');
-  function dimensiona() {
-    const box = $('#g-vig'); if (!box) return;
-    if (CQ && !document.documentElement.classList.contains('senza-cq')) { box.style.width = box.style.height = ''; return; }
-    const v = box.parentElement, w = v.clientWidth, h = v.clientHeight;
-    if (!w || !h) return;
-    const larg = Math.floor(Math.min(w, h * 690 / 463));
-    box.style.width = larg + 'px'; box.style.height = Math.floor(larg * 463 / 690) + 'px';
-  }
+  function dimensiona() { dimensionaVignetta($('#g-vig')); }
   function guida(k, aperto) {
     if (!opz.esempio || aperto || k > 1) return '';
     const n = p.stanza.r[k].i.length;
@@ -2089,6 +2408,7 @@ const Gioco = (() => {
   }
   /* la serratura k si è aperta (soluzione = testo se aperta con il terzo aiuto): passo di Manzoni, poi il riquadro dopo o l'uscita */
   function dopoApertura(k, soluzione) {
+    if (solo()) return provaRiuscita(k, soluzione);
     // sotto la finestra c'è già il riquadro dopo (o l'uscita): mappa e contatori aggiornati
     U = nuovaU(); if (p.fine) U.uscita = true;
     manda('passo', datiPasso(p, k));
@@ -2106,6 +2426,17 @@ const Gioco = (() => {
     avviso(p.fine ? 'Ultima serratura aperta: l\'uscita è libera.' : `Serratura aperta: ecco il riquadro ${k + 2}.`);
   }
   const q = k => p.stanza.r[k];
+  /* prova dall'officina riuscita: niente riquadro dopo (può essere incompleto), si torna all'officina */
+  function provaRiuscita(k, soluzione) {
+    const torna = opz.torna;
+    const d = Modale.apri(`<h2>Il riquadro ${k + 1} funziona</h2>
+      <p class="riquadro oliva">${soluzione !== null && soluzione !== undefined ? `<b>Aperto con la soluzione: ${esc(soluzione)}.</b> Le spinte e la soluzione si vedono come le vedranno i compagni.`
+        : '<b>Serratura aperta.</b> Così la vedranno i compagni.'}</p>${soluzione ? zonaFig(k) : ''}
+      ${q(k).p ? '<h3 style="margin-top:14px">Manzoni lo racconta così</h3><div id="g-brano"><p class="nota">Carico il passo…</p></div>' : ''}
+      <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>${ic('officina')}Torna all'officina</button></div>`,
+      { larga: true, alChiudi: () => { p = null; if (torna) torna(); } });
+    if (q(k).p) passoIn(d.querySelector('#g-brano'), q(k).p, `Manzoni, capitolo ${romano(cap())}`);
+  }
   /* serratura «punto» aperta con la soluzione: la vignetta con la zona giusta segnata */
   const zonaFig = k => {
     const s = q(k).s; if (s.t !== 'u') return '';
@@ -2217,6 +2548,7 @@ const Gioco = (() => {
 
   /* ---------- uscire a metà: niente viene salvato ---------- */
   function esci(subito) {
+    if (p && solo()) { const torna = opz.torna; p = null; if (torna) torna(); else mostra('officina'); return; }
     if (subito || !p || p.fine) { p = null; mostra('bacheca'); return; }
     const d = Modale.apri(`<h2>Uscire dalla stanza?</h2>
       <p>Il gioco non salva nulla: rientrando, ${esc(proInFrase())} riparte dal riquadro 1.</p>
@@ -2239,16 +2571,762 @@ const Gioco = (() => {
 })();
 
 /* =====================================================================
+   OFFICINA — dove lo studente costruisce una stanza. La logica pura (estratto, passo, distanze, salvataggio) è nel
+   blocco OFFICINA; qui solo disegno, tocchi e rete.
+   - Inizio: i capitoli aperti (capitoliAperti) e «Riprendi una bozza» (azione autore, dal codice personale).
+   - Editor: barra (titolo, contatori «indizi 11 di 18» e serrature per tipo, indicatore del salvataggio), striscia
+     Scheda + 9 riquadri (vuoto · in lavorazione · completo), al centro la scheda della stanza o il riquadro scelto,
+     a destra il pannello «Testo del capitolo» (cassetto a comparsa sotto i 1366 px, cioè su iPad).
+   - Indizi con i Pointer Events: tocco = indizio nuovo, trascinamento = spostamento (distanza minima DISTANZA_INDIZI);
+     coordinate 0-1000 sulla vignetta, che si dimensiona come nel gioco (container query o dimensionaVignetta).
+   - Passo ed estratto dalla selezione nel testo (selectionchange + Range, dentro un solo capoverso); ripiego per il tocco
+     «Tocca l'inizio e la fine» (caretRangeFromPoint), acceso da solo dove selectionchange non esiste.
+   - Bozza sul server (azione bozza, JSONP): lasciando un riquadro, lasciando la schermata e ogni CONFIG.BOZZA_OGNI_SECONDI
+     se ci sono modifiche. Al primo salvataggio il codice personale si mostra in grande e va confermato. «salvata alle HH:MM»
+     solo dopo la risposta ok (macchina del salvataggio); senza risposta in 10 s «non salvata» in ambra e nuovo giro.
+     Dopo una bozza salvata il sid entra in S.mie (le giocate dell'autore non vanno all'archivio).
+   Testi dello studente sempre da esc() o textContent; nulla sul dispositivo.
+   ===================================================================== */
+const Officina = (() => {
+  let st = null, sid = '', ver = 1, sv = nuovoSalvataggio(), dove = 'scheda', libro = null, nota = null;
+  let codiceVisto = false, volo = null, timer = 0, memo = {}, trascina = null, arma = false;
+  const T = { hit: [], hitN: -1, cerca: '', sel: null, primo: null, tocchi: !('onselectionchange' in document), firme: [] };
+  const L = CONFIG.LIMITI, LETTERE = 'ABC';
+  const TIPI = [['c', 'Codice'], ['p', 'Parola'], ['o', 'Ordine'], ['u', 'Punto'], ['k', 'Carta']];
+  const corpo = () => $('#officina-corpo');
+  const capInfo = () => CAPITOLI[st.cap] || {};
+  const qui = () => (typeof dove === 'number' ? st.r[dove] : null);
+  const vignetta = k => `vignette/${String(st.cap).padStart(2, '0')}/${k + 1}.webp`;
+  const aggancio = k => (capInfo().agganci || [])[k] || 0;
+  const salvataOra = () => sv.stato === 'salvata' && sv.versione === sv.salvata && !sv.inVolo;
+
+  /* ---------- inizio: scegli il capitolo o riprendi una bozza ---------- */
+  function inizio() {
+    $('#of-corpo').classList.remove('of-pieno');
+    corpo().className = 'largo';
+    const caps = capitoliAperti(CONFIG.CAPITOLI_APERTI, CAPITOLI);
+    corpo().innerHTML = `<div class="of-inizio">
+      ${Rete.attiva ? '' : '<p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> Puoi costruire e provare la stanza, ma la bozza non si salva: se ricarichi la pagina sparisce.</p>'}
+      ${st ? `<div class="riquadro lago of-in-corso"><p>Stai lavorando a <b>${esc(st.tit.trim() || 'una stanza senza titolo')}</b>, capitolo ${romano(st.cap)}.</p>
+        <button class="btn primo" id="of-torna">Torna alla stanza${ic('freccia')}</button></div>` : ''}
+      <section class="filetto pannello" aria-labelledby="of-t-inizio">
+        <div class="of-inizio-testa"><div><h2 id="of-t-inizio">Dalla tavola alla stanza</h2>
+          <p class="nota">Scegli il capitolo: le sue nove vignette diventano i nove riquadri della stanza, ognuno con la sua serratura.</p></div>
+          <button class="btn" id="of-riprendi">${ic('stanze')}Riprendi una bozza</button></div>
+        <ul class="of-capitoli">${caps.map(n => `<li><button class="of-cap filetto" data-cap="${n}">
+          <img src="vignette/${String(n).padStart(2, '0')}/1.webp" alt="" loading="lazy" decoding="async">
+          <span class="ba-num">Capitolo ${romano(n)}</span><span class="of-cap-nome">${esc(CAPITOLI[n].titolo)}</span></button></li>`).join('')}</ul>
+      </section></div>`;
+  }
+  /* lasciare la stanza aperta (per un'altra o per una bozza): se ha modifiche non salvate, si chiede */
+  function lascia(poi) {
+    if (!st || (sv.versione === sv.salvata && !sv.inVolo)) return poi();
+    const d = Modale.apri(`<h2>Lasci questa stanza?</h2>
+      <p>${Rete.attiva ? `Le ultime modifiche a «${esc(st.tit.trim() || 'stanza senza titolo')}» non sono ancora salvate nell'archivio.` : 'In modalità prova la stanza non si salva: se ne apri un\'altra, questa sparisce.'}</p>
+      <div class="riga-btn"><button class="btn" data-chiudi data-autofocus>Resta</button><button class="btn primo" id="of-lascia">Lasciala</button></div>`);
+    d.querySelector('#of-lascia').onclick = () => { Modale.chiudi(); poi(); };
+  }
+  function nuovaStanza(cap) {
+    lascia(() => Bacheca.conFirma(() => {
+      if (Modale.aperta) Modale.chiudi();
+      Testo.capitolo(cap).then(d => {
+        const s = stanzaNuova(cap, CAPITOLI);
+        s.est = propostaEstratto(d.capoversi, (CAPITOLI[cap].agganci || [0])[0]);
+        return apri(s, { sid: nuovoSid(), v: 1 });
+      }).catch(() => Modale.apri(`<h2>Capitolo ${romano(cap)}</h2><p class="riquadro ambra">Il testo del capitolo non si è caricato: controlla la rete e riprova.</p>
+        <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`));
+    }, { perche: 'Per salvare la bozza nell\'archivio serve un nickname', bottone: 'Comincia la stanza' }));
+  }
+  /* apre una stanza nell'editor. o = { sid, v, ora (salvata alle, se viene dall'archivio), nota: { nota, rivedere } }.
+     Serve anche al Task 12 (Le mie stanze, versione 2). */
+  function apri(stanza, o = {}) {
+    return Testo.capitolo(stanza.cap).then(d => {
+      libro = d; st = stanza; sid = o.sid; ver = o.v || 1; sv = nuovoSalvataggio(o.ora || ''); nota = o.nota || null;
+      dove = 'scheda'; memo = {}; arma = false; trascina = null;
+      T.hit = []; T.hitN = -1; T.cerca = ''; T.sel = null; T.primo = null;
+      if (Modale.aperta) Modale.chiudi();
+      if (!timer) timer = setInterval(giro, CONFIG.BOZZA_OGNI_SECONDI * 1000);
+      if (schermoAttivo !== 'officina') mostra('officina');      // l'evento «schermo» disegna l'editor
+      else { editor(); aggiornaTesto(true); }
+    });
+  }
+
+  /* ---------- editor ---------- */
+  function editor() {
+    $('#of-corpo').classList.add('of-pieno');
+    corpo().className = 'of-editor';
+    const c = capInfo();
+    corpo().innerHTML = `
+      <div class="of-barra">
+        <p class="of-dove"><span class="nota">Capitolo ${romano(st.cap)} · ${esc(c.titolo || '')}</span><b id="of-tit-barra"></b></p>
+        <div class="of-conti" id="of-conti" aria-label="Contatori della stanza"></div>
+        <p class="of-salva" id="of-salva" role="status" aria-live="polite"></p>
+        <span class="of-barra-btn"><button class="btn piccolo" id="of-apri-testo" aria-controls="of-testo" aria-expanded="false">${ic('libro')}Testo del capitolo</button>
+          <button class="btn piccolo piano" id="of-altra">Altra stanza</button></span>
+      </div>
+      <div class="riquadro ambra of-salva-dett" id="of-salva-dett" hidden></div>
+      <nav class="of-striscia" id="of-striscia" aria-label="Scheda e riquadri della stanza"></nav>
+      <div class="of-lavoro">
+        <section class="of-centro" id="of-centro" aria-label="Al lavoro"></section>
+        <aside class="of-testo filetto${T.tocchi ? ' of-tocchi' : ''}" id="of-testo" aria-labelledby="of-t-testo">
+          <div class="of-testo-testa">
+            <div class="of-testo-riga"><h2 class="etichetta" id="of-t-testo">Testo del capitolo ${romano(st.cap)}</h2>
+              <button class="btn piccolo of-chiudi-testo" id="of-chiudi-testo">Chiudi</button></div>
+            <div id="of-testo-int"></div>
+            <p class="riquadro lago" id="of-fuori" hidden>Questa scena è raccontata in un altro capitolo: cerca nel capitolo vicino il punto giusto</p>
+            <div class="campo of-cerca"><input id="of-cerca" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Cerca una parola" aria-label="Cerca una parola nel capitolo" value="${esc(T.cerca)}">
+              <button class="btn piccolo" id="of-cerca-su" aria-label="Risultato precedente">${ic('indietro')}</button><button class="btn piccolo" id="of-cerca-giu" aria-label="Risultato successivo">${ic('freccia')}</button></div>
+            <p class="nota" id="of-cerca-n" aria-live="polite"></p>
+          </div>
+          <div class="of-testo-scorri" id="of-testo-scorri"></div>
+          <div class="of-testo-piede">
+            <p class="nota" id="of-sel-info" aria-live="polite"></p>
+            <div class="of-testo-azioni"><button class="btn piccolo" id="of-tocchi" aria-pressed="${T.tocchi}">${T.tocchi ? 'Evidenzia trascinando' : 'Tocca l\'inizio e la fine'}</button>
+              <button class="btn primo piccolo" id="of-usa" disabled>Usa come passo</button></div>
+          </div>
+        </aside>
+      </div>`;
+    $('#of-testo-int').appendChild(Testo.intestazione());
+    const sc = $('#of-testo-scorri');
+    T.firme = [];
+    libro.capoversi.forEach((t, n) => { const p = document.createElement('p'); p.dataset.n = n; p.textContent = t; sc.appendChild(p); });
+    centro();
+    indicatore();
+    mostraHit(false);
+  }
+  /* il centro: la scheda della stanza o il riquadro scelto */
+  function centro() {
+    const c = $('#of-centro'); if (!c) return;
+    c.innerHTML = dove === 'scheda' ? scheda() : riquadro(dove);
+    if (dove === 'scheda') brano($('#of-est-testo'), st.est, 'Manca l\'estratto: evidenzialo nel testo del capitolo oppure tocca «Proponi dal riquadro 1».');
+    else {
+      if (qui().p) brano($('#of-passo-testo'), qui().p);
+      agganciVignetta();
+      dimensionaVignetta($('#of-vig'));
+      requestAnimationFrame(() => dimensionaVignetta($('#of-vig')));
+    }
+    stato();
+    aggiornaTesto(false);
+  }
+  function vai(dest) {
+    if (dest === dove) return;
+    dove = dest; arma = false; trascina = null; T.sel = null; T.primo = null;
+    centro(); aggiornaTesto(true);
+    $('#of-centro').scrollTop = 0;
+    const m = $('.of-modulo'); if (m) m.scrollTop = 0;
+    salva();                                                   // lasciare un riquadro salva la bozza
+  }
+  const campo = (id, et, val, max, spiega, extra = '') => `<div class="of-campo"><label class="etichetta" for="${id}">${et}</label>
+    <div class="of-riga"><input id="${id}" maxlength="${max}" value="${esc(val)}" autocomplete="off" ${extra}><span class="of-cc" data-cc="${id}">${String(val || '').length} / ${max}</span></div>
+    ${spiega ? `<p class="nota">${spiega}</p>` : ''}</div>`;
+  const cartaScelta = (c, vuoto, id, scegli) => `<div class="of-carta-scelta">${c ? `<img src="${esc(c.img)}" alt=""><span><b>${esc(c.nome)}</b>${c.ruolo ? `<span class="nota">${esc(c.ruolo)}</span>` : ''}</span>` : `<span class="nota">${vuoto}</span>`}
+    <button class="btn piccolo" id="${id}">${ic('carte')}${c ? 'Cambia' : scegli}</button></div>`;
+  /* un brano [capoverso, inizio, fine] del capitolo dentro el, con la sua lunghezza */
+  function brano(el, pos, vuoto) {
+    if (!el) return;
+    if (!pos || !libro.capoversi[pos[0]]) { el.innerHTML = vuoto ? `<p class="riquadro ambra">${vuoto}</p>` : ''; return; }
+    el.innerHTML = '';
+    const q = document.createElement('blockquote'); q.className = 'brano of-brano'; q.textContent = libro.capoversi[pos[0]].slice(pos[1], pos[2]);
+    const n = document.createElement('p'); n.className = 'nota'; n.textContent = `${pos[2] - pos[1]} caratteri · capoverso ${pos[0] + 1}`;
+    el.append(q, n);
+  }
+
+  /* ---------- scheda della stanza ---------- */
+  function scheda() {
+    const pro = st.pro && REPERTORIO[st.pro], cop = st.cop && REPERTORIO[st.cop];
+    const riv = nota && nota.rivedere ? nota.rivedere.split('').map((x, k) => (x === '1' ? k + 1 : 0)).filter(Boolean) : [];
+    return `<div class="of-scheda">
+      ${nota ? `<div class="riquadro ambra"><b>Il docente te l'ha rimandata.</b> ${esc(nota.nota)}${riv.length ? `<br>Riquadri da rivedere: ${riv.join(', ')} (segnati nella striscia).` : ''}</div>` : ''}
+      <div class="of-scheda-griglia">
+        <section class="filetto pannello" aria-labelledby="of-t-scheda">
+          <h2 id="of-t-scheda">La scheda della stanza</h2>
+          ${campo('of-tit', 'Titolo', st.tit, L.titolo[1], `Da ${L.titolo[0]} a ${L.titolo[1]} caratteri: compare in bacheca.`)}
+          <div class="of-campo"><span class="etichetta">Protagonista</span>
+            ${cartaScelta(pro, 'Chi gioca risolve gli enigmi nei suoi panni. Nei capitoli corali scegli un testimone.', 'of-pro', 'Scegli il protagonista')}</div>
+          ${campo('of-mis', 'Missione', st.mis, L.missione[1], `Chi deve fare che cosa, da ${L.missione[0]} a ${L.missione[1]} caratteri: «Renzo deve uscire dallo studio dell’Azzecca-garbugli prima che il dottore capisca contro chi vuole fare causa».`)}
+          <div class="of-campo"><span class="etichetta">Copertina</span>
+            ${cartaScelta(cop, 'Uno scenario del repertorio: compare sulla scheda in bacheca e sul fondo dell\'uscita.', 'of-cop', 'Scegli la copertina')}</div>
+        </section>
+        <section class="filetto pannello" aria-labelledby="of-t-est">
+          <h2 id="of-t-est">L'estratto d'ingresso</h2>
+          <p class="nota">Il brano che chi gioca legge entrando nella stanza: da ${L.estratto[0]} a ${L.estratto[1]} caratteri, dentro un solo capoverso.
+            Te lo propongo dal punto del capitolo agganciato alla vignetta 1; per spostarlo o accorciarlo evidenzia un brano nel testo del capitolo e tocca «Usa come estratto».</p>
+          <div id="of-est-testo"></div>
+          <div class="riga-btn of-azioni"><button class="btn piccolo" id="of-est-proponi">Proponi dal riquadro 1</button>
+            <button class="btn piccolo" id="of-est-mostra">${ic('libro')}Mostralo nel testo</button></div>
+        </section>
+      </div>
+      <div id="of-problemi"></div>
+      <div class="riga-btn" style="margin-top:0"><button class="btn primo" data-riq="0">Vai al riquadro 1${ic('freccia')}</button></div>
+    </div>`;
+  }
+
+  /* ---------- un riquadro ---------- */
+  function riquadro(k) {
+    const c = capInfo(), dida = c.didascalie ? c.didascalie[k] : '';
+    return `<div class="of-riq">
+      <div class="g-scena">
+        <div class="g-vig"><div class="g-vig-box of-vig" id="of-vig"><img src="${vignetta(k)}" alt="Vignetta ${k + 1}: ${esc(dida)}" draggable="false"><span id="of-segni"></span></div></div>
+        <p class="g-sotto"><span class="targhetta">${k + 1}. ${esc(dida)}</span></p>
+        <p class="nota of-vig-nota" id="of-vig-nota" aria-live="polite"></p>
+      </div>
+      <div class="of-modulo">
+        ${nota && nota.rivedere && nota.rivedere[k] === '1' ? '<p class="riquadro ambra"><b>Il docente chiede di rivedere questo riquadro.</b> La sua nota è nella scheda della stanza.</p>' : ''}
+        ${indiziBox(k)}${serraturaBox(k)}${spinteBox(k)}${passoBox(k)}
+        <div id="of-problemi"></div>
+        <div class="riga-btn of-nav">
+          <button class="btn piccolo" data-riq="${k > 0 ? k - 1 : 'scheda'}">${ic('indietro')}${k > 0 ? 'Riquadro ' + k : 'Scheda'}</button>
+          <button class="btn" id="of-prova">${ic('gioca')}Prova questo riquadro</button>
+          ${k < 8 ? `<button class="btn primo piccolo" data-riq="${k + 1}">Riquadro ${k + 2}${ic('freccia')}</button>` : ''}
+        </div>
+      </div></div>`;
+  }
+  function indiziBox(k) {
+    const q = st.r[k];
+    const voci = q.i.map((d, i) => {
+      const c = d.k && REPERTORIO[d.k];
+      return `<li class="of-ind"><span class="g-lettera">${LETTERE[i]}</span><div class="of-ind-dentro">
+        <div class="of-riga"><input id="of-ind-${i}" maxlength="${L.frammento}" value="${esc(d.t)}" autocomplete="off" aria-label="Frammento dell'indizio ${LETTERE[i]}" placeholder="Il frammento che legge chi lo trova"><span class="of-cc" data-cc="of-ind-${i}">${d.t.length} / ${L.frammento}</span></div>
+        <div class="of-ind-azioni">${c ? `<span class="of-mini"><img src="${esc(c.img)}" alt=""><span>${esc(c.nome)}</span></span>` : ''}
+          <button class="btn piccolo" data-carta-ind="${i}">${ic('carte')}${c ? 'Cambia carta' : 'Lega una carta'}</button>
+          ${c ? `<button class="btn piccolo piano" data-via-carta="${i}">Togli la carta</button>` : ''}
+          <button class="btn piccolo piano" data-via-ind="${i}">Togli l'indizio</button></div></div></li>`;
+    }).join('');
+    return `<section class="filetto g-box" aria-labelledby="of-t-ind">
+      <h2 class="g-titoletto" id="of-t-ind">${ic('lente')}Indizi <span class="g-conta">${q.i.length} di ${L.perRiquadro[1]}</span></h2>
+      ${voci ? `<ol class="of-indizi">${voci}</ol>` : '<p class="nota">Ancora nessun indizio: tocca la vignetta nel punto in cui chi gioca dovrà cercarlo.</p>'}
+      <p class="nota" style="margin-top:8px">Nella stanza: ${contaIndizi(st)} di ${L.indiziMax}. La carta (un personaggio o un luogo) è facoltativa: chi trova l'indizio la ritrova nel taccuino.</p>
+    </section>`;
+  }
+  function serraturaBox(k) {
+    const q = st.r[k], s = q.s, cs = contaSerrature(st);
+    const tipi = TIPI.map(([t, nome]) => `<button class="of-tipo" role="radio" aria-checked="${!!s && s.t === t}" data-tipo="${t}">${nome}<small>${cs[t]} di ${L.tipoMax}</small></button>`).join('');
+    let val = '';
+    if (s && s.t === 'c') val = campo('of-val', 'Il codice', s.v || '', L.codice[1], `Da ${L.codice[0]} a ${L.codice[1]} cifre.`, 'inputmode="numeric" pattern="[0-9]*"');
+    else if (s && s.t === 'p') val = campo('of-val', 'La parola segreta', s.v || '', 40, `Da ${L.parola[0]} a ${L.parola[1]} lettere: maiuscole, accenti, spazi e apostrofi non contano.`, 'autocapitalize="off" autocorrect="off" spellcheck="false"');
+    else if (s && s.t === 'o') val = `<div class="of-campo"><span class="etichetta">I cartellini, nell'ordine giusto</span>
+      <ol class="of-cartellini">${s.v.map((x, i) => `<li><div class="of-riga"><span class="g-n">${i + 1}</span><input id="of-cart-${i}" maxlength="${L.cartellino}" value="${esc(x)}" autocomplete="off" aria-label="Cartellino ${i + 1}">
+        <span class="of-cc" data-cc="of-cart-${i}">${x.length} / ${L.cartellino}</span>${s.v.length > L.carte[0] ? `<button class="btn piccolo piano" data-via-cart="${i}" aria-label="Togli il cartellino ${i + 1}">Togli</button>` : ''}</div></li>`).join('')}</ol>
+      <div class="riga-btn of-azioni">${s.v.length < L.carte[1] ? '<button class="btn piccolo" id="of-cart-piu">Aggiungi un cartellino</button>' : ''}</div>
+      <p class="nota">Da ${L.carte[0]} a ${L.carte[1]}, tutti diversi: il gioco li mescola, chi gioca li rimette in fila.</p></div>`;
+    else if (s && s.t === 'u') val = `<div class="of-campo"><span class="etichetta">La zona da toccare</span>
+      <div class="riga-btn of-azioni" style="margin-top:0"><button class="btn piccolo${arma ? ' attivo' : ''}" id="of-arma" aria-pressed="${arma}">${ic('mirino')}${arma ? 'Sto disegnando la zona…' : s.v ? 'Ridisegna la zona' : 'Disegna la zona sulla vignetta'}</button></div>
+      ${s.v ? `<label class="nota" for="of-raggio">Grandezza della zona</label><input type="range" id="of-raggio" min="${L.raggio[0]}" max="${L.raggio[1]}" step="5" value="${s.v.r}">` : ''}
+      <p class="nota">Tocca sulla vignetta il dettaglio giusto e trascina per allargare il cerchio: chi gioca deve toccare lì dentro.</p></div>`;
+    else if (s && s.t === 'k') val = `<div class="of-campo"><span class="etichetta">La carta giusta</span>
+      ${cartaScelta(s.v && REPERTORIO[s.v], 'Chi gioca la cerca nel repertorio intero di personaggi e luoghi.', 'of-carta-k', 'Scegli la carta')}</div>`;
+    return `<section class="filetto g-box" aria-labelledby="of-t-ser">
+      <h2 class="g-titoletto" id="of-t-ser">${ic('lucchetto')}Serratura</h2>
+      <div class="of-tipi" role="radiogroup" aria-label="Tipo di serratura">${tipi}</div>
+      ${campo('of-cons', 'Consegna', q.c, L.consegna, 'La domanda che chi gioca legge sopra la serratura.')}
+      ${s ? val : `<p class="nota" style="margin-top:8px">Scegli il tipo di serratura: in tutta la stanza al massimo ${L.tipoMax} dello stesso tipo.</p>`}
+    </section>`;
+  }
+  const spinteBox = k => `<section class="filetto g-box" aria-labelledby="of-t-sp">
+      <h2 class="g-titoletto" id="of-t-sp">${ic('aiuto')}Spinte</h2>
+      ${campo('of-sp-0', 'Spinta 1: orienta', st.r[k].h[0], L.spinta, '')}
+      ${campo('of-sp-1', 'Spinta 2: quasi risolve', st.r[k].h[1], L.spinta, 'Il terzo aiuto è la soluzione: la mostra il gioco.')}
+    </section>`;
+  const passoBox = k => `<section class="filetto g-box" aria-labelledby="of-t-passo">
+      <h2 class="g-titoletto" id="of-t-passo">${ic('libro')}Passo del libro <span class="g-tipo">facoltativo</span></h2>
+      <div id="of-passo-testo">${st.r[k].p ? '' : `<p class="nota">L'indizio nasce da qui: nel testo del capitolo evidenzia il brano (al massimo ${L.passoMax} caratteri, in un solo capoverso) e tocca «Usa come passo». Con il passo in tutti e 9 i riquadri la stanza porta il badge «Fedele al testo».</p>`}</div>
+      <div class="riga-btn of-azioni">${st.r[k].p ? '<button class="btn piccolo piano" id="of-passo-via">Togli il passo</button>' : ''}
+        <button class="btn piccolo" id="of-passo-mostra">${ic('libro')}${st.r[k].p ? 'Mostralo nel testo' : 'Apri il testo del capitolo'}</button></div>
+    </section>`;
+
+  /* ---------- vignetta: indizi e zona con i Pointer Events ---------- */
+  function disegnaSegni() {
+    const el = $('#of-segni'), q = qui(); if (!el || !q) return;
+    let h = q.i.map((d, i) => `<span class="g-segno of-segno" data-i="${i}" style="left:${d.x / 10}%;top:${d.y / 10}%">${LETTERE[i]}</span>`).join('');
+    if (q.s && q.s.t === 'u' && q.s.v) h += `<span class="g-zona" style="left:${q.s.v.x / 10}%;top:${q.s.v.y / 10}%;width:${q.s.v.r / 5}%;height:${q.s.v.r / 5}%"></span>`;
+    el.innerHTML = h;
+    $('#of-vig').classList.toggle('armato', arma);
+  }
+  function notaVig(testo, ambra) {
+    const el = $('#of-vig-nota'), q = qui(); if (!el || !q) return;
+    el.textContent = testo || (arma ? 'Tocca il dettaglio giusto e trascina per allargare la zona.'
+      : q.i.length < L.perRiquadro[1] ? 'Tocca la vignetta per posare un indizio; trascinalo per spostarlo.' : 'Tre indizi, il massimo per un riquadro: trascinali per spostarli.');
+    el.classList.toggle('ambra-testo', !!ambra);
+  }
+  function agganciVignetta() {
+    const box = $('#of-vig'); if (!box) return;
+    disegnaSegni(); notaVig();
+    const unita = e => { const r = box.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 1000, y: (e.clientY - r.top) / r.height * 1000, r }; };
+    const stringi = v => Math.max(0, Math.min(1000, Math.round(v)));
+    const VICINO = 'Troppo vicino a un altro indizio: tienili ad almeno ' + DISTANZA_INDIZI + ' unità, circa un settimo della vignetta.';
+    box.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const q = qui(), u = unita(e);
+      e.preventDefault();
+      try { box.setPointerCapture(e.pointerId); } catch (x) { /* senza cattura si continua lo stesso */ }
+      if (arma && q.s && q.s.t === 'u') {
+        q.s.v = { x: stringi(u.x), y: stringi(u.y), r: q.s.v && q.s.v.r ? q.s.v.r : 60 };
+        trascina = { tipo: 'zona', cx: e.clientX, cy: e.clientY }; disegnaSegni(); return;
+      }
+      // l'indizio più vicino entro 30 pixel si trascina; altrimenti è un tocco (indizio nuovo, se non si trascina)
+      let i = -1, dMin = 30;
+      q.i.forEach((d, j) => {
+        const dd = Math.hypot(d.x / 1000 * u.r.width + u.r.left - e.clientX, d.y / 1000 * u.r.height + u.r.top - e.clientY);
+        if (dd < dMin) { dMin = dd; i = j; }
+      });
+      trascina = i >= 0 ? { tipo: 'indizio', i, x0: q.i[i].x, y0: q.i[i].y, cx: e.clientX, cy: e.clientY, mosso: false } : { tipo: 'tocco', cx: e.clientX, cy: e.clientY };
+    });
+    box.addEventListener('pointermove', e => {
+      if (!trascina || !e.isPrimary) return;
+      const q = qui(), u = unita(e), t = trascina;
+      if (!t.mosso && Math.hypot(e.clientX - t.cx, e.clientY - t.cy) < 8) return;
+      t.mosso = true;
+      if (t.tipo === 'zona') { const v = q.s.v; v.r = Math.max(L.raggio[0], Math.min(L.raggio[1], Math.round(DISTANZA(u.x, u.y, v.x, v.y)))); disegnaSegni(); return; }
+      if (t.tipo !== 'indizio') return;
+      const d = q.i[t.i]; d.x = stringi(u.x); d.y = stringi(u.y);
+      const seg = $(`#of-segni [data-i="${t.i}"]`);
+      if (seg) { seg.style.left = d.x / 10 + '%'; seg.style.top = d.y / 10 + '%'; seg.classList.toggle('stretto', !postoLibero(q.i, d.x, d.y, t.i)); }
+    });
+    const fine = (e, annulla) => {
+      const t = trascina; if (!t) return;
+      trascina = null;
+      const q = qui();
+      if (t.tipo === 'zona') { arma = false; cambiato(); centro(); return; }
+      if (t.tipo === 'indizio') {
+        const d = q.i[t.i];
+        if (!t.mosso) { if (!annulla) { const f = $('#of-ind-' + t.i); if (f) f.focus({ preventScroll: true }); } return; }
+        if (annulla || !postoLibero(q.i, d.x, d.y, t.i)) { d.x = t.x0; d.y = t.y0; disegnaSegni(); if (!annulla) notaVig(VICINO + ' L\'indizio è tornato al suo posto.', true); return; }
+        cambiato(); disegnaSegni(); notaVig(); return;
+      }
+      if (annulla || Math.hypot(e.clientX - t.cx, e.clientY - t.cy) > 12) return;
+      const u = unita(e), x = stringi(u.x), y = stringi(u.y);
+      if (u.x < 0 || u.x > 1000 || u.y < 0 || u.y > 1000) return;
+      if (q.i.length >= L.perRiquadro[1]) return notaVig('In un riquadro ci stanno al massimo 3 indizi: trascina quelli che ci sono o togline uno.', true);
+      if (contaIndizi(st) >= L.indiziMax) return notaVig(`La stanza ha già ${L.indiziMax} indizi, il massimo: per metterne uno qui toglilo da un altro riquadro.`, true);
+      if (!postoLibero(q.i, x, y)) return notaVig(VICINO, true);
+      q.i.push({ x, y, t: '' });
+      cambiato(); centro();
+      const f = $('#of-ind-' + (q.i.length - 1)); if (f) f.focus({ preventScroll: true });
+    };
+    box.addEventListener('pointerup', e => fine(e, false));
+    box.addEventListener('pointercancel', e => fine(e, true));
+  }
+
+  /* ---------- stato: contatori, striscia, problemi del riquadro (in ambra), titolo nella barra ---------- */
+  function stato() {
+    if (!st || !$('#of-striscia')) return;
+    const P = problemiPerRiquadro(problemiStanza(st));
+    $('#of-tit-barra').textContent = st.tit.trim() || 'Stanza senza titolo';
+    const n = contaIndizi(st), cs = contaSerrature(st);
+    $('#of-conti').innerHTML = `<span class="of-chip${n > L.indiziMax ? ' troppo' : n >= L.indiziMin ? ' pieno' : ''}">indizi ${n} di ${L.indiziMax}</span><span>serrature:</span>`
+      + TIPI.map(([t, nome]) => `<span class="of-chip${cs[t] > L.tipoMax ? ' troppo' : cs[t] === L.tipoMax ? ' pieno' : ''}">${nome.toLowerCase()} ${cs[t]} di ${L.tipoMax}</span>`).join('');
+    // la striscia si costruisce una volta; poi cambiano solo classi ed etichette (le miniature non si ricaricano)
+    const s = $('#of-striscia');
+    const vuotaScheda = !st.tit.trim() && !st.pro && !st.mis.trim() && !st.cop;
+    const statoScheda = vuotaScheda ? 'vuoto' : P.stanza.some(m => /titolo|protagonista|missione|estratto|copertina/i.test(m)) ? 'lavoro' : 'completo';
+    const NOMI = { vuoto: 'vuoto', lavoro: 'in lavorazione', completo: 'completo' };
+    if (s.children.length !== 10) {
+      s.innerHTML = `<button class="of-cella of-cella-scheda" data-riq="scheda"><span>Scheda</span><span class="of-stato"></span></button>`
+        + st.r.map((q, k) => `<button class="of-cella" data-riq="${k}"><img src="${vignetta(k)}" alt="" decoding="async"><span class="num">${k + 1}</span><span class="of-stato"></span></button>`).join('');
+    }
+    const celle = Array.from(s.children);
+    [statoScheda].concat(st.r.map((q, k) => statoRiquadro(q, P.riquadri[k]))).forEach((x, i) => {
+      const b = celle[i], k = i - 1, riv = k >= 0 && nota && nota.rivedere && nota.rivedere[k] === '1', attuale = i === 0 ? dove === 'scheda' : dove === k;
+      b.className = 'of-cella' + (i === 0 ? ' of-cella-scheda' : '') + ' ' + x + (attuale ? ' qui' : '') + (riv ? ' rivedere' : '');
+      b.setAttribute('aria-label', (i === 0 ? 'Scheda della stanza' : 'Riquadro ' + (k + 1)) + ', ' + NOMI[x] + (riv ? ', da rivedere' : ''));
+      if (attuale) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      b.querySelector('.of-stato').innerHTML = x === 'completo' ? ic('spunta') : '';
+    });
+    const el = $('#of-problemi');
+    if (el) {
+      const lista = dove === 'scheda' ? P.stanza : P.riquadri[dove].map(m => 'Riquadro ' + (dove + 1) + ': ' + m);
+      el.innerHTML = lista.length ? `<div class="riquadro ambra of-problemi"><b>${dove === 'scheda' ? 'Da sistemare nella stanza' : 'Da sistemare in questo riquadro'}</b>
+        <ul>${lista.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`
+        : dove === 'scheda' ? '<p class="riquadro oliva">La stanza non ha problemi: si può collaudare.</p>' : '<p class="riquadro oliva">Riquadro completo: provalo come lo vedranno i compagni.</p>';
+    }
+    const pv = $('#of-prova');
+    if (pv) { pv.disabled = P.riquadri[dove].length > 0; pv.title = pv.disabled ? 'Si prova quando il riquadro non ha più nulla da sistemare' : ''; }
+  }
+  function cambiato() { modificato(sv); stato(); indicatore(); }
+
+  /* ---------- pannello del testo: segni (passo o estratto, brano scelto, ricerca), selezione, ricerca ---------- */
+  function segni(n) {
+    const m = [], pos = dove === 'scheda' ? st.est : qui() && qui().p;
+    if (pos && pos[0] === n) m.push([pos[1], pos[2], 'of-passo']);
+    if (T.tocchi && T.sel && T.sel[0] === n) m.push([T.sel[1], T.sel[2], 'of-scelta']);
+    if (T.tocchi && T.primo && T.primo.n === n) m.push([T.primo.a, T.primo.b, 'of-scelta']);
+    T.hit.forEach((h, i) => { if (h[0] === n) m.push([h[1], h[2], i === T.hitN ? 'of-trovato attuale' : 'of-trovato']); });
+    return m;
+  }
+  /* riscrive solo i capoversi i cui segni sono cambiati (riscrivere un capoverso cancella la selezione che c'è dentro) */
+  function marca() {
+    const sc = $('#of-testo-scorri'); if (!sc) return;
+    const ag = aggancio(dove === 'scheda' ? 0 : dove);
+    Array.from(sc.children).forEach(p => {
+      const n = +p.dataset.n, m = segni(n), firma = JSON.stringify(m), t = libro.capoversi[n];
+      p.classList.toggle('aggancio', n === ag);
+      if (T.firme[n] === firma) return;
+      T.firme[n] = firma;
+      if (!m.length) { p.textContent = t; return; }
+      // confini di tutti i segni: ogni pezzo prende le classi dei segni che lo coprono
+      const conf = Array.from(new Set([0, t.length].concat(...m.map(x => [x[0], x[1]])))).filter(x => x >= 0 && x <= t.length).sort((a, b) => a - b);
+      p.textContent = '';
+      for (let i = 0; i < conf.length - 1; i++) {
+        const a = conf[i], b = conf[i + 1], cls = m.filter(x => x[0] <= a && x[1] >= b).map(x => x[2]).join(' ');
+        const tn = document.createTextNode(t.slice(a, b));
+        if (!cls) { p.appendChild(tn); continue; }
+        const e = document.createElement(/of-trovato/.test(cls) ? 'mark' : 'span'); e.className = cls; e.appendChild(tn); p.appendChild(e);
+      }
+    });
+  }
+  function vaiA(el) { const sc = $('#of-testo-scorri'); if (sc && el) sc.scrollTop = Math.max(0, el.offsetTop - 16); }
+  function aggiornaTesto(scorri) {
+    if (!$('#of-testo')) return;
+    $('#of-fuori').hidden = !(typeof dove === 'number' && (capInfo().fuori || []).indexOf(dove + 1) >= 0);
+    $('#of-usa').textContent = dove === 'scheda' ? 'Usa come estratto' : 'Usa come passo';
+    $('#of-usa').disabled = !T.sel;
+    if (!T.sel && !T.primo) info(istruzioni());
+    marca();
+    if (scorri) {
+      const pos = dove === 'scheda' ? st.est : qui().p, sc = $('#of-testo-scorri');
+      vaiA((pos && sc.querySelector(`p[data-n="${pos[0]}"] .of-passo`)) || sc.querySelector(`p[data-n="${pos ? pos[0] : aggancio(dove === 'scheda' ? 0 : dove)}"]`));
+    }
+  }
+  const limiti = () => (dove === 'scheda' ? L.estratto : [1, L.passoMax]);
+  function istruzioni() {
+    const cosa = dove === 'scheda' ? `l'estratto d'ingresso (da ${L.estratto[0]} a ${L.estratto[1]} caratteri)` : `il brano da cui nasce l'indizio del riquadro ${dove + 1} (al massimo ${L.passoMax} caratteri)`;
+    return T.tocchi ? `Tocca la prima e l'ultima parola del${dove === 'scheda' ? 'l\'estratto' : ' passo'}, nello stesso capoverso: ${cosa}.` : `Evidenzia nel testo ${cosa}, dentro un solo capoverso.`;
+  }
+  function info(testo, ambra) { const el = $('#of-sel-info'); if (!el) return; el.textContent = testo; el.classList.toggle('ambra-testo', !!ambra); }
+  function sceltaBrano(n, a, b) {
+    const [min, max] = limiti(), r = passoDaSelezione(libro.capoversi[n], n, a, b, max, min);
+    T.sel = r.pos || null;
+    if (r.pos) info(`Brano scelto: ${r.lunghezza} caratteri, capoverso ${n + 1}. Tocca «${dove === 'scheda' ? 'Usa come estratto' : 'Usa come passo'}».`);
+    else info(r.errore === 'lungo' ? `Il brano ha ${r.lunghezza} caratteri: al massimo ${max}. Accorcialo.`
+      : r.errore === 'corto' ? `Il brano ha ${r.lunghezza} caratteri: per l'estratto ne servono almeno ${min}.` : 'Scegli qualche parola del testo.', true);
+    $('#of-usa').disabled = !T.sel;
+  }
+  /* posizione di (nodo, offset) come numero di caratteri dall'inizio del capoverso p (vale anche con i segni dentro) */
+  function offsetIn(p, nodo, off) { const r = document.createRange(); r.setStart(p, 0); try { r.setEnd(nodo, off); } catch (e) { return 0; } return r.toString().length; }
+  const capoversoDi = nodo => { const e = nodo && (nodo.nodeType === 3 ? nodo.parentElement : nodo); return e && e.closest ? e.closest('#of-testo-scorri p[data-n]') : null; };
+  function selezione() {
+    if (!st || schermoAttivo !== 'officina' || T.tocchi) return;
+    const s = window.getSelection && getSelection();
+    if (!s || !s.rangeCount || s.isCollapsed) return;           // un tocco sul pulsante non cancella il brano scelto
+    const r = s.getRangeAt(0), sc = $('#of-testo-scorri');
+    if (!sc || !sc.contains(r.commonAncestorContainer)) return;
+    const pa = capoversoDi(r.startContainer), pb = capoversoDi(r.endContainer);
+    if (!pa) return;
+    let b;
+    if (pa === pb) b = offsetIn(pa, r.endContainer, r.endOffset);
+    else if (pb && offsetIn(pb, r.endContainer, r.endOffset) === 0) b = libro.capoversi[+pa.dataset.n].length;   // triplo tocco: fino all'inizio del dopo
+    else { T.sel = null; $('#of-usa').disabled = true; info('Il brano deve stare dentro un solo capoverso: evidenzia di nuovo.', true); return; }
+    sceltaBrano(+pa.dataset.n, offsetIn(pa, r.startContainer, r.startOffset), b);
+  }
+  /* ripiego «tocca l'inizio e la fine»: due tocchi nello stesso capoverso, allargati a parole intere */
+  function caretDa(e) {
+    let nodo = null, off = 0;
+    if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); if (r) { nodo = r.startContainer; off = r.startOffset; } }
+    else if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(e.clientX, e.clientY); if (c) { nodo = c.offsetNode; off = c.offset; } }
+    const p = capoversoDi(nodo);
+    return p ? { n: +p.dataset.n, off: offsetIn(p, nodo, off) } : null;
+  }
+  function toccoTesto(e) {
+    const c = caretDa(e); if (!c) return;
+    const t = libro.capoversi[c.n];
+    if (!T.primo || T.primo.n !== c.n) {
+      const altro = !!T.primo, [a, b] = allargaParola(t, c.off, c.off);
+      T.primo = { n: c.n, off: c.off, a, b }; T.sel = null; $('#of-usa').disabled = true;
+      info(altro ? 'Il brano deve stare in un solo capoverso: ricomincio da qui. Ora tocca l\'ultima parola.' : 'Ora tocca l\'ultima parola del brano, nello stesso capoverso.');
+      return marca();
+    }
+    const [a, b] = allargaParola(t, Math.min(T.primo.off, c.off), Math.max(T.primo.off, c.off));
+    T.primo = null; sceltaBrano(c.n, a, b); marca();
+  }
+  function tocchi(acceso) {
+    T.tocchi = acceso; T.primo = null; T.sel = null;
+    try { getSelection().removeAllRanges(); } catch (e) { /* niente selezione da togliere */ }
+    $('#of-testo').classList.toggle('of-tocchi', acceso);
+    const b = $('#of-tocchi'); b.setAttribute('aria-pressed', acceso); b.textContent = acceso ? 'Evidenzia trascinando' : 'Tocca l\'inizio e la fine';
+    $('#of-usa').disabled = true; info(istruzioni()); marca();
+  }
+  function usa() {
+    if (!T.sel) return;
+    if (dove === 'scheda') st.est = T.sel.slice(); else qui().p = T.sel.slice();
+    T.sel = null; T.primo = null;
+    try { getSelection().removeAllRanges(); } catch (e) { /* niente selezione da togliere */ }
+    cambiato(); centro();
+    info(dove === 'scheda' ? 'Estratto d\'ingresso aggiornato: è segnato in azzurro nel testo.' : `Passo del riquadro ${dove + 1} scelto: è segnato in azzurro nel testo.`);
+  }
+  function cerca(testo) {
+    T.cerca = testo; const c = testo.trim().toLowerCase();
+    T.hit = []; T.hitN = -1;
+    if (c.length >= 2) libro.capoversi.forEach((x, n) => {
+      const l = x.toLowerCase(); let i = l.indexOf(c);
+      while (i >= 0 && T.hit.length < 500) { T.hit.push([n, i, i + c.length]); i = l.indexOf(c, i + c.length); }
+    });
+    if (T.hit.length) T.hitN = 0;
+    marca(); mostraHit(true);
+  }
+  function mostraHit(scorri) {
+    const c = T.cerca.trim(), el = $('#of-cerca-n'); if (!el) return;
+    el.textContent = !c ? '' : c.length < 2 ? 'Scrivi almeno due lettere.' : T.hit.length ? `${T.hitN + 1} di ${T.hit.length}${T.hit.length >= 500 ? ' e oltre' : ''}` : 'In questo capitolo non c\'è.';
+    if (scorri) vaiA($('#of-testo-scorri mark.attuale'));
+  }
+  function salta(d) { if (!T.hit.length) return; T.hitN = (T.hitN + d + T.hit.length) % T.hit.length; marca(); mostraHit(true); }
+  function cassetto(apri) {
+    const t = $('#of-testo'); if (!t) return;
+    t.classList.toggle('aperto', apri);
+    $('#of-apri-testo').setAttribute('aria-expanded', String(apri));
+    if (!apri) { const b = $('#of-apri-testo'); if (b && b.offsetParent) b.focus({ preventScroll: true }); }
+  }
+  function mostraNelTesto(pos) {
+    cassetto(true); marca();
+    const sc = $('#of-testo-scorri'); if (!sc) return;
+    vaiA((pos && sc.querySelector(`p[data-n="${pos[0]}"] .of-passo`)) || sc.querySelector(`p[data-n="${pos ? pos[0] : aggancio(dove === 'scheda' ? 0 : dove)}"]`));
+  }
+
+  /* ---------- scelta delle carte dal repertorio ---------- */
+  function scegliCarta(tipi, titolo, spiega, scelta, poi) {
+    const NOMI = { personaggio: 'Personaggi', luogo: 'Luoghi', scenario: 'Scenari' };
+    const d = Modale.apri(`<h2>${titolo}</h2><p class="nota">${spiega}</p>
+      <div class="rep">${tipi.map(t => `<h3 class="rep-titolo">${NOMI[t]}</h3><ul class="rep-griglia">${Object.keys(REPERTORIO).filter(id => REPERTORIO[id].tipo === t).map(id => {
+        const c = REPERTORIO[id];
+        return `<li><button class="rep-carta${id === scelta ? ' scelta' : ''}" data-scegli="${id}"${id === scelta ? ' aria-current="true"' : ''}>
+          <img src="${esc(c.img)}" alt="" loading="lazy" decoding="async"><span class="rep-nome">${esc(c.nome)}</span></button></li>`;
+      }).join('')}</ul>`).join('')}</div>
+      <div class="riga-btn"><button class="btn" data-chiudi>Annulla</button></div>`, { larga: true });
+    d.addEventListener('click', e => { const b = e.target.closest('[data-scegli]'); if (!b) return; const id = b.dataset.scegli; Modale.chiudi(); poi(id); });
+  }
+  function cambiaTipo(t) {
+    const k = dove, q = qui();
+    if (q.s && q.s.t === t) return;
+    memo[k] = memo[k] || {};
+    if (q.s) memo[k][q.s.t] = q.s.v;                           // tornando al tipo di prima ritrova ciò che c'era scritto
+    const prima = memo[k][t];
+    q.s = { t, v: prima !== undefined ? prima : t === 'o' ? ['', '', ''] : t === 'u' || t === 'k' ? null : '' };
+    arma = t === 'u' && !q.s.v;
+    cambiato(); centro();
+  }
+
+  /* ---------- bozza sul server ---------- */
+  function mostraCodice(poi) {
+    if (!codiceValido(S.codice)) S.codice = nuovoCodice();
+    let fatto = false;
+    const d = Modale.apri(`<h2>Il tuo codice personale</h2>
+      <p>La bozza si salva nell'archivio della scuola, firmata con questo codice. <b>Segnalo adesso</b> sul diario o sull'etichetta: serve per riprendere la stanza da qualsiasi dispositivo. Chi lo perde, perde la bozza.</p>
+      <div class="codice-grande of-codice" style="margin:16px 0 10px">${codiceLeggibile(S.codice)}</div>
+      <p class="nota">Non dirlo ai compagni: chi lo conosce può cambiare le tue stanze. Se ne hai già uno, torna al menu e scrivilo in «Ne ho già uno» prima di salvare.</p>
+      <div class="riga-btn"><button class="btn primo" id="of-codice-ok" data-autofocus>L'ho segnato: salva la bozza</button></div>`,
+      { chiudibile: false, alChiudi: () => poi(fatto) });
+    d.querySelector('#of-codice-ok').onclick = () => { fatto = true; codiceVisto = true; Modale.chiudi(); };
+  }
+  /* al primo salvataggio il codice va mostrato (e confermato); se c'è già un'altra finestra aperta si rimanda al giro dopo.
+     Se la finestra del codice sparisce senza chiudersi (un'altra Modale.apri la sostituisce e alChiudi non parte),
+     il controllo a tempo scioglie l'attesa: un salvataggio appeso bloccherebbe tutti quelli dopo. */
+  const prepara = () => new Promise(ok => {
+    if (codiceVisto || S.ritrovato) return ok(true);
+    if (Modale.aperta) return ok(false);
+    let finito = false;
+    const fine = x => { if (!finito) { finito = true; clearInterval(guardia); ok(x); } };
+    mostraCodice(fine);
+    const guardia = setInterval(() => { if (!document.getElementById('of-codice-ok')) fine(codiceVisto); }, 500);
+  });
+  function invio() {
+    const nick = pulisciNick(S.nick);
+    if (nick.length < 3) { esitoSalvataggio(sv, null, null, '', 'nickname troppo corto'); indicatore(); return false; }
+    const par = paramBozza(st, sid, ver, S.codice, nick);
+    if (par.errore) { esitoSalvataggio(sv, null, null, '', 'pesante'); indicatore(); return false; }   // troppo pesante: non parte nulla
+    const g = iniziaSalvataggio(sv); indicatore();
+    return Rete.jsonp(par, 10000).catch(() => null).then(r => {
+      const fatto = esitoSalvataggio(sv, g, r, oraMinuti(new Date()), 'rete');
+      if (fatto && S.mie.indexOf(sid) < 0) S.mie.push(sid);
+      indicatore();
+      return fatto;
+    });
+  }
+  /* Officina.salva() → Promise<boolean>: true solo se la stanza, così com'è adesso, è salvata nell'archivio */
+  function salva() {
+    if (!st || !Rete.attiva) return Promise.resolve(false);
+    if (volo) return volo.then(() => (daSalvare(sv) && sv.stato !== 'non salvata' ? salva() : salvataOra()));
+    if (!daSalvare(sv)) return Promise.resolve(salvataOra());
+    volo = prepara().then(pronto => (pronto ? invio() : false)).catch(() => false).then(r => { volo = null; return r; });
+    return volo;
+  }
+  /* il giro a tempo (CONFIG.BOZZA_OGNI_SECONDI): salva se ci sono modifiche, o ritenta se la rete era caduta */
+  function giro() { if (st && Rete.attiva && !Modale.aperta && daSalvare(sv)) salva(); }
+  /* prima di lasciare la schermata: se il codice non è ancora stato mostrato, lo si mostra qui (non sulla schermata dopo) */
+  function primaSalva(poi) {
+    if (st && Rete.attiva && daSalvare(sv) && !codiceVisto && !S.ritrovato && !Modale.aperta) mostraCodice(() => poi());
+    else poi();
+  }
+  function indicatore() {
+    const el = $('#of-salva'), dett = $('#of-salva-dett'); if (!el) return;
+    if (!Rete.attiva) { el.className = 'of-salva ambra'; el.textContent = 'modalità prova: non si salva'; dett.hidden = true; return; }
+    const x = testoSalvataggio(sv);
+    el.className = 'of-salva ' + x.tipo;
+    el.innerHTML = (x.tipo === 'oliva' ? ic('spunta') : '') + `<span>${esc(x.testo)}</span>`;
+    dett.hidden = !x.dettaglio;
+    if (x.dettaglio) dett.innerHTML = `<span>${esc(x.dettaglio)}</span><button class="btn piccolo" id="of-riprova">Riprova adesso</button>`;
+  }
+
+  /* ---------- «Riprendi una bozza»: le righe dell'azione autore per il codice scritto ---------- */
+  const STATI = { bozza: 'bozza', attesa: 'in attesa del docente', rivedere: 'da rivedere', approvato: 'in bacheca', nascosto: 'tolta dal docente' };
+  const BLOCCATE = { attesa: 'in-attesa', approvato: 'approvata', nascosto: 'nascosta' };
+  function riprendi() {
+    if (!Rete.attiva) return Modale.apri(`<h2>Riprendi una bozza</h2><p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> Le bozze si ritrovano solo quando l'archivio della scuola è collegato.</p>
+      <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`);
+    const d = Modale.apri(`<h2>Riprendi una bozza</h2>
+      <p>Le bozze sono nell'archivio della scuola, firmate con il tuo codice personale. Scrivilo come l'hai segnato.</p>
+      <div class="campo" style="margin-top:10px"><input id="rb-campo" maxlength="13" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABC-DEF-GHJ" aria-label="Il tuo codice personale" value="${S.ritrovato || codiceVisto ? codiceLeggibile(S.codice) : ''}" data-autofocus>
+        <button class="btn primo" id="rb-cerca">Cerca le mie bozze</button></div>
+      <div id="rb-esito" aria-live="polite"></div>
+      <div class="riga-btn"><button class="btn" data-chiudi>Chiudi</button></div>`, { larga: true });
+    const campo = d.querySelector('#rb-campo'), esito = d.querySelector('#rb-esito'), bottone = d.querySelector('#rb-cerca');
+    let righe = [];
+    const di = (testo, tipo) => { esito.innerHTML = `<p class="riquadro ${tipo}" style="margin-top:12px">${testo}</p>`; };
+    const cercaBozze = () => {
+      const c = codiceValido(campo.value);
+      if (!c) return di('Questo codice non torna. Sono 9 fra lettere maiuscole e cifre, senza 0, 1, I, L e O: ricontrolla come l\'hai scritto.', 'ambra');
+      bottone.disabled = true; di('Cerco le tue stanze…', 'lago');
+      Rete.jsonp({ action: 'autore', codice: c }, 15000).then(x => {
+        bottone.disabled = false;
+        if (!document.contains(esito)) return;
+        if (!x || !x.ok || !Array.isArray(x.stanze)) return di('L\'archivio non riconosce questo codice: ricontrolla come l\'hai scritto.', 'ambra');
+        // il codice scritto diventa quello in uso: le stanze trovate sono sue (S.mie)
+        S.codice = c; S.ritrovato = true; codiceVisto = true;
+        x.stanze.forEach(r => { const s = String(r.sid || ''); if (RE_SID_STANZA.test(s) && S.mie.indexOf(s) < 0) S.mie.push(s); });
+        righe = x.stanze.filter(r => r && RE_SID_STANZA.test(String(r.sid || '')) && CAPITOLI[+r.cap]).sort((a, b) => (+b.salvato || 0) - (+a.salvato || 0));
+        if (!righe.length) return di('Con questo codice non c\'è ancora nessuna stanza salvata.', 'lago');
+        esito.innerHTML = `<ul class="of-bozze">${righe.map((r, i) => {
+          const blocco = BLOCCATE[r.stato], data = +r.salvato ? new Date(+r.salvato) : null;
+          return `<li class="of-bozza"><div><b>${esc(String(r.titolo || '').trim() || 'Stanza senza titolo')}</b>
+            <span class="nota">Capitolo ${romano(+r.cap)} · versione ${+r.v || 1} · ${esc(STATI[r.stato] || r.stato)}${data ? ' · salvata il ' + data.toLocaleDateString('it-IT') + ' alle ' + oraMinuti(data) : ''}</span>
+            ${blocco ? `<span class="nota">${esc(erroreBozza(blocco))}</span>` : ''}${r.superata ? '<span class="nota ambra-testo">Il testo del capitolo è stato rivisto: ricontrolla passi ed estratto.</span>' : ''}</div>
+            <button class="btn piccolo${blocco ? '' : ' primo'}" data-riga="${i}" ${blocco ? 'disabled' : ''}>Apri</button></li>`;
+        }).join('')}</ul>`;
+      }).catch(() => { bottone.disabled = false; if (document.contains(esito)) di('L\'archivio non risponde: controlla la rete e riprova.', 'ambra'); });
+    };
+    bottone.onclick = cercaBozze;
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cercaBozze(); } });
+    campo.addEventListener('input', () => { campo.value = campo.value.toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 13); });
+    esito.addEventListener('click', e => {
+      const b = e.target.closest('[data-riga]'); if (!b || b.disabled) return;
+      const r = righe[+b.dataset.riga], s = completaStanza(decodificaStanza(String(r.dati || '')));
+      if (!s) return di('Questa bozza non si riesce a leggere: è rovinata. Avvisa il docente.', 'ambra');
+      const o = { sid: String(r.sid), v: +r.v || 1, ora: +r.salvato ? oraMinuti(new Date(+r.salvato)) : '',
+        nota: r.stato === 'rivedere' ? { nota: String(r.nota || ''), rivedere: String(r.rivedere || '') } : null };
+      if (!S.nick && r.nick) S.nick = pulisciNick(r.nick);
+      lascia(() => apri(s, o).then(() => avviso('Bozza ripresa: continua da dove eri rimasto.'))
+        .catch(() => Modale.apri(`<h2>Riprendi una bozza</h2><p class="riquadro ambra">Il testo del capitolo non si è caricato: controlla la rete e riprova.</p>
+          <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`)));
+    });
+  }
+
+  /* ---------- «Prova questo riquadro»: lo apre nel motore di gioco, poi si torna qui ---------- */
+  function prova(k) {
+    if (problemiPerRiquadro(problemiStanza(st)).riquadri[k].length) return;
+    primaSalva(() => Gioco.apri(stanzaPulita(st), { solo: k, torna: () => mostra('officina') }));
+  }
+
+  /* ---------- ascoltatori (una volta sola: il contenuto cambia, il contenitore no) ---------- */
+  function clic(e) {
+    if (T.tocchi && st && e.target.closest('#of-testo-scorri')) return toccoTesto(e);
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.cap) return nuovaStanza(+d.cap);
+    if (!st) { if (b.id === 'of-riprendi') riprendi(); return; }
+    if (d.riq !== undefined) return vai(d.riq === 'scheda' ? 'scheda' : +d.riq);
+    if (d.tipo) return cambiaTipo(d.tipo);
+    const k = dove;
+    if (d.cartaInd !== undefined) { const i = +d.cartaInd; return scegliCarta(['personaggio', 'luogo'], 'La carta dell\'indizio ' + LETTERE[i], 'Chi trova l\'indizio ritrova la carta nel taccuino, con immagine e nome.', st.r[k].i[i].k, id => { st.r[k].i[i].k = id; cambiato(); centro(); }); }
+    if (d.viaCarta !== undefined) { delete qui().i[+d.viaCarta].k; cambiato(); return centro(); }
+    if (d.viaInd !== undefined) { qui().i.splice(+d.viaInd, 1); cambiato(); return centro(); }
+    if (d.viaCart !== undefined) { qui().s.v.splice(+d.viaCart, 1); cambiato(); return centro(); }
+    switch (b.id) {
+      case 'of-torna': editor(); return aggiornaTesto(true);
+      case 'of-riprendi': return riprendi();
+      case 'of-altra': return inizio();
+      case 'of-apri-testo': return cassetto(true);
+      case 'of-chiudi-testo': return cassetto(false);
+      case 'of-pro': return scegliCarta(['personaggio'], 'Il protagonista', 'Chi gioca risolve gli enigmi nei suoi panni, per tutta la stanza.', st.pro, id => { st.pro = id; cambiato(); centro(); });
+      case 'of-cop': return scegliCarta(['scenario'], 'La copertina', 'Uno scenario senza figure: compare sulla scheda in bacheca e sul fondo dell\'uscita.', st.cop, id => { st.cop = id; cambiato(); centro(); });
+      case 'of-carta-k': return scegliCarta(['personaggio', 'luogo'], 'La carta che apre la serratura', 'Chi gioca la deve riconoscere nel repertorio intero.', qui().s.v, id => { st.r[k].s.v = id; cambiato(); centro(); });
+      case 'of-est-proponi': st.est = propostaEstratto(libro.capoversi, aggancio(0)); cambiato(); centro(); return mostraNelTesto(st.est);
+      case 'of-est-mostra': return mostraNelTesto(st.est);
+      case 'of-passo-mostra': return mostraNelTesto(qui().p);
+      case 'of-passo-via': delete qui().p; cambiato(); return centro();
+      case 'of-arma': arma = !arma; return centro();
+      case 'of-cart-piu': { qui().s.v.push(''); cambiato(); centro(); const f = $('#of-cart-' + (qui().s.v.length - 1)); if (f) f.focus(); return; }
+      case 'of-prova': return prova(k);
+      case 'of-usa': return usa();
+      case 'of-tocchi': return tocchi(!T.tocchi);
+      case 'of-cerca-su': return salta(-1);
+      case 'of-cerca-giu': return salta(1);
+      case 'of-riprova': sv.tentata = -1; if (sv.salvata === sv.versione) modificato(sv); return salva();
+    }
+  }
+  /* ogni campo di testo scrive subito nella stanza, su una riga (a capo e tabulazioni incollati diventano spazi) */
+  function scrittura(e) {
+    const el = e.target; if (!st || el.tagName !== 'INPUT') return;
+    if (el.id === 'of-cerca') return cerca(el.value);
+    const q = qui(), id = el.id;
+    if (el.type !== 'range') {
+      let v = unaRiga(el.value);
+      if (id === 'of-val' && q && q.s && q.s.t === 'c') v = v.replace(/\D/g, '');
+      if (v !== el.value) el.value = v;
+    }
+    const v = el.value, n = /-(\d)$/.exec(id);
+    if (id === 'of-tit') st.tit = v;
+    else if (id === 'of-mis') st.mis = v;
+    else if (q && /^of-ind-\d$/.test(id)) q.i[+n[1]].t = v;
+    else if (q && id === 'of-cons') q.c = v;
+    else if (q && /^of-sp-\d$/.test(id)) q.h[+n[1]] = v;
+    else if (q && id === 'of-val') q.s.v = v;
+    else if (q && /^of-cart-\d$/.test(id)) q.s.v[+n[1]] = v;
+    else if (q && id === 'of-raggio' && q.s && q.s.v) { q.s.v.r = +v; disegnaSegni(); }
+    else return;
+    const cc = $(`[data-cc="${id}"]`); if (cc) cc.textContent = v.length + ' / ' + el.maxLength;
+    cambiato();
+  }
+  function avvia() {
+    const c = corpo();
+    c.addEventListener('click', clic);
+    c.addEventListener('input', scrittura);
+    // un testo incollato con «a capo» o tabulazioni: il browser li toglierebbe incollando le parole; diventano spazi
+    c.addEventListener('paste', e => {
+      const el = e.target;
+      if (el.tagName !== 'INPUT' || el.type === 'range' || !e.clipboardData) return;
+      const t = e.clipboardData.getData('text/plain');
+      if (!/[\x00-\x1F\x7F]/.test(t)) return;
+      e.preventDefault();
+      const pulito = unaRiga(t);
+      let fatto = false;
+      try { fatto = document.execCommand('insertText', false, pulito); } catch (x) { fatto = false; }
+      if (!fatto) { el.setRangeText(pulito.slice(0, Math.max(0, el.maxLength - el.value.length + (el.selectionEnd - el.selectionStart))), el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    c.addEventListener('keydown', e => {
+      if (e.target.id === 'of-cerca' && e.key === 'Enter') { e.preventDefault(); salta(e.shiftKey ? -1 : 1); }
+      if (e.key === 'Escape' && $('#of-testo.aperto') && !Modale.aperta) cassetto(false);
+    });
+    document.addEventListener('selectionchange', selezione);
+    $('#of-menu').addEventListener('click', () => primaSalva(() => mostra('menu')));
+    document.addEventListener('schermo', e => {
+      if (e.detail === 'officina') { if (st) { editor(); aggiornaTesto(true); } else inizio(); }
+      else if (st && Rete.attiva && daSalvare(sv)) salva();      // lasciare la schermata salva la bozza
+    });
+    addEventListener('resize', () => { if (schermoAttivo === 'officina') dimensionaVignetta($('#of-vig')); });
+  }
+  return { avvia, apri, salva, get stanza() { return st; },
+    get stato() { return sv.inVolo ? 'in corso' : salvataOra() ? 'salvata' : 'non salvata'; } };
+})();
+
+/* =====================================================================
    AVVIO
    ===================================================================== */
 (function avvio() {
   if (CONFIG.CREDITO) { const c = $('#credito-avvio'); c.textContent = CONFIG.CREDITO; c.hidden = false; }
   $$('[data-prova]').forEach(el => { el.hidden = Rete.attiva; });
   Manzoni.disegna();
-  $('#officina-testo').appendChild(Testo.intestazione());
   Menu.avvia();
   Gioco.avvia();
   Bacheca.avvia();
+  Officina.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
   $('#b-entra').addEventListener('click', () => mostra('menu'));
