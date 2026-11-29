@@ -760,6 +760,9 @@ segnarlo. Si salva lasciando un riquadro e ogni `CONFIG.BOZZA_OGNI_SECONDI = 60`
 L'indicatore dice «salvata alle 10:42» solo dopo la risposta `ok`; se la risposta non arriva entro 10 secondi:
 «non salvata» in ambra e nuovo tentativo al giro successivo. «Le mie stanze» riapre una bozza dal codice.
 Peso calcolato prima dell'invio: oltre `LIMITI.dati` l'officina lo dice e non manda nulla.
+Risposte d'errore di `bozza` da tradurre per lo studente, in ambra: `in-attesa` («La stanza aspetta il docente: non
+si può modificare finché non la approva o te la rimanda»), `approvata` («È già in bacheca: per cambiarla crea la
+versione successiva»), `nascosta`, `versione`, `altro-autore`, `troppe`, `pesante`, `codice`.
 
 - [ ] **Step 4: Verificare con il server di prova (Review Focus 1)**
 
@@ -791,7 +794,7 @@ serrature formano la scia. «Invia» si accende solo con il collaudo completo e 
 la stanza dopo il collaudo, il collaudo decade. Prima dell'invio: difficoltà dichiarata (facile 0–3 · media
 4–8 · difficile 9 o più aiuti in media), riquadro che secondo l'autore fermerà di più i compagni (nel campo
 `deb`), lista di controllo dell'autore (sezione 13 del design) da spuntare. Se il server rifiuta, il motivo
-compare in ambra sul riquadro indicato.
+compare in ambra sul riquadro indicato. Gli errori `in-attesa`, `nascosta`, `approvata`, `versione` hanno ognuno la sua frase per lo studente.
 
 - [ ] **Step 2: Le mie stanze**
 
