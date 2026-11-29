@@ -836,7 +836,9 @@ protagonista, missione ed estratto, come li vedrà chi gioca. Poi una
 riga per riquadro: miniatura della vignetta con indizi e zona del «punto», frammenti, consegna, soluzione,
 spinte, passo del romanzo accanto quando c'è; esito del controllo del server; lista di controllo di chi
 approva (sezione 13 del design). Pulsanti «Approva», «Rimanda» (si toccano i riquadri da rivedere e si scrive
-la nota), «Nascondi». Filtro per capitolo. Stanze già in bacheca in un elenco a parte.
+la nota), «Nascondi». «Approva» e «Rimanda» mandano a `modera` il `salvato` della riga letta: se lo
+studente l'ha cambiata nel frattempo il server risponde `cambiata` e l'area docente ricarica la coda con
+l'avviso «La stanza è cambiata da quando l'hai aperta: rileggila». Filtro per capitolo. Stanze già in bacheca in un elenco a parte.
 
 - [ ] **Step 2: Rubrica**
 
