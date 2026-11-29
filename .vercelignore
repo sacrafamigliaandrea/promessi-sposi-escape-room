@@ -1,4 +1,4 @@
-# Sul sito vanno index.html, prova-dispositivo.html, vignette/, testo/, manzoni/, repertorio/ e audio/. Tutto il resto resta fuori dal deploy.
+# Elenco di esclusioni: tutto ciò che qui non compare va online (index.html, prova-dispositivo.html, vignette/, testo/, manzoni/, repertorio/...).
 /*.png
 /*.jpeg
 /*.jpg

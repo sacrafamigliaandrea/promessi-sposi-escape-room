@@ -416,7 +416,7 @@ function provaSuono() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { guasto('Il browser non ha Web Audio: l\'app resterebbe muta.'); return; }
     const ctx = new AC();
-    const parti = () => {
+    const parti = () => { try {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = 660;
       g.gain.setValueAtTime(0.0001, ctx.currentTime);
@@ -427,11 +427,17 @@ function provaSuono() {
       o.onended = () => { try { ctx.close(); } catch (e) {} };
       esitoSuono = { stato: 'attesa', frase: 'Il bip è partito. L\'hai sentito?', suono: 'domanda' };
       mostra(riga, esitoSuono);
-    };
+    } catch (e) { guasto('Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.'); } };
     // resume() dentro il gesto dell'utente: il bip parte solo se il contesto è davvero in funzione
     const p = ctx.resume ? ctx.resume() : null;
-    if (p && p.then) p.then(() => { if (ctx.state === 'running') parti(); else guasto('Il browser non ha lasciato partire il suono (stato: ' + ctx.state + '). Riprova a toccare il pulsante.'); }, e => guasto('Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.'));
-    else parti();
+    if (p && p.then) {
+      let finito = false;
+      const tm = setTimeout(() => { if (!finito) { finito = true; guasto('L\'audio non è partito: il browser non risponde alla richiesta di suono. Riprova a toccare il pulsante.'); } }, 3000);
+      p.then(() => {
+        if (finito) return; finito = true; clearTimeout(tm);
+        if (ctx.state === 'running') parti(); else guasto('Il browser non ha lasciato partire il suono (stato: ' + ctx.state + '). Riprova a toccare il pulsante.');
+      }, e => { if (finito) return; finito = true; clearTimeout(tm); guasto('Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.'); });
+    } else parti();
   } catch (e) { guasto('Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.'); }
 }
 
