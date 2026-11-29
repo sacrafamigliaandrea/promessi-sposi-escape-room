@@ -5,6 +5,7 @@ Uso:
     python3 strumenti/ritaglia.py            # tutte le tavole N.png / N.jpeg / N.jpg nella radice
     python3 strumenti/ritaglia.py 27 28 29   # solo i capitoli indicati
     python3 strumenti/ritaglia.py --repertorio   # le 8 tavole del repertorio (personaggi, ambienti, scenari)
+    python3 strumenti/ritaglia.py --manzoni      # la tavola Alessandro_Manzoni.png (la vita e le opere)
 
 QUANDO ARRIVANO NUOVE TAVOLE: copiarle nella radice del progetto come N.png (o N.jpeg / N.jpg),
 lanciare `python3 strumenti/ritaglia.py N` e poi `python3 strumenti/prova-ritaglio.py`.
@@ -22,6 +23,8 @@ vignette/NN/t.webp (tavola intera a 960 px) e vignette/dimensioni.json con le di
 vignette/sorgenti.json con larghezza e altezza di ogni tavola sorgente (le tavole originali non sono nel
 repository: la prova usa questo file).
 Repertorio: stesso procedimento, uscita in repertorio/<nome-tavola>/ e repertorio/dimensioni.json.
+Manzoni: stesso procedimento e stessi controlli, ma una tavola sola e senza sottocartella: manzoni/K.webp,
+manzoni/t.webp, manzoni/dimensioni.json e manzoni/sorgenti.json (chiave "manzoni").
 """
 import json, os, sys
 import numpy as np
@@ -30,6 +33,8 @@ from PIL import Image
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 USCITA = os.path.join(RADICE, "vignette")
 USCITA_REP = os.path.join(RADICE, "repertorio")
+TAVOLA_MANZONI = "Alessandro_Manzoni"
+USCITA_MANZONI = os.path.join(RADICE, "manzoni")
 REPERTORIO = ["personaggi_principali", "personaggi_secondari", "altri_personaggi",
               "ambienti1", "ambienti2", "ambienti3", "scenari1", "scenari2"]
 LARG_RIF = 2388      # larghezza di riferimento delle tavole 1-26: le soglie in px si scalano da qui
@@ -218,8 +223,9 @@ def trova_griglia(scuro, s):
     return celle, None
 
 
-def ritaglia(n, percorso, base=None):
-    """n: numero capitolo (int) o nome tavola del repertorio (str); base: cartella di uscita."""
+def ritaglia(n, percorso, base=None, piatta=False):
+    """n: numero capitolo (int) o nome tavola del repertorio (str); base: cartella di uscita.
+    piatta: i file vanno direttamente in base (tavola di Manzoni), non in base/<n>."""
     base = base or USCITA
     etich = f"{n:02d}" if isinstance(n, int) else n
     im = Image.open(percorso).convert("RGB")
@@ -230,7 +236,7 @@ def ritaglia(n, percorso, base=None):
         print(f"Tavola {etich}: SALTATA - {err}")
         return None
     m = round(MARGINE * s)
-    cartella = os.path.join(base, etich)
+    cartella = base if piatta else os.path.join(base, etich)
     os.makedirs(cartella, exist_ok=True)
     dims = []
     for k, (x0, x1, y0, yt) in enumerate(cornici, 1):
@@ -246,7 +252,17 @@ def ritaglia(n, percorso, base=None):
 
 def main():
     arg = sys.argv[1:]
-    if arg == ["--repertorio"]:
+    piatta = False
+    if arg == ["--manzoni"]:
+        base, chiave, piatta = USCITA_MANZONI, str, True
+        for est in ("png", "jpeg", "jpg"):
+            p = os.path.join(RADICE, f"{TAVOLA_MANZONI}.{est}")
+            if os.path.exists(p):
+                tavole = {"manzoni": p}
+                break
+        else:
+            sys.exit(f"Tavola non trovata nella radice: {TAVOLA_MANZONI}.png")
+    elif arg == ["--repertorio"]:
         base, chiave = USCITA_REP, str
         tavole = {}
         for nome in REPERTORIO:
@@ -272,7 +288,7 @@ def main():
             pass
     saltate = 0
     for n, p in tavole.items():
-        r = ritaglia(n, p, base)
+        r = ritaglia(n, p, base, piatta)
         if r is None:
             saltate += 1
         else:

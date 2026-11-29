@@ -105,20 +105,46 @@ h3{font-size:24px;}
 .firma .stemma{width:30px;height:30px;}
 
 /* ---------- avvio ---------- */
-#s-avvio{position:relative;align-items:center;justify-content:center;text-align:center;}
-#s-avvio .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;filter:sepia(.5) saturate(.7);pointer-events:none;}
-#s-avvio::after{content:'';position:absolute;inset:0;pointer-events:none;
+/* l'avvio scorre in verticale solo se la finestra è bassa; fondo, velo e cornice restano fermi (fixed) */
+#s-avvio{position:relative;align-items:center;text-align:center;overflow-y:auto;}
+#s-avvio .fondo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;filter:sepia(.5) saturate(.7);pointer-events:none;}
+#s-avvio::after{content:'';position:fixed;inset:0;pointer-events:none;
   background:radial-gradient(ellipse at center, rgba(244,232,208,.92) 0%, rgba(244,232,208,.65) 45%, rgba(244,232,208,.2) 100%);}
-.avvio-cornice{position:absolute;inset:18px;border:1px solid var(--filetto);box-shadow:inset 0 0 0 4px rgba(244,232,208,.6), inset 0 0 0 5px rgba(130,98,62,.6);pointer-events:none;z-index:1;}
-.avvio-centro{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;max-width:900px;}
+.avvio-cornice{position:fixed;inset:18px;border:1px solid var(--filetto);box-shadow:inset 0 0 0 4px rgba(244,232,208,.6), inset 0 0 0 5px rgba(130,98,62,.6);pointer-events:none;z-index:1;}
+.avvio-centro{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;max-width:1780px;margin:auto 0;padding:44px 52px 10px;}
 .avvio-centro .cartiglio{font-size:64px;padding:12px 56px 16px;}
 .avvio-centro .cartiglio small{display:block;font-size:.5em;letter-spacing:.22em;margin-top:4px;color:var(--inchiostro-2);}
 .avvio-centro .cartiglio::before,.avvio-centro .cartiglio::after{width:44px;top:14px;bottom:-14px;}
 .avvio-centro .cartiglio::before{left:-32px;} .avvio-centro .cartiglio::after{right:-32px;}
 .sottotitolo{font-size:22px;max-width:640px;}
 #b-entra{min-width:240px;min-height:60px;font-size:22px;}
+[tabindex="-1"]:focus{outline:none;}
 .crediti{font-size:14px;color:var(--inchiostro-2);line-height:1.5;}
-#s-avvio .crediti{position:absolute;left:0;right:0;bottom:30px;z-index:2;padding:0 40px;}
+#s-avvio .crediti{position:relative;z-index:2;flex:none;padding:6px 52px 34px;}
+/* crediti: Manzoni per primo e da solo; sotto, più piccolo, illustrazioni e scuola */
+.crediti-testo{font-size:15px;color:var(--inchiostro);}
+.crediti-ill{font-size:13px;margin-top:3px;}
+
+/* striscia «La vita di Alessandro Manzoni»: nove momenti; la targhetta stampata si taglia (object-position:top),
+   la didascalia è scritta sotto, leggibile. Toccando si apre grande in una modale. */
+.manzoni{width:100%;}
+.manzoni-titolo{margin-bottom:10px;}
+.manzoni-striscia{list-style:none;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;}
+.manzoni-voce{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;height:100%;padding:5px 5px 8px;cursor:pointer;touch-action:manipulation;
+  background:var(--carta-chiara);border:1px solid var(--filetto);border-radius:2px;box-shadow:var(--ombra);text-align:center;}
+.manzoni-voce:hover{background:#FFF8E8;}
+.manzoni-voce img,.intestazione-testo img{display:block;width:100%;aspect-ratio:692/390;object-fit:cover;object-position:top;border:1px solid rgba(130,98,62,.55);background:var(--sabbia);}
+.manzoni-voce .dida{font-size:14px;line-height:1.3;}
+.manzoni-voce .num{font-family:var(--f-titoli);font-weight:700;}
+.vignetta-grande{margin:0;text-align:center;}
+.vignetta-grande img{display:block;width:100%;max-width:960px;height:auto;max-height:calc(100dvh - 260px);object-fit:contain;margin:0 auto;border:1px solid var(--filetto);}
+.vignetta-grande figcaption{margin-top:10px;font-family:var(--f-titoli);font-weight:700;font-size:24px;}
+
+/* intestazione del testo del romanzo (Testo.intestazione): vignetta 7 di Manzoni + nota sull'edizione */
+.intestazione-testo{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--sabbia);text-align:left;}
+.intestazione-testo img{flex:none;width:150px;border-radius:2px;}
+.intestazione-testo .it-autore{font-family:var(--f-titoli);font-weight:700;font-size:23px;line-height:1.15;}
+.officina-testo{max-width:900px;margin:18px auto 0;}
 
 /* ---------- menu ---------- */
 .menu-griglia{display:grid;grid-template-columns:minmax(330px,1fr) minmax(380px,1.25fr) minmax(300px,.95fr);gap:24px;align-items:start;}
@@ -181,10 +207,14 @@ h3{font-size:24px;}
   .carta-azione .d{font-size:18px;}
   .casata{min-height:110px;font-size:16px;}
   .casata .stemma{width:52px;height:52px;}
+  .manzoni-striscia{gap:14px;}
+  .manzoni-voce .dida{font-size:15px;}
 }
 
 /* ---------- iPad in orizzontale (1024 × 768) e finestre strette ---------- */
 @media (max-width:1280px){
+  .manzoni-striscia{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;}
+  .manzoni-striscia > li{flex:0 0 158px;scroll-snap-align:start;}
   .menu-griglia{grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);}
   .classifica{grid-column:1 / -1;}
   .cl-righe{display:grid;grid-template-columns:repeat(4,1fr);gap:0 18px;}
@@ -199,6 +229,8 @@ h3{font-size:24px;}
   .carta-azione{padding:16px;gap:14px;}
   .carta-azione b{font-size:26px;}
   .avvio-centro .cartiglio{font-size:50px;}
+  .avvio-centro{gap:16px;padding:34px 34px 8px;}
+  .sottotitolo{font-size:20px;}
 }
 @media (max-width:760px){
   .menu-griglia{grid-template-columns:1fr;}
@@ -239,20 +271,25 @@ h3{font-size:24px;}
   <img class="fondo" src="vignette/01/t.webp" alt="" decoding="async">
   <div class="avvio-cornice"></div>
   <div class="avvio-centro">
-    <h1 id="t-avvio" class="cartiglio-wrap"><span class="cartiglio">Promessi Sposi<small>Escape Room</small></span></h1>
+    <h1 id="t-avvio" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Promessi Sposi<small>Escape Room</small></span></h1>
+    <section class="manzoni" aria-labelledby="t-manzoni">
+      <h2 id="t-manzoni" class="manzoni-titolo"><span class="targhetta">La vita di Alessandro Manzoni</span></h2>
+      <ol class="manzoni-striscia" id="manzoni-striscia"></ol>
+    </section>
     <p class="sottotitolo">Trasforma la tavola di un capitolo in una stanza a nove serrature. Il docente la approva, i compagni la giocano.</p>
     <button class="btn primo" id="b-entra">Entra<svg class="ic" aria-hidden="true"><use href="#i-freccia"/></svg></button>
     <p class="nota" id="credito-avvio" hidden></p>
   </div>
-  <p class="crediti">Tavole illustrate: Andrea Cerioli · Testo: Alessandro Manzoni, <i>I promessi sposi</i> (1840),
-    <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>,
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a><br>Scuola Sacra Famiglia di Orzinuovi</p>
+  <div class="crediti">
+    <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+    <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
+  </div>
 </section>
 
 <section class="schermo" id="s-menu" aria-labelledby="t-menu">
   <header class="testata">
     <div></div>
-    <h1 id="t-menu" class="cartiglio-wrap"><span class="cartiglio">Promessi Sposi Escape Room</span></h1>
+    <h1 id="t-menu" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Promessi Sposi Escape Room</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
   <div class="corpo">
@@ -295,9 +332,10 @@ h3{font-size:24px;}
     </div>
   </div>
   <footer class="piede">
-    <p class="crediti">Tavole illustrate: Andrea Cerioli · Testo: Alessandro Manzoni, <i>I promessi sposi</i> (1840),
-      <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>,
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Scuola Sacra Famiglia di Orzinuovi</p>
+    <div class="crediti">
+      <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+      <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
+    </div>
     <button class="btn piccolo piano" data-vai="docente"><svg class="ic" aria-hidden="true"><use href="#i-chiave"/></svg>Area docente</button>
   </footer>
 </section>
@@ -305,7 +343,7 @@ h3{font-size:24px;}
 <section class="schermo" id="s-bacheca" aria-labelledby="t-bacheca">
   <header class="testata">
     <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
-    <h1 id="t-bacheca" class="cartiglio-wrap"><span class="cartiglio">Bacheca</span></h1>
+    <h1 id="t-bacheca" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Bacheca</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
   <div class="corpo"><div class="largo" id="bacheca-corpo">
@@ -320,7 +358,7 @@ h3{font-size:24px;}
 <section class="schermo" id="s-gioco" aria-labelledby="t-gioco">
   <header class="testata">
     <div><button class="btn piccolo" data-vai="bacheca"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Bacheca</button></div>
-    <h1 id="t-gioco" class="cartiglio-wrap"><span class="cartiglio">La stanza</span></h1>
+    <h1 id="t-gioco" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">La stanza</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
   <div class="corpo"><div class="largo" id="gioco-corpo">
@@ -334,7 +372,7 @@ h3{font-size:24px;}
 <section class="schermo" id="s-officina" aria-labelledby="t-officina">
   <header class="testata">
     <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
-    <h1 id="t-officina" class="cartiglio-wrap"><span class="cartiglio">Officina</span></h1>
+    <h1 id="t-officina" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Officina</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
   <div class="corpo"><div class="largo" id="officina-corpo">
@@ -343,13 +381,14 @@ h3{font-size:24px;}
       <span class="targhetta">Dalla tavola alla stanza</span>
       <p>Scegli un capitolo, posa gli indizi sulle vignette, scrivi serrature e spinte appoggiandoti al testo del romanzo, poi collauda e invia.</p>
     </div>
+    <div class="officina-testo filetto pannello" id="officina-testo" aria-label="Testo del romanzo"></div>
   </div></div>
 </section>
 
 <section class="schermo" id="s-mie" aria-labelledby="t-mie">
   <header class="testata">
     <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
-    <h1 id="t-mie" class="cartiglio-wrap"><span class="cartiglio">Le mie stanze</span></h1>
+    <h1 id="t-mie" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Le mie stanze</span></h1>
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
   <div class="corpo"><div class="largo" id="mie-corpo">
@@ -363,7 +402,7 @@ h3{font-size:24px;}
 <section class="schermo" id="s-docente" aria-labelledby="t-docente">
   <header class="testata">
     <div><button class="btn piccolo" data-vai="menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
-    <h1 id="t-docente" class="cartiglio-wrap"><span class="cartiglio">Area docente</span></h1>
+    <h1 id="t-docente" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Area docente</span></h1>
     <div class="destra"></div>
   </header>
   <div class="corpo"><div class="largo" id="docente-corpo"></div></div>
@@ -371,7 +410,6 @@ h3{font-size:24px;}
 
 <div id="modale" hidden><div class="modale-scatola filetto" id="modale-scatola" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="avviso" role="status"></div>
-<div id="annuncio" class="solo-lettore" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -637,6 +675,22 @@ const REPERTORIO = {
 };
 /*REPERTORIO-FINE*/
 
+/* ---------- MANZONI: la tavola «Alessandro Manzoni — La vita e le opere» (python3 strumenti/ritaglia.py --manzoni) ----------
+   Didascalie trascritte dalla tavola così come sono stampate (apostrofi tipografici). La 7 sta sopra il testo del romanzo. */
+/*MANZONI-INIZIO*/
+const MANZONI = [
+  { img: 'manzoni/1.webp', didascalia: 'La giovinezza a Milano e gli studi (1785-1805)' },
+  { img: 'manzoni/2.webp', didascalia: 'Il soggiorno a Parigi e l’incontro con l’Illuminismo' },
+  { img: 'manzoni/3.webp', didascalia: 'La conversione religiosa e la fede (1810)' },
+  { img: 'manzoni/4.webp', didascalia: 'La stesura degli Inni Sacri e delle Tragedie' },
+  { img: 'manzoni/5.webp', didascalia: 'L’ispirazione per il romanzo a Brusuglio' },
+  { img: 'manzoni/6.webp', didascalia: 'La composizione del ‘Cinque Maggio’ (1821)' },
+  { img: 'manzoni/7.webp', didascalia: 'La prima edizione e la risciacquatura in Arno' },
+  { img: 'manzoni/8.webp', didascalia: 'Senatore del Regno e l’Incontro con Garibaldi' },
+  { img: 'manzoni/9.webp', didascalia: 'Il cordoglio nazionale e il mito letterario (1873)' },
+];
+/*MANZONI-FINE*/
+
 /* ---------- REGOLE: JavaScript puro, niente DOM. Lo stesso identico blocco gira nel gioco e in Apps Script (V8). ----------
    Vincoli di portabilità (Apps Script non ha TextEncoder, TextDecoder, btoa, atob, window, document, crypto):
    - UTF-8 e base64url sono scritti a mano; la decodifica usa un ciclo, MAI String.fromCharCode.apply (stack overflow su Safari);
@@ -866,7 +920,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (nome, extra = '') => `<svg class="ic ${extra}" aria-hidden="true"><use href="#i-${nome}"/></svg>`;
-const stemma = (casa, extra = '') => CASATE[casa] ? `<svg class="stemma ${extra}" style="--c:${CASATE[casa].c}" aria-hidden="true"><use href="#c-${casa}"/></svg>` : '';
+const stemma = (casa, extra = '') => casaValida(casa) ? `<svg class="stemma ${extra}" style="--c:${CASATE[casa].c}" aria-hidden="true"><use href="#c-${casa}"/></svg>` : '';
 const codiceLeggibile = c => String(c || '').replace(/^(...)(...)(...)$/, '$1-$2-$3');
 function uuid() {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -883,6 +937,8 @@ const CASATE = {
   quercia: { nome: 'Quercia', c: '#4F5B1E' },
 };
 const ORDINE_CASATE = ['aquila', 'cero', 'tasso', 'quercia'];
+/* mai CASATE[x] con x che arriva da fuori: 'constructor' o 'toString' sono chiavi ereditate e sarebbero «vere» */
+const casaValida = k => typeof k === 'string' && ORDINE_CASATE.includes(k);
 /* nickname: gli stessi caratteri che accetta lo script (promessisposi.gs), da 3 a 14 */
 const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slice(0, 14);
 
@@ -891,7 +947,7 @@ const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slic
    sessione · idPartita = identificativo casuale di questa sola sessione, per la classifica. */
 const S = { nick: '', casa: null, codice: nuovoCodice(), ritrovato: false, puntiOggi: 0, idPartita: uuid() };
 function salva() {}
-const firmaCompleta = () => !!S.casa && pulisciNick(S.nick).length >= 3;
+const firmaCompleta = () => casaValida(S.casa) && pulisciNick(S.nick).length >= 3;
 
 /* =====================================================================
    RETE — Apps Script (promessisposi.gs). Scritture: pixel GET. Letture e invii: JSONP.
@@ -911,7 +967,9 @@ const Rete = (() => {
       if (!attiva) { ko(new Error('locale')); return; }
       const cb = '__ps' + Math.random().toString(36).slice(2), s = document.createElement('script');
       const fine = () => { clearTimeout(tm); delete window[cb]; s.remove(); };
-      const tm = setTimeout(() => { fine(); ko(new Error('tempo scaduto')); }, ms);
+      // scaduto il tempo lo script può ancora arrivare ed eseguire cb(...): resta una funzione vuota che si toglie da sola
+      // (cancellare subito window[cb] darebbe un ReferenceError nella console)
+      const tm = setTimeout(() => { s.remove(); window[cb] = () => { delete window[cb]; }; ko(new Error('tempo scaduto')); }, ms);
       window[cb] = d => { fine(); ok(d); };
       s.onerror = () => { fine(); ko(new Error('rete')); };
       s.src = indirizzo({ ...p, callback: cb, t: Date.now() });
@@ -947,9 +1005,47 @@ const Testo = (() => {
     document.head.appendChild(s);
     return a.promessa;
   }
-  return { ricevi, capitolo };
+  /* intestazione da mettere sopra ogni vista del testo del romanzo (officina, ingresso nella stanza, passo):
+     la vignetta 7 di Manzoni e la nota sull'edizione. Un elemento nuovo a ogni chiamata, costruito senza innerHTML. */
+  function intestazione() {
+    const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo) e.textContent = testo; return e; };
+    const box = el('div', 'intestazione-testo'), img = el('img'), parole = el('div');
+    img.src = MANZONI[6].img; img.alt = MANZONI[6].didascalia; img.decoding = 'async';
+    const autore = el('p', 'it-autore', 'Alessandro Manzoni, '), titolo = el('i', '', 'I promessi sposi');
+    autore.appendChild(titolo);
+    parole.append(autore, el('p', 'nota', 'Il testo è quello dell’edizione definitiva del 1840, dopo la “risciacquatura in Arno”.'));
+    box.append(img, parole);
+    return box;
+  }
+  return { ricevi, capitolo, intestazione };
 })();
 function caricaTesto(dati) { Testo.ricevi(dati); }
+
+/* =====================================================================
+   MANZONI nella home: la striscia dei nove momenti; toccandone uno si apre grande, con «precedente» e «successivo».
+   ===================================================================== */
+const Manzoni = (() => {
+  function disegna() {
+    $('#manzoni-striscia').innerHTML = MANZONI.map((m, i) => `<li><button class="manzoni-voce" data-manzoni="${i}">
+      <img src="${esc(m.img)}" alt="" decoding="async"><span class="dida"><span class="num">${i + 1}.</span> ${esc(m.didascalia)}</span></button></li>`).join('');
+    $('#manzoni-striscia').addEventListener('click', e => { const b = e.target.closest('[data-manzoni]'); if (b) apri(+b.dataset.manzoni); });
+  }
+  function apri(i, daDove) {
+    const m = MANZONI[i];
+    const d = Modale.apri(`<h2 class="solo-lettore">La vita di Alessandro Manzoni, ${i + 1} di ${MANZONI.length}</h2>
+      <figure class="vignetta-grande"><img src="${esc(m.img)}" alt="${esc(m.didascalia)}"><figcaption>${i + 1}. ${esc(m.didascalia)}</figcaption></figure>
+      <div class="riga-btn" style="justify-content:space-between">
+        <span style="display:flex;gap:10px"><button class="btn" id="mz-prec" ${i === 0 ? 'disabled' : ''}>${ic('indietro')}<span>Precedente</span></button>
+        <button class="btn" id="mz-succ" ${i === MANZONI.length - 1 ? 'disabled' : ''}><span>Successivo</span>${ic('freccia')}</button></span>
+        <button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`, { larga: true });
+    d.querySelector('#mz-prec').onclick = () => { if (i > 0) apri(i - 1, 'mz-prec'); };
+    d.querySelector('#mz-succ').onclick = () => { if (i < MANZONI.length - 1) apri(i + 1, 'mz-succ'); };
+    // sfogliando con la tastiera il fuoco resta sul pulsante usato (se è ancora attivo)
+    const resta = daDove && d.querySelector('#' + daDove);
+    if (resta && !resta.disabled) resta.focus({ preventScroll: true });
+  }
+  return { disegna, apri };
+})();
 
 /* =====================================================================
    SCHERMATE, MODALE, AVVISI
@@ -962,29 +1058,52 @@ function mostra(id) {
   $$('.schermo').forEach(s => s.classList.toggle('attivo', s.id === 's-' + id));
   const corpo = $('#s-' + id + ' .corpo'); if (corpo) corpo.scrollTop = 0;
   aggiornaFirma();
+  // il pulsante toccato sparisce con la schermata vecchia: il fuoco va al titolo della nuova (tabindex=-1),
+  // prima dell'evento, così chi ascolta 'schermo' può spostarlo su un campo (es. la chiave del docente)
+  const titolo = $('#s-' + id + ' h1'); if (titolo) titolo.focus({ preventScroll: true });
   document.dispatchEvent(new CustomEvent('schermo', { detail: id }));
 }
+/* Modale.apri(html): html è scritto come HTML. Tutto ciò che è dinamico (nickname, titoli, testi degli studenti,
+   messaggi del server) va passato da esc() prima di entrarci, oppure scritto dopo con textContent. */
 const Modale = (() => {
   const box = $('#modale'), dentro = $('#modale-scatola');
   let chiudibile = true, alChiudi = null, prima = null;
+  const focalizzabili = () => $$('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])', dentro)
+    .filter(el => el.offsetParent !== null);
+  // mentre la modale è aperta le schermate sotto sono inerti: né tocco, né Tab, né lettore di schermo
+  const sotto = attiva => $$('.schermo').forEach(el => { el.inert = attiva; });
   function apri(html, opz = {}) {
-    chiudibile = opz.chiudibile !== false; alChiudi = opz.alChiudi || null; prima = document.activeElement;
+    chiudibile = opz.chiudibile !== false; alChiudi = opz.alChiudi || null;
+    if (box.hidden) prima = document.activeElement;
     dentro.className = 'modale-scatola filetto' + (opz.larga ? ' larga' : '');
     // contenuto in un contenitore nuovo a ogni apertura: gli ascoltatori agganciati dai vari flussi muoiono con lui
     const corpo = document.createElement('div'); corpo.innerHTML = html;
-    dentro.innerHTML = ''; dentro.appendChild(corpo); box.hidden = false; dentro.scrollTop = 0;
-    const f = corpo.querySelector('[autofocus]') || dentro; f.focus({ preventScroll: true });
+    dentro.innerHTML = ''; dentro.appendChild(corpo);
+    const t = corpo.querySelector('h2, h3');
+    if (t) { t.id = 'modale-titolo'; dentro.setAttribute('aria-labelledby', 'modale-titolo'); } else dentro.removeAttribute('aria-labelledby');
+    box.hidden = false; sotto(true); dentro.scrollTop = 0;
+    // data-autofocus (preferito ad autofocus, che il browser segnala in console quando c'è già un fuoco)
+    const f = corpo.querySelector('[data-autofocus], [autofocus]') || dentro; f.focus({ preventScroll: true });
     return corpo;
   }
   function chiudi() {
     if (box.hidden) return;
-    box.hidden = true; dentro.innerHTML = '';
+    box.hidden = true; dentro.innerHTML = ''; sotto(false);
     const f = alChiudi; alChiudi = null; if (f) f();
     if (prima && prima.focus && document.contains(prima)) prima.focus({ preventScroll: true });
   }
   box.addEventListener('pointerdown', e => { if (e.target === box && chiudibile) chiudi(); });
   dentro.addEventListener('click', e => { if (e.target.closest('[data-chiudi]')) chiudi(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden && chiudibile) { e.stopPropagation(); chiudi(); } }, true);
+  addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'Escape' && chiudibile) { e.stopPropagation(); chiudi(); return; }
+    if (e.key !== 'Tab') return;
+    // trappola del Tab (anche dove inert non c'è): dall'ultimo al primo e viceversa
+    const el = focalizzabili(); if (!el.length) { e.preventDefault(); dentro.focus(); return; }
+    const primo = el[0], ultimo = el[el.length - 1], ora = document.activeElement;
+    if (e.shiftKey && (ora === primo || ora === dentro || !dentro.contains(ora))) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && (ora === ultimo || !dentro.contains(ora))) { e.preventDefault(); primo.focus(); }
+  }, true);
   return { apri, chiudi, get aperta() { return !box.hidden; } };
 })();
 let _tAvviso = 0;
@@ -1003,7 +1122,8 @@ function copia(testo, messaggio) {
 
 /* ---------- firma (nickname · Casata) nelle testate ---------- */
 function aggiornaFirma() {
-  const testo = S.casa || S.nick ? `${stemma(S.casa)}<span>${esc(S.nick || 'senza nickname')}${S.casa ? ' · ' + CASATE[S.casa].nome : ''}</span>` : '';
+  const casa = casaValida(S.casa) ? S.casa : null;
+  const testo = casa || S.nick ? `${stemma(casa)}<span>${esc(S.nick || 'senza nickname')}${casa ? ' · ' + CASATE[casa].nome : ''}</span>` : '';
   $$('[data-firma]').forEach(el => { el.innerHTML = testo; });
 }
 
@@ -1064,7 +1184,7 @@ const Menu = (() => {
         ok.disabled = false;
         if (!x || !x.ok || !Array.isArray(x.stanze)) return di('L\'archivio non riconosce questo codice. Ricontrolla come l\'hai scritto e, se il problema resta, avvisa il docente.', 'ambra');
         const ultima = x.stanze.slice().sort((a, b) => (+b.salvato || 0) - (+a.salvato || 0))[0];
-        if (ultima) { if (!S.nick) S.nick = pulisciNick(ultima.nick); if (!S.casa && CASATE[ultima.casa]) S.casa = ultima.casa; }
+        if (ultima) { if (!S.nick) S.nick = pulisciNick(ultima.nick); if (!S.casa && casaValida(ultima.casa)) S.casa = ultima.casa; }
         const n = x.stanze.length;
         adotta(c, n ? (n === 1 ? 'Codice ripreso: 1 stanza ritrovata, è in Le mie stanze.' : `Codice ripreso: ${n} stanze ritrovate, sono in Le mie stanze.`)
           : 'Codice ripreso. Con questo codice non c\'è ancora nessuna stanza.');
@@ -1076,7 +1196,7 @@ const Menu = (() => {
   }
   function avvia() {
     $('#scelta-casate').addEventListener('click', e => {
-      const b = e.target.closest('[data-casa]'); if (!b) return;
+      const b = e.target.closest('[data-casa]'); if (!b || !casaValida(b.dataset.casa)) return;
       S.casa = b.dataset.casa; salva(); aggiorna();
     });
     $('#nick').addEventListener('input', e => { const v = pulisciNick(e.target.value); if (v !== e.target.value) e.target.value = v; S.nick = v; salva(); aggiornaFirma(); });
@@ -1162,6 +1282,8 @@ const Docente = (() => {
 (function avvio() {
   if (CONFIG.CREDITO) { const c = $('#credito-avvio'); c.textContent = CONFIG.CREDITO; c.hidden = false; }
   $$('[data-prova]').forEach(el => { el.hidden = Rete.attiva; });
+  Manzoni.disegna();
+  $('#officina-testo').appendChild(Testo.intestazione());
   Menu.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });

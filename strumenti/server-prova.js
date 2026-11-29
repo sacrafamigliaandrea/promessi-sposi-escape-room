@@ -58,7 +58,8 @@ function statico(url, res) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Non trovato: ' + rel); }
     res.writeHead(200, { 'Content-Type': TIPI[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    fs.createReadStream(file).pipe(res);
+    // un file che sparisce o non si legge a metà invio: si chiude la risposta invece di far cadere il server
+    fs.createReadStream(file).on('error', e => { console.error('[file]', rel, e.message); res.destroy(e); }).pipe(res);
   });
 }
 

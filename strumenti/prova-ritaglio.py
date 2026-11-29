@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Verifica le vignette ritagliate in vignette/ e, se esiste, repertorio/ (vedi strumenti/ritaglia.py).
+"""Verifica le vignette ritagliate in vignette/ e, se esistono, repertorio/ e manzoni/ (vedi strumenti/ritaglia.py).
+manzoni/ e' una tavola sola senza sottocartella (manzoni/K.webp, chiave "manzoni" nei json).
 
 Per ogni tavola presente: 9 file K.webp + t.webp; le 9 vignette hanno la stessa larghezza (+-1,5%)
 e quelle della stessa riga la stessa altezza (+-1,5%); le misure sono coerenti con la tavola sorgente
@@ -14,13 +15,15 @@ from PIL import Image
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIGN = os.path.join(RADICE, "vignette")
 REP = os.path.join(RADICE, "repertorio")
+MANZ = os.path.join(RADICE, "manzoni")
+ORIGINALI = {"manzoni": "Alessandro_Manzoni"}   # nome della tavola -> nome del file originale, se diverso
 MAX_BYTE = 160 * 1024
 
 
 def misure_sorgente_su_disco(nome):
     """[larghezza, altezza] della tavola originale nella radice (N.png / .jpeg / .jpg), o None.
     Gli originali sono fuori da git: serve solo come controllo incrociato quando ci sono."""
-    for base in {nome, str(int(nome)) if nome.isdigit() else nome}:
+    for base in {ORIGINALI.get(nome, nome), str(int(nome)) if nome.isdigit() else nome}:
         for est in ("png", "jpeg", "jpg"):
             p = os.path.join(RADICE, f"{base}.{est}")
             if os.path.exists(p):
@@ -29,10 +32,12 @@ def misure_sorgente_su_disco(nome):
     return None
 
 
-def controlla(cartella, errori, bassa_ris):
-    """Controlla una cartella di tavole ritagliate; restituisce (n_tavole, n_vignette)."""
+def controlla(cartella, errori, bassa_ris, piatta=False):
+    """Controlla una cartella di tavole ritagliate; restituisce (n_tavole, n_vignette).
+    piatta: la cartella e' essa stessa la tavola (manzoni/), chiave = nome della cartella."""
     nome_dir = os.path.basename(cartella)
-    tavole = sorted(d for d in os.listdir(cartella) if os.path.isdir(os.path.join(cartella, d)))
+    tavole = [nome_dir] if piatta else sorted(d for d in os.listdir(cartella) if os.path.isdir(os.path.join(cartella, d)))
+    file_di = (lambda nn, k: os.path.join(cartella, f"{k}.webp")) if piatta else (lambda nn, k: os.path.join(cartella, nn, f"{k}.webp"))
     n_vign = 0
     try:
         with open(os.path.join(cartella, "dimensioni.json")) as f:
@@ -58,7 +63,7 @@ def controlla(cartella, errori, bassa_ris):
             bassa_ris.append(nn)
         misure = []
         for k in list(range(1, 10)) + ["t"]:
-            p = os.path.join(cartella, nn, f"{k}.webp")
+            p = file_di(nn, k)
             if not os.path.exists(p):
                 errori.append(f"{nome_dir}/{nn}/{k}.webp mancante")
                 misure.append(None)
@@ -103,6 +108,9 @@ def main():
     n_rep = n_vrep = 0
     if os.path.isdir(REP):
         n_rep, n_vrep = controlla(REP, errori, bassa_ris)
+    n_man = n_vman = 0
+    if os.path.isdir(MANZ):
+        n_man, n_vman = controlla(MANZ, errori, bassa_ris, piatta=True)
     if bassa_ris:
         print("Avviso: tavole a bassa risoluzione (< 2000 px di larghezza): " + ", ".join(bassa_ris))
     for e in errori:
@@ -110,6 +118,8 @@ def main():
     msg = f"{n_cap} capitoli, {n_vign} vignette"
     if n_rep:
         msg += f"; repertorio: {n_rep} tavole, {n_vrep} immagini"
+    if n_man:
+        msg += f"; Manzoni: {n_vman} vignette"
     print(f"{msg}, {len(errori)} fallite")
     return 1 if errori else 0
 
