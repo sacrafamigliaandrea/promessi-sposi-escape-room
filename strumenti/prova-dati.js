@@ -13,7 +13,7 @@ const SRC = ['CONFIG', 'CAPITOLI', 'REPERTORIO', 'REGOLE', 'GIOCO', 'BACHECA', '
 const NOMI = ['firmaStanza', 'esitoCollaudo', 'registroCollaudo', 'statoCollaudo', 'puoInviare', 'codificaDeb', 'leggiDeb', 'CAMBI', 'BASI',
   'LISTA_AUTORE', 'paramInvio', 'erroreInvio', 'riquadroDelMotivo', 'rigaAutore', 'gruppiMie', 'sostituita', 'puoVersione', 'copiaVersione', 'datiStanza',
   'nuovaPartita', 'prova', 'aiuto', 'rispostaGiusta', 'codificaStanza', 'decodificaStanza', 'stanzaPulita', 'problemiStanza',
-  'STANZA_ESEMPIO', 'CAPITOLI', 'CONFIG', 'erroreBozza'];
+  'STANZA_ESEMPIO', 'CAPITOLI', 'CONFIG', 'erroreBozza', 'elencoRiquadri'];
 const X = vm.runInContext(SRC + '\n({' + NOMI.join(',') + '})', vm.createContext({ crypto: require('crypto').webcrypto }));
 
 let ok = 0, ko = 0;
@@ -197,6 +197,25 @@ const riga = (o = {}) => ({ sid: SID, v: 1, stato: 'approvato', nick: 'Volpe_42'
   const strano = {}; strano[0] = [2, 0, 0, 0, 0, 0]; strano[1] = [4, 0, 0, 0, 0, 0];
   t('abbandoni mai negativi', X.datiStanza(X.rigaAutore(riga({ giocate: 1, riquadri: riq(strano) }))).riquadri.every(x => x.abbandoni >= 0));
   t('taratura dal server', X.datiStanza(X.rigaAutore(riga({ tarata: true }))).tarata === true);
+  // previsione centrata solo con un riquadro, uno solo, davanti a tutti
+  t('pari merito con il riquadro previsto fra quelli: non centrata', X.datiStanza(X.rigaAutore(riga({ giocate: 5, uscite: 5, riquadri: riq(pari), deb: 'i1' }))).centrata === false);
+  const zero = {}; for (let k = 0; k < 9; k++) zero[k] = [5, 0, 0, 0, 0, 0];
+  const dz = X.datiStanza(X.rigaAutore(riga({ giocate: 5, uscite: 5, riquadri: riq(zero), deb: 'i1' })));
+  t('nessun abbandono né errore in nessun riquadro: non centrata', dz.centrata === false && J(dz.inciampo) === '[]', dz);
+}
+
+// --- elenco dei riquadri detto allo studente
+t('elenco: uno', X.elencoRiquadri([0]) === '1' && X.elencoRiquadri([]) === '');
+t('elenco: due', X.elencoRiquadri([0, 1]) === '1 e 2');
+t('elenco: tre con la virgola', X.elencoRiquadri([0, 1, 2]) === '1, 2 e 3', X.elencoRiquadri([0, 1, 2]));
+t('elenco: quattro', X.elencoRiquadri([2, 4, 6, 8]) === '3, 5, 7 e 9');
+
+// --- invio: base per la concorrenza ottimista
+{
+  const p = X.paramInvio(ES, SID, 1, 'ABCDEFGHJ', 'Volpe_42', 'media', 'scia', 'i3', '1764500000000');
+  t('invio: porta la base', p.action === 'invia' && p.base === '1764500000000', p);
+  t('invio: base vuota se non c\'è', X.paramInvio(ES, SID, 1, 'ABCDEFGHJ', 'Volpe_42', 'media', 'scia', 'i3').base === '');
+  t('invio: «cambiata» detta allo studente, senza sigla', /Riprendi una bozza/.test(X.erroreInvio({ ok: false, errore: 'cambiata' }).testo) && X.erroreInvio({ ok: false, errore: 'cambiata' }).testo.indexOf('cambiata') < 0);
 }
 
 console.log(`${ok} superate, ${ko} fallite`);

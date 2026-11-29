@@ -12,7 +12,7 @@ function taglia(nome) {
 const SRC = ['CONFIG', 'CAPITOLI', 'REPERTORIO', 'REGOLE', 'GIOCO', 'BACHECA', 'STANZA-ESEMPIO', 'OFFICINA'].map(taglia).join('\n');
 const NOMI = ['unaRiga', 'stanzaPulita', 'nuovoSid', 'stanzaNuova', 'completaStanza', 'propostaEstratto', 'passoDaSelezione', 'allargaParola',
   'postoLibero', 'contaSerrature', 'problemiPerRiquadro', 'statoRiquadro', 'paramBozza', 'erroreBozza', 'oraMinuti',
-  'nuovoSalvataggio', 'modificato', 'daSalvare', 'iniziaSalvataggio', 'esitoSalvataggio', 'testoSalvataggio', 'DISTANZA_INDIZI',
+  'nuovoSalvataggio', 'modificato', 'daSalvare', 'iniziaSalvataggio', 'esitoSalvataggio', 'testoSalvataggio', 'bloccaSalvataggio', 'cyrb53', 'DISTANZA_INDIZI',
   'problemiStanza', 'decodificaStanza', 'codificaStanza', 'nuovoCodice', 'STANZA_ESEMPIO', 'CAPITOLI', 'CONFIG', 'RE_SID_STANZA'];
 const contesto = vm.createContext({ crypto: require('crypto').webcrypto });
 const X = vm.runInContext(SRC + '\n({' + NOMI.join(',') + '})', contesto);
@@ -181,6 +181,7 @@ t('il resto resta com’è (accenti, virgolette)', X.unaRiga('«Perché?» disse
   const p = X.paramBozza(s, 'Sabcdefgh1', 1, codice, 'Volpe_42');
   t('bozza: azione e campi del protocollo', p.action === 'bozza' && p.codice === codice && p.sid === 'Sabcdefgh1' && p.v === 1 && p.cap === 1 && p.nick === 'Volpe_42', Object.keys(p));
   t('bozza: niente titolo né casa fra i parametri', !('titolo' in p) && !('casa' in p));
+  t('bozza: base vuota per una riga nuova, il salvato per una riga che c\'è', p.base === '' && X.paramBozza(s, 'Sabcdefgh1', 1, codice, 'Volpe_42', 1764500000000).base === '1764500000000');
   t('bozza: dati = stanza pulita codificata', J(X.decodificaStanza(p.dati)) === J(X.stanzaPulita(s)) && X.decodificaStanza(p.dati).tit === 'Il titolo');
   const pesante = copia(X.STANZA_ESEMPIO);
   pesante.r.forEach(q => { q.c = 'ü'.repeat(120); q.h = ['é'.repeat(100), 'à'.repeat(100)]; q.i.forEach(d => { d.t = 'ò'.repeat(80); }); });
@@ -192,7 +193,7 @@ t('il resto resta com’è (accenti, virgolette)', X.unaRiga('«Perché?» disse
 {
   t('in-attesa: la frase del piano', X.erroreBozza('in-attesa') === 'La stanza aspetta il docente: non si può modificare finché non la approva o te la rimanda.');
   t('approvata: la frase del piano', X.erroreBozza('approvata') === 'È già in bacheca: per cambiarla crea la versione successiva.');
-  const tutti = ['codice', 'in-attesa', 'approvata', 'nascosta', 'versione', 'altro-autore', 'troppe', 'pesante', 'rete', 'nickname troppo corto'];
+  const tutti = ['codice', 'in-attesa', 'approvata', 'nascosta', 'versione', 'altro-autore', 'troppe', 'cambiata', 'pesante', 'rete', 'nickname troppo corto'];
   const frasi = tutti.map(X.erroreBozza);
   t('ogni errore ha la sua frase, diversa dalle altre', new Set(frasi).size === tutti.length && frasi.every(f => typeof f === 'string' && f.length > 20), frasi);
   t('nessuna frase mostra la sigla tecnica', ['in-attesa', 'altro-autore', 'nickname troppo corto'].every(e => frasi.every(f => f.indexOf(e) < 0)) && frasi.every((f, i) => f !== tutti[i]));
@@ -257,6 +258,47 @@ t('ora: HH:MM con gli zeri', X.oraMinuti(new Date(2026, 10, 29, 9, 5)) === '09:0
   const s5 = X.nuovoSalvataggio(); X.modificato(s5);
   X.esitoSalvataggio(s5, null, null, '', 'pesante');
   t('pesante: «non salvata» senza tentativo', s5.stato === 'non salvata' && X.testoSalvataggio(s5).dettaglio === X.erroreBozza('pesante') && !X.daSalvare(s5));
+}
+
+// --- concorrenza ottimista: base, firme dei salvataggi partiti, «cambiata»
+{
+  const s = X.nuovoSalvataggio();
+  t('nuova stanza: base vuota, non bloccata', s.base === '' && s.bloccata === false && X.nuovoSalvataggio('09:30', 1764500000000).base === '1764500000000');
+  X.modificato(s);
+  const g1 = X.iniziaSalvataggio(s, 'f1');
+  X.esitoSalvataggio(s, g1, { ok: true, salvato: 111 }, '10:00');
+  t('risposta ok: la base diventa il salvato della risposta', s.base === '111' && s.inviati.length === 0);
+  // un salvataggio resta senza risposta (tempo scaduto) ma arriva lo stesso all'archivio
+  X.modificato(s);
+  const g2 = X.iniziaSalvataggio(s, 'f2');
+  X.esitoSalvataggio(s, g2, null, '10:01', 'rete');
+  t('senza risposta: base invariata, firma ricordata', s.base === '111' && s.inviati.indexOf('f2') >= 0 && X.daSalvare(s));
+  X.modificato(s);
+  const g3 = X.iniziaSalvataggio(s, 'f3');
+  X.esitoSalvataggio(s, g3, { ok: false, errore: 'cambiata', salvato: 222, firma: 'f2' }, '10:02');
+  t('«cambiata» con la firma di un proprio salvataggio: base aggiornata, si riparte subito, niente blocco', s.base === '222' && !s.bloccata && s.errore === 'ripresa' && X.daSalvare(s) && X.testoSalvataggio(s).tipo !== 'ambra', s);
+  const g4 = X.iniziaSalvataggio(s, 'f4');
+  X.esitoSalvataggio(s, g4, { ok: true, salvato: 333 }, '10:03');
+  t('...e il nuovo tentativo, con la base giusta, salva', s.stato === 'salvata' && s.base === '333' && X.testoSalvataggio(s).testo === 'salvata alle 10:03');
+  // un altro dispositivo con lo stesso codice ha salvato
+  X.modificato(s);
+  const g5 = X.iniziaSalvataggio(s, 'f5');
+  X.esitoSalvataggio(s, g5, { ok: false, errore: 'cambiata', salvato: 444, firma: 'altrui' }, '10:04');
+  t('«cambiata» di un altro dispositivo: bloccata, in ambra con la frase per lo studente', s.bloccata === true && s.stato === 'non salvata' && X.testoSalvataggio(s).tipo === 'ambra' && X.testoSalvataggio(s).dettaglio === X.erroreBozza('cambiata') && /Riprendi una bozza/.test(X.testoSalvataggio(s).dettaglio), X.testoSalvataggio(s));
+  t('bloccata: niente «Riprova adesso», base non toccata', X.testoSalvataggio(s).riprova === false && s.base === '333');
+  t('bloccata: nessun salvataggio automatico, nemmeno dopo altre modifiche', !X.daSalvare(s) && (X.modificato(s), X.modificato(s), !X.daSalvare(s)));
+  t('bloccata: mai «salvata alle»', !/salvata alle/.test(X.testoSalvataggio(s).testo));
+  // l'invio risponde «cambiata»: la bozza si blocca allo stesso modo
+  const s2 = X.nuovoSalvataggio('08:00', 5); X.modificato(s2);
+  X.bloccaSalvataggio(s2);
+  t('blocco dall\'invio: niente più salvataggi', s2.bloccata && !X.daSalvare(s2) && X.testoSalvataggio(s2).dettaglio === X.erroreBozza('cambiata'));
+  // una risposta «cambiata» senza firma (o di un tentativo superato) non sblocca nulla
+  const s3 = X.nuovoSalvataggio(); X.modificato(s3);
+  const h = X.iniziaSalvataggio(s3, 'z');
+  X.esitoSalvataggio(s3, h, { ok: false, errore: 'cambiata', salvato: 9 }, '11:00');
+  t('«cambiata» senza firma: bloccata', s3.bloccata === true);
+  t('le firme ricordate hanno un tetto', (() => { const x = X.nuovoSalvataggio(); for (let i = 0; i < 30; i++) { X.modificato(x); const k = X.iniziaSalvataggio(x, 'f' + i); X.esitoSalvataggio(x, k, null, '', 'rete'); } return x.inviati.length === 20 && x.inviati[19] === 'f29'; })());
+  t('la firma è la stessa del server (cyrb53 dei dati)', typeof X.cyrb53('abc') === 'number' && X.cyrb53('abc') === X.cyrb53('abc') && X.cyrb53('abc') !== X.cyrb53('abd'));
 }
 
 console.log(`${ok} superate, ${ko} fallite`);

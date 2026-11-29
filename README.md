@@ -15,9 +15,14 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 
 ## Da fare per Andrea
 
-1. **Reincollare `promessisposi.gs`** nell'editor di Apps Script (lo script contiene una copia ridotta del
-   repertorio, e dopo l'ultimo incollaggio il nome di una carta è cambiato), riscrivere la propria `CHIAVE_DOCENTE`,
-   poi Gestisci distribuzioni → Modifica → **Nuova versione**. Vedi «Collegare l'archivio».
+1. **Reincollare `promessisposi.gs` PRIMA che gli studenti usino l'app.** Lo script è cambiato nella correzione
+   finale: salvataggi che non si sovrascrivono fra due dispositivi con lo stesso codice (concorrenza ottimista,
+   errore «cambiata»), blocco più corto con una classe intera al lavoro (si leggono solo le colonne che servono) e
+   nome di una carta del repertorio. Incollarlo tutto nell'editor di Apps Script, **riscrivere la propria
+   `CHIAVE_DOCENTE`** (nel file della cartella resta `cambiami`), poi Gestisci distribuzioni → Modifica →
+   **Nuova versione**. Il foglio non cambia struttura: bozze e stanze già salvate restano valide e si riaprono
+   come prima, e una pagina rimasta aperta con la versione vecchia continua a salvare (senza il controllo nuovo).
+   Vedi «Collegare l'archivio».
 2. **Aprire `prova-dispositivo.html` nel SPIN Safe Browser su un iPad della scuola** e controllare che tutte le
    righe siano verdi (indirizzo: <https://promessi-sposi-escape-room.vercel.app/prova-dispositivo.html>).
    Vedi «iPad e SPIN Safe Browser».
@@ -279,6 +284,11 @@ L'interfaccia chiede di non usare nome e cognome e il docente controlla nickname
 Gli avvisi via mail non aggiungono dati sugli studenti. Ogni autore ha al massimo 12 righe nel foglio (stanze ×
 versioni, bozze comprese).
 
+**Cancellare una riga** (per esempio a uno studente che ha raggiunto le 12 righe e riceve «Hai già 12 stanze o
+versioni in archivio»): nel Foglio, scheda **Stanze**, trovare la riga (colonne `titolo`, `nick` e `cap`: titolo e capitolo sono quelli che lo studente vede in Le mie stanze), clic destro sul numero della riga → **Elimina riga**. Si cancella la riga
+intera, mai solo qualche cella; la stanza sparisce da bacheca, coda e Le mie stanze. Meglio farlo fuori dall'ora di
+lezione: le partite in corso in quel momento possono perdere qualche conteggio.
+
 ### Sul dispositivo non resta nulla
 
 Il gioco non scrive e non legge nulla sul dispositivo: né `localStorage`, né `sessionStorage`, né cookie, né
@@ -288,10 +298,18 @@ corso, stanze aperte in questa sessione, chiave del docente. Serve sui dispositi
 Che cosa comporta:
 
 - **Bozze**: costruire una stanza richiede più di una lezione, quindi la bozza si salva **nell'archivio**, non sul
-  dispositivo: lasciando un riquadro, lasciando la schermata e ogni 60 secondi se ci sono modifiche
-  (`BOZZA_OGNI_SECONDI`). «salvata alle HH:MM» compare solo dopo la risposta dell'archivio; senza risposta in 10
-  secondi, «non salvata» in ambra e nuovo tentativo. Su iPad una scheda lasciata in secondo piano può essere
-  ricaricata dal sistema: si perde al massimo il riquadro in corso.
+  dispositivo: lasciando un riquadro, lasciando la schermata, ogni 60 secondi se ci sono modifiche
+  (`BOZZA_OGNI_SECONDI`) e **quando la pagina va in secondo piano** (altra app, tablet bloccato, scheda chiusa:
+  `visibilitychange` e `pagehide`). Chiudendo o ricaricando con modifiche non salvate il browser chiede conferma,
+  dove lo fa (`beforeunload`; su iPad spesso no). «salvata alle HH:MM» compare solo dopo la risposta
+  dell'archivio; senza risposta in 25 secondi, «non salvata» in ambra e nuovo tentativo. Su iPad una scheda
+  lasciata in secondo piano può essere ricaricata dal sistema: si perde al massimo ciò che non era ancora partito.
+- **Due dispositivi con lo stesso codice** (o un salvataggio vecchio rimasto per strada che arriva dopo uno
+  nuovo) non si sovrascrivono: ogni bozza e ogni invio portano il `salvato` della riga che la pagina conosce, e lo
+  script rifiuta con «cambiata» se nel frattempo la riga è stata scritta da altri. L'officina lo dice in ambra
+  («Questa stanza è stata salvata da un altro dispositivo o da un salvataggio più recente: riaprila da “Riprendi
+  una bozza” per non perdere nulla») e smette di salvare quella stanza. Se la riga l'aveva scritta la pagina
+  stessa con un salvataggio rimasto senza risposta, se ne accorge (firma dei dati) e riparte da sola.
 - **Una partita** si gioca in una seduta (20–30 minuti): non si riprende.
 
 ### Codice personale
@@ -299,9 +317,13 @@ Che cosa comporta:
 L'autore si riconosce da un codice di 9 caratteri (per esempio `7D7-5ET-XT6`: 8 a caso più 1 di controllo,
 senza i caratteri che si confondono, 0 1 I L O; maiuscole, trattini e spazi non contano). Il gioco ne crea uno a
 ogni sessione e lo mostra nel menu; **al primo salvataggio della bozza lo mostra in grande e chiede di
-segnarlo**. In una sessione successiva: Menu → «Ne ho già uno» → si riscrive il codice → tornano bozze, stanze
+segnarlo**; chi ha già un codice tocca lì «Ho già un codice», lo scrive e la bozza si salva firmata con quello.
+In una sessione successiva: Menu → «Ne ho già uno» → si riscrive il codice → tornano bozze, stanze
 inviate, note del docente e Dati, e il nickname se non è già scelto. Chi lavora in coppia usa un codice solo e
 firma con un nickname. Il codice serve dal primo salvataggio: chi lo perde, perde la bozza (non si recupera).
+Se si cambia codice («Ne ho già uno») mentre nell'officina è aperta una stanza già salvata con il codice di
+prima, la stanza si salva un'ultima volta con quel codice e si chiude (si ritrova in Le mie stanze con quel
+codice); una stanza mai salvata resta aperta e si salverà con il codice nuovo.
 Non è una password: chi legge il codice di un compagno può modificarne le bozze (tutto passa comunque
 dall'approvazione).
 
@@ -314,8 +336,11 @@ A scuola gli iPad usano SPIN Safe Browser, che filtra i domini. `prova-dispositi
 all'app) controlla una per una le cose da cui l'app dipende e dice in verde o in ambra se passano: dispositivo e
 browser, caratteri (Google Fonts), immagini WebP, testo del capitolo, illustrazioni, lettura dell'indirizzo
 dell'archivio da `index.html`, archivio (risposta di base, elenco delle stanze, richiesta lunga), Pointer Events,
-`inert`, `100dvh`, container query, `normalize`, Web Audio, memoria del dispositivo. La pagina legge soltanto:
-non scrive nell'archivio e non salva nulla.
+`aspect-ratio`, `inset`, `100dvh`, container query, `normalize`, Web Audio, memoria del dispositivo (`inert` solo
+informativo: l'app funziona anche senza). La pagina legge soltanto: non scrive nell'archivio e non salva nulla.
+
+**Requisito: iPadOS 15 o successivo** (`aspect-ratio` arriva con iPadOS 15, `inset` con 14.5). Su un iPad più
+vecchio `prova-dispositivo.html` si apre lo stesso e dice in ambra che cosa manca.
 
 Domini da sbloccare in SPIN se una riga è ambra (la pagina li evidenzia):
 
@@ -381,7 +406,7 @@ In testa a `index.html`, fra `CONFIG-INIZIO` e `CONFIG-FINE` (il blocco lo leggo
 | `RAGGIO_INDIZIO` | `70` | Area sensibile di un indizio sulla vignetta, in unità 0–1000. |
 | `TOLLERANZA_PUNTO` | `20` | Margine aggiunto al raggio della zona di una serratura «punto». Vale anche per il server. |
 | `BOZZA_OGNI_SECONDI` | `60` | Intervallo del salvataggio automatico della bozza (se ci sono modifiche). |
-| `GIOCATE_PER_DATI` | `5` | Giocate minime prima che l'autore legga i Dati; anche le uscite minime per «Taratura riuscita». |
+| `GIOCATE_PER_DATI` | `5` | Giocate minime prima che l'autore legga i Dati. Non governa «Taratura riuscita»: la soglia di 5 uscite è fissa in `previsioneCentrata` (blocco `REGOLE`, copiato nello script). |
 | `FASCE` | `[3, 8]` | Aiuti medi per uscita: 0–3 facile, 4–8 media, 9 e oltre difficile. Vale anche per il server. |
 | `LIMITI` | oggetto | Vincoli della stanza, validi anche per il server (vedi sotto). |
 
@@ -406,7 +431,7 @@ Le leve che valgono anche per il server (`LIMITI`, `TOLLERANZA_PUNTO`, `FASCE`) 
   ciclo, mai `String.fromCharCode.apply` (stack overflow su Safari). `prova-regole.js` gira in un contesto senza
   quelle funzioni, come Apps Script.
 - **JSONP e pixel.** Il redirect di `/exec` rompe `fetch`: letture, bozze e invii in JSONP (callback casuale,
-  tempo massimo 10 s), dati di gioco con un pixel GET (`new Image().src`). Mai `|` nelle query: separatore `~`.
+  tempo massimo 10–25 s: 25 per bozza, invio e decisioni del docente), dati di gioco con un pixel GET (`new Image().src`). Mai `|` nelle query: separatore `~`.
   Colonne di testo del foglio in formato `@` (altrimenti `000010000` diventa 10000). Tetto sulla richiesta intera
   controllato **prima** di decifrare.
 - **`?script=` solo in locale.** L'indirizzo dell'archivio si può cambiare dall'indirizzo della pagina solo da
@@ -415,6 +440,19 @@ Le leve che valgono anche per il server (`LIMITI`, `TOLLERANZA_PUNTO`, `FASCE`) 
   confermata dall'ultima risposta ok, `inVolo` il tentativo in corso. «salvata alle» solo dopo una risposta ok e
   se nel frattempo non è cambiato nulla; le risposte di un giro superato si ignorano; un rifiuto del server si
   ritenta solo dopo una modifica.
+- **Concorrenza ottimista sulle bozze.** La pagina tiene `base` = il `salvato` della riga (dalla risposta della
+  bozza o dall'azione autore) e lo manda con bozza e invio; lo script, sotto blocco, rifiuta con «cambiata» se la
+  riga esiste e il suo `salvato` è diverso (riga nuova: base vuota). La risposta porta anche la `firma` (cyrb53)
+  dei dati attuali: se coincide con quella di un salvataggio partito da questa pagina e rimasto senza risposta, la
+  pagina adotta il nuovo `salvato` e riparte; altrimenti blocca i salvataggi di quella stanza. Una richiesta senza
+  `base` (pagina vecchia) non viene controllata.
+- **Blocco corto con una classe intera.** Lo script ha un solo blocco (`LockService`) per tutte le scritture. Per
+  trovare una riga legge di tutte le righe solo le 5 colonne che la identificano (chiave, sid, v, stato, aid), mai
+  `dati` e `scia`; della riga trovata legge e scrive solo le celle che servono. I pixel di gioco cercano la riga
+  fuori dal blocco e la tengono in cache 2 minuti; dentro il blocco riconfermano la chiave e riscrivono i soli
+  contatori. Il docente controlla la stanza fuori dal blocco e dentro riconferma che `salvato` non sia cambiato.
+  `apps-script-finto.js` registra ogni lettura (righe, colonne, dentro o fuori dal blocco) e
+  `prova-apps-script.js` lo verifica con 42 righe da 8.000 caratteri.
 - **Gettoni contro le risposte vecchie.** Bacheca, Le mie stanze e area docente numerano ogni richiesta (`giro`):
   una risposta arrivata dopo che l'utente ha cambiato schermata o capitolo viene scartata invece di ridisegnare
   sopra lo stato nuovo.

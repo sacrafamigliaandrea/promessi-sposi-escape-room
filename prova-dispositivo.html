@@ -92,7 +92,7 @@ td.frase{font-size:17px;}
 
 <header class="testata">
   <h1>Prova del dispositivo</h1>
-  <p class="nota">Apri questa pagina su un iPad nel SPIN Safe Browser. Ogni riga dice se una cosa da cui dipende l'app Promessi Sposi Escape Room passa dal filtro. La pagina legge soltanto: non scrive nulla sull'archivio e non salva niente sul dispositivo.</p>
+  <p class="nota">Apri questa pagina su un iPad nel SPIN Safe Browser. Ogni riga dice se una cosa da cui dipende l'app Promessi Sposi Escape Room passa dal filtro. La pagina legge soltanto: non scrive nulla sull'archivio e non salva niente sul dispositivo. <b>L'app richiede iPadOS 15 o successivo.</b></p>
 </header>
 
 <div id="riepilogo" class="riepilogo" role="status" aria-live="polite">Controlli in corso...</div>
@@ -116,7 +116,8 @@ td.frase{font-size:17px;}
 <script>
 'use strict';
 /* =====================================================================
-   Compatibilità: si punta a iPadOS 13 (niente replaceChildren, replaceAll, Object.fromEntries). Ogni controllo gira in try/catch:
+   Requisito dell'app: iPadOS 15 o successivo (aspect-ratio, inset). Questa pagina invece gira anche su iPadOS 13 (niente
+   replaceChildren, replaceAll, Object.fromEntries), così su un iPad vecchio dice che cosa manca. Ogni controllo gira in try/catch:
    se un'API manca, la riga diventa ambra e la pagina resta viva.
    Ogni controllo è un oggetto { nome, dom: [domini coinvolti], run() -> { stato, frase, det } }
    stato: 'ok' (verde oliva) · 'no' (ambra, da sistemare) · 'info' (azzurro, solo informativo) · 'attesa' (azzurro, serve un tocco) · 'corso' (azzurro, in attesa del risultato)
@@ -296,10 +297,24 @@ const CONTROLLI = [
         : { stato: 'no', frase: 'Il browser non ha i Pointer Events: il trascinamento delle carte non funziona. Serve aggiornare iPadOS.', dom: [] };
   } },
 
-  { nome: 'Attributo inert', dom: [], run() {
+  { nome: 'Proporzioni delle immagini (aspect-ratio)', dom: [], run() {
+      return window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1')
+        ? { stato: 'ok', frase: 'Vignette e copertine mantengono le loro proporzioni.' }
+        : { stato: 'no', frase: 'Il browser non conosce aspect-ratio (arriva con iPadOS 15): vignette e copertine si deformano. Serve aggiornare iPadOS.', dom: [] };
+  } },
+
+  { nome: 'Posizionamento a tutto schermo (inset)', dom: [], run() {
+      return window.CSS && CSS.supports && CSS.supports('inset', '0')
+        ? { stato: 'ok', frase: 'Finestre, trailer e segni sulla vignetta si posizionano correttamente.' }
+        : { stato: 'no', frase: 'Il browser non conosce inset (arriva con iPadOS 14.5): finestre e segni sulla vignetta finirebbero fuori posto. Serve aggiornare iPadOS.', dom: [] };
+  } },
+
+  /* solo informativo: le finestre dell'app coprono la pagina con uno sfondo che prende i tocchi e tengono il Tab dentro
+     da sole (trappola del Tab nel blocco Modale di index.html); inert in più toglie la pagina sotto ai lettori di schermo */
+  { nome: 'Attributo inert (facoltativo)', dom: [], run() {
       return 'inert' in HTMLElement.prototype
-        ? { stato: 'ok', frase: 'Il browser sa bloccare le parti della pagina dietro una finestra aperta.' }
-        : { stato: 'no', frase: 'Il browser non conosce l\'attributo inert: sotto le finestre aperte la pagina resterebbe toccabile. Serve aggiornare iPadOS.', dom: [] };
+        ? { stato: 'info', frase: 'Il browser conosce inert: dietro una finestra aperta la pagina è nascosta anche ai lettori di schermo.' }
+        : { stato: 'info', frase: 'Il browser non conosce inert: l\'app funziona lo stesso (la finestra aperta copre la pagina e tiene il Tab al suo interno).' };
   } },
 
   { nome: 'Altezza dello schermo (100dvh)', dom: [], run() {

@@ -917,7 +917,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
     <p class="nota" id="credito-avvio" hidden></p>
   </div>
   <div class="crediti">
-    <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+    <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da Wikisource (it.wikisource.org), licenza CC BY-SA 4.0</p>
     <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
   </div>
 </section>
@@ -975,7 +975,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   </div>
   <footer class="piede">
     <div class="crediti">
-      <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da <a href="https://it.wikisource.org/wiki/I_promessi_sposi_(1840)" target="_blank" rel="noopener">Wikisource</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+      <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da Wikisource (it.wikisource.org), licenza CC BY-SA 4.0</p>
       <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
     </div>
     <span class="piede-destra"><button class="btn piccolo piano" id="b-trailer"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Guarda il trailer</button>
@@ -1969,11 +1969,13 @@ function statoRiquadro(q, problemi) {
   return problemi && problemi.length ? 'lavoro' : 'completo';
 }
 /* parametri dell'azione bozza (titolo dentro dati, niente parametro titolo). Il peso si guarda PRIMA di mandare:
-   oltre CONFIG.LIMITI.dati → { errore: 'pesante', peso } e non parte nulla. */
-function paramBozza(stanza, sid, v, codice, nick) {
+   oltre CONFIG.LIMITI.dati → { errore: 'pesante', peso } e non parte nulla.
+   base = il salvato della riga che la pagina conosce ('' per una riga non ancora nell'archivio): concorrenza ottimista,
+   lo script rifiuta con «cambiata» se nel frattempo la riga è stata scritta da altri (vedi promessisposi.gs). */
+function paramBozza(stanza, sid, v, codice, nick, base) {
   const pulita = stanzaPulita(stanza), dati = codificaStanza(pulita);
   if (dati.length > CONFIG.LIMITI.dati) return { errore: 'pesante', peso: dati.length };
-  return { action: 'bozza', codice, sid, v, cap: pulita.cap, nick, dati };
+  return { action: 'bozza', codice, sid, v, cap: pulita.cap, nick, dati, base: base == null ? '' : String(base) };
 }
 /* risposte d'errore dell'azione bozza (e della rete) dette allo studente */
 const ERRORI_BOZZA = {
@@ -1983,7 +1985,8 @@ const ERRORI_BOZZA = {
   'nascosta': 'Il docente ha tolto questa stanza dalla bacheca: per lavorarci ancora crea la versione successiva.',
   'versione': 'Questa versione non si può ancora salvare: la precedente deve prima essere approvata o tolta dal docente.',
   'altro-autore': 'Questa stanza è firmata con un altro codice personale: riprendila con il codice giusto.',
-  'troppe': 'Con il tuo codice ci sono già troppe stanze salvate: chiedi al docente di toglierne una che non serve più.',
+  'troppe': 'Hai già 12 stanze o versioni in archivio: continua una di quelle da “Le mie stanze”, oppure chiedi al docente di cancellarne una dal Foglio.',
+  'cambiata': 'Questa stanza è stata salvata da un altro dispositivo o da un salvataggio più recente: riaprila da “Riprendi una bozza” per non perdere nulla.',
   'pesante': 'La stanza è troppo pesante per l\'archivio: accorcia qualche testo e si salverà.',
   'rete': 'L\'archivio non ha risposto: controlla la rete. Riprovo da solo fra poco.',
   'nickname troppo corto': 'Serve un nickname di almeno 3 caratteri: scrivilo nel menu, alla voce La tua firma.',
@@ -1999,30 +2002,61 @@ const oraMinuti = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.ge
    versione cresce a ogni modifica; salvata = versione confermata dall'ultima risposta ok; inVolo = { giro, versione } del
    tentativo in corso. «salvata alle HH:MM» SOLO dopo una risposta ok e solo se nel frattempo non è cambiato nulla.
    Una risposta che non arriva (rete, tempo scaduto) dà «non salvata» e si ritenta al giro dopo; un rifiuto del server
-   si ritenta solo dopo una modifica (ritentare uguale darebbe lo stesso rifiuto). Le risposte di un giro superato si ignorano. */
-function nuovoSalvataggio(oraArchivio) {
-  const s = { versione: 0, salvata: 0, giri: 0, inVolo: null, tentata: -1, stato: 'nuovo', ora: '', errore: '' };
+   si ritenta solo dopo una modifica (ritentare uguale darebbe lo stesso rifiuto). Le risposte di un giro superato si ignorano.
+   CONCORRENZA: base = salvato della riga nell'archivio, come la pagina l'ha visto l'ultima volta (risposta ok della bozza,
+   o azione autore quando la stanza si riapre; '' = riga non ancora nell'archivio). Viaggia con ogni bozza e con l'invio.
+   inviati = firme (cyrb53 dei dati) dei salvataggi partiti dopo l'ultima risposta ok: uno rimasto senza risposta può
+   essere arrivato lo stesso. Alla risposta «cambiata» lo script dice salvato e firma della riga com'è adesso:
+   - firma fra gli inviati: era un salvataggio di questa pagina → base = quel salvato, errore 'ripresa' (si riparte subito);
+   - altrimenti l'ha scritta un altro dispositivo, o un salvataggio più recente: bloccata = true, niente più salvataggi
+     automatici di questa stanza (nessuna sovrascrittura); lo studente la riapre da «Riprendi una bozza». */
+function nuovoSalvataggio(oraArchivio, base) {
+  const s = { versione: 0, salvata: 0, giri: 0, inVolo: null, tentata: -1, stato: 'nuovo', ora: '', errore: '',
+    base: base == null ? '' : String(base), inviati: [], bloccata: false };
   if (oraArchivio) { s.stato = 'salvata'; s.ora = oraArchivio; }
   return s;
 }
 function modificato(s) { s.versione++; }
 function daSalvare(s) {
-  if (s.inVolo !== null || s.versione === s.salvata) return false;
-  return !(s.stato === 'non salvata' && s.errore !== 'rete' && s.tentata === s.versione);
+  if (s.bloccata || s.inVolo !== null || s.versione === s.salvata) return false;
+  return !(s.stato === 'non salvata' && s.errore !== 'rete' && s.errore !== 'ripresa' && s.tentata === s.versione);
 }
-function iniziaSalvataggio(s) { s.giri++; s.inVolo = { giro: s.giri, versione: s.versione }; s.stato = 'in corso'; return s.giri; }
+/* firma = cyrb53 dei dati che partono (facoltativa): serve a riconoscere un proprio salvataggio rimasto senza risposta */
+function iniziaSalvataggio(s, firma) {
+  s.giri++; s.inVolo = { giro: s.giri, versione: s.versione }; s.stato = 'in corso';
+  if (firma) { s.inviati.push(String(firma)); if (s.inviati.length > 20) s.inviati.shift(); }
+  return s.giri;
+}
+/* la stanza non si salva più da qui (risposta «cambiata» anche all'invio): niente sovrascritture */
+function bloccaSalvataggio(s) { s.bloccata = true; s.stato = 'non salvata'; s.errore = 'cambiata'; s.tentata = s.versione; }
 /* giro = quello dato da iniziaSalvataggio (null: il salvataggio non è nemmeno partito, motivo dice perché) */
 function esitoSalvataggio(s, giro, risposta, ora, motivo) {
   if (giro == null) { s.stato = 'non salvata'; s.errore = motivo || 'altro'; s.tentata = s.versione; return false; }
   if (!s.inVolo || s.inVolo.giro !== giro) return false;
   const v = s.inVolo.versione; s.inVolo = null;
-  if (risposta && risposta.ok === true) { s.salvata = v; s.stato = 'salvata'; s.ora = ora; s.errore = ''; return true; }
+  if (risposta && risposta.ok === true) {
+    s.salvata = v; s.stato = 'salvata'; s.ora = ora; s.errore = ''; s.inviati = [];
+    if (risposta.salvato != null && risposta.salvato !== '') s.base = String(risposta.salvato);
+    return true;
+  }
+  if (risposta && risposta.errore === 'cambiata') {
+    if (risposta.firma != null && s.inviati.indexOf(String(risposta.firma)) >= 0) {
+      s.base = String(risposta.salvato); s.inviati = [];
+      s.stato = 'non salvata'; s.errore = 'ripresa'; s.tentata = v;
+      return false;
+    }
+    bloccaSalvataggio(s);
+    return false;
+  }
   s.stato = 'non salvata'; s.errore = risposta ? String(risposta.errore || 'altro') : (motivo || 'rete'); s.tentata = v;
   return false;
 }
-/* l'indicatore: { testo, tipo: oliva · lago · ambra, dettaglio (frase per lo studente, solo se non salvata) } */
+/* l'indicatore: { testo, tipo: oliva · lago · ambra, dettaglio (frase per lo studente, solo se non salvata),
+   riprova (false: niente «Riprova adesso», la stanza è bloccata) } */
 function testoSalvataggio(s) {
   if (s.inVolo) return { testo: 'salvataggio in corso…', tipo: 'lago', dettaglio: '' };
+  if (s.bloccata) return { testo: 'non salvata', tipo: 'ambra', dettaglio: erroreBozza('cambiata'), riprova: false };
+  if (s.stato === 'non salvata' && s.errore === 'ripresa') return { testo: 'modifiche da salvare', tipo: 'lago', dettaglio: '' };
   if (s.stato === 'non salvata') return { testo: 'non salvata', tipo: 'ambra', dettaglio: erroreBozza(s.errore) };
   if (s.stato === 'salvata') return s.versione === s.salvata ? { testo: 'salvata alle ' + s.ora, tipo: 'oliva', dettaglio: '' }
     : { testo: 'modifiche da salvare (ultimo salvataggio alle ' + s.ora + ')', tipo: 'lago', dettaglio: '' };
@@ -2089,12 +2123,12 @@ function leggiDeb(s) {
 
 /* ----- invio ----- */
 /* parametri dell'azione invia (come paramBozza: titolo dentro dati; peso guardato prima di mandare) */
-function paramInvio(stanza, sid, v, codice, nick, diff, scia, deb) {
+function paramInvio(stanza, sid, v, codice, nick, diff, scia, deb, base) {
   if (DIFFICOLTA.indexOf(diff) < 0) return { errore: 'difficoltà mancante' };
   if (!/^[0-9a-z.]{0,24}$/.test(String(deb))) return { errore: 'dati non validi' };
-  const b = paramBozza(stanza, sid, v, codice, nick);
+  const b = paramBozza(stanza, sid, v, codice, nick, base);
   if (b.errore) return b;
-  return { action: 'invia', codice, sid, v, cap: b.cap, nick, diff, dati: b.dati, scia, deb };
+  return { action: 'invia', codice, sid, v, cap: b.cap, nick, diff, dati: b.dati, scia, deb, base: b.base };
 }
 const ERRORI_INVIO = {
   'in-attesa': 'Questa stanza è già nella coda del docente: aspetta che la approvi o te la rimandi con una nota.',
@@ -2163,7 +2197,11 @@ function copiaVersione(r) {
   return { stanza: st, sid: r.sid, v: r.v + 1 };
 }
 
-/* ----- Dati della stanza (dopo CONFIG.GIOCATE_PER_DATI giocate) ----- */
+/* indici dei riquadri (0-8) detti allo studente: [0] → «1», [0, 1] → «1 e 2», [0, 1, 2] → «1, 2 e 3» */
+function elencoRiquadri(a) { const n = (a || []).map(k => k + 1); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1]; }
+/* ----- Dati della stanza (dopo CONFIG.GIOCATE_PER_DATI giocate) -----
+   centrata: SOLO se un riquadro, uno solo, ha più abbandoni + errori di tutti gli altri ed è quello previsto. Nessun
+   abbandono né errore in nessun riquadro, o più riquadri a pari merito: non si dice che la previsione è centrata. */
 function datiStanza(r) {
   const n = r.riquadri, riquadri = [];
   for (let k = 0; k < 9; k++) {
@@ -2175,7 +2213,7 @@ function datiStanza(r) {
   const inciampo = migliori(x => x.abbandoni + x.errori), previsto = leggiDeb(r.deb).inciampo - 1;
   return { pronti: r.giocate >= CONFIG.GIOCATE_PER_DATI, giocate: r.giocate, uscite: r.uscite,
     aiutiMedi: r.uscite ? Math.round(r.aiuti / r.uscite * 10) / 10 : null, diffReale: r.uscite ? diffDa(r.aiuti / r.uscite) : '',
-    riquadri, piuRiusciti: migliori(x => x.riuscito), inciampo, previsto, centrata: previsto >= 0 && inciampo.indexOf(previsto) >= 0,
+    riquadri, piuRiusciti: migliori(x => x.riuscito), inciampo, previsto, centrata: previsto >= 0 && inciampo.length === 1 && inciampo[0] === previsto,
     pareri: { f: r.f, g: r.g, d: r.d, totale: r.f + r.g + r.d }, sblocchi: SBLOCCHI.map((s, i) => ({ id: s[0], testo: s[1], n: r.sblocchi[i] })),
     tarata: r.tarata === true };
 }
@@ -2686,7 +2724,21 @@ const Menu = (() => {
     const campo = d.querySelector('#cp-campo'), ok = d.querySelector('#cp-ok'), esito = d.querySelector('#cp-esito');
     d.querySelector('#cp-copia').onclick = () => copia(codiceLeggibile(S.codice), 'Codice personale copiato');
     const di = (testo, tipo) => { esito.innerHTML = `<p class="riquadro ${tipo || ''}" style="margin-top:12px">${testo}</p>`; };
-    const adotta = (c, messaggio, mie) => { S.codice = c; S.ritrovato = true; S.mie = mie || []; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, 5000); if (typeof poi === 'function') poi(); };
+    const cambia = (c, messaggio, mie) => { S.codice = c; S.ritrovato = true; S.mie = mie || []; salva(); aggiorna(); Modale.chiudi(); avviso(messaggio, messaggio.length > 120 ? 9000 : 5000); if (typeof poi === 'function') poi(); };
+    /* una stanza aperta nell'officina e già nell'archivio è firmata con il codice di prima: con quello si salva l'ultima
+       volta, poi si chiude (con il codice nuovo ogni salvataggio darebbe altro-autore). Una stanza mai salvata resta
+       aperta e si salverà con il codice nuovo. Se il salvataggio non riesce il codice NON cambia (si perderebbe lavoro);
+       con «cambiata» la stanza era già bloccata (l'archivio ha una versione più recente): si chiude lo stesso. */
+    const adotta = (c, messaggio, mie) => {
+      if (!Rete.attiva || !Officina.inArchivio) return cambia(c, messaggio, mie);
+      ok.disabled = true; di('Salvo la stanza che stavi scrivendo con l\'altro codice…', 'lago');
+      Officina.salva().catch(() => false).then(fatto => {
+        ok.disabled = false;
+        if (!fatto && !Officina.bloccata) return di('Non riesco a salvare la stanza che stavi scrivendo con l\'altro codice: controlla la rete e riprova prima di cambiare codice.', 'ambra');
+        Officina.chiudi();
+        cambia(c, 'Ho chiuso la stanza che stavi scrivendo con l\'altro codice; la ritrovi in Le mie stanze con quel codice. ' + messaggio, mie);
+      });
+    };
     const usa = () => {
       const c = codiceValido(campo.value);
       if (!c) return di('Questo codice non torna. Sono 9 fra lettere maiuscole e cifre, senza 0, 1, I, L e O: ricontrolla come l\'hai scritto.', 'ambra');
@@ -3126,12 +3178,12 @@ const Docente = (() => {
       const e = erroreModera(d);
       if (e.azione === 'chiave') { ricordaBlocco(d); chiave = ''; righe = []; return chiedi(e.testo); }
       if (e.azione === 'ricarica') { rimando = null; avvisoStanza = e.testo; scelta = r.chiave; vista = 'stanza'; return carica(); }
-      $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = false; });
+      $$('#do-decidi button, .do-elenco-btn button, #do-ricarica').forEach(b => { b.disabled = false; });
       esito(e.testo);
     }).catch(() => {
       inVolo = false;
       if (via()) return;
-      $$('#do-decidi button, .do-elenco-btn button').forEach(b => { b.disabled = false; });
+      $$('#do-decidi button, .do-elenco-btn button, #do-ricarica').forEach(b => { b.disabled = false; });
       esito(erroreModera(null).testo);
     });
   }
@@ -3818,7 +3870,7 @@ const Gioco = (() => {
      «Tocca l'inizio e la fine» (caretRangeFromPoint), acceso da solo dove selectionchange non esiste.
    - Bozza sul server (azione bozza, JSONP): lasciando un riquadro, lasciando la schermata e ogni CONFIG.BOZZA_OGNI_SECONDI
      se ci sono modifiche. Al primo salvataggio il codice personale si mostra in grande e va confermato. «salvata alle HH:MM»
-     solo dopo la risposta ok (macchina del salvataggio); senza risposta in 10 s «non salvata» in ambra e nuovo giro.
+     solo dopo la risposta ok (macchina del salvataggio); senza risposta in 25 s «non salvata» in ambra e nuovo giro.
      Dopo una bozza salvata il sid entra in S.mie (le giocate dell'autore non vanno all'archivio).
    Testi dello studente sempre da esc() o textContent; nulla sul dispositivo.
    ===================================================================== */
@@ -3872,12 +3924,13 @@ const Officina = (() => {
         <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`));
     }, { perche: 'Per salvare la bozza nell\'archivio serve un nickname', bottone: 'Comincia la stanza' }));
   }
-  /* apre una stanza nell'editor. o = { sid, v, ora (salvata alle, se viene dall'archivio), nota: { nota, rivedere },
+  /* apre una stanza nell'editor. o = { sid, v, ora (salvata alle, se viene dall'archivio), base (il salvato della riga
+     nell'archivio, se viene dall'azione autore: concorrenza ottimista), nota: { nota, rivedere },
      daSalvare (copia nuova, per la versione successiva: non è ancora nell'archivio, il primo giro la salva) }.
      La usano anche Le mie stanze e la versione successiva (blocco Autore). */
   function apri(stanza, o = {}) {
     return Testo.capitolo(stanza.cap).then(d => {
-      libro = d; st = stanza; sid = o.sid; ver = o.v || 1; sv = nuovoSalvataggio(o.ora || ''); nota = o.nota || null; rifiuto = null;
+      libro = d; st = stanza; sid = o.sid; ver = o.v || 1; sv = nuovoSalvataggio(o.ora || '', o.base); nota = o.nota || null; rifiuto = null;
       if (o.daSalvare) modificato(sv);
       dove = 'scheda'; memo = {}; arma = false; trascina = null;
       T.hit = []; T.hitN = -1; T.cerca = ''; T.sel = null; T.primo = null;
@@ -4355,16 +4408,44 @@ const Officina = (() => {
   }
 
   /* ---------- bozza sul server ---------- */
+  /* «Ho già un codice»: chi ne ha già uno lo scrive qui e la bozza si salva con quello. Si può: al primo salvataggio la
+     stanza non è ancora nell'archivio, quindi non è firmata con nessun codice. Le due parti stanno nella stessa finestra
+     (una nascosta): il pulsante #of-codice-ok resta nel documento e la guardia di prepara non scioglie l'attesa. */
   function mostraCodice(poi) {
     if (!codiceValido(S.codice)) S.codice = nuovoCodice();
     let fatto = false;
     const d = Modale.apri(`<h2>Il tuo codice personale</h2>
-      <p>La bozza si salva nell'archivio della scuola, firmata con questo codice. <b>Segnalo adesso</b> sul diario o sull'etichetta: serve per riprendere la stanza da qualsiasi dispositivo. Chi lo perde, perde la bozza.</p>
-      <div class="codice-grande of-codice" style="margin:16px 0 10px">${codiceLeggibile(S.codice)}</div>
-      <p class="nota">Non dirlo ai compagni: chi lo conosce può cambiare le tue stanze. Se ne hai già uno, torna al menu e scrivilo in «Ne ho già uno» prima di salvare.</p>
-      <div class="riga-btn"><button class="btn primo" id="of-codice-ok" data-autofocus>L'ho segnato: salva la bozza</button></div>`,
+      <div id="of-codice-nuovo">
+        <p>La bozza si salva nell'archivio della scuola, firmata con questo codice. <b>Segnalo adesso</b> sul diario o sull'etichetta: serve per riprendere la stanza da qualsiasi dispositivo. Chi lo perde, perde la bozza.</p>
+        <div class="codice-grande of-codice" style="margin:16px 0 10px">${codiceLeggibile(S.codice)}</div>
+        <p class="nota">Non dirlo ai compagni: chi lo conosce può cambiare le tue stanze. Se hai già un codice personale, usa quello: tutte le tue stanze restano insieme.</p>
+        <div class="riga-btn"><button class="btn" id="of-codice-mio">${ic('chiave')}Ho già un codice</button><button class="btn primo" id="of-codice-ok" data-autofocus>L'ho segnato: salva la bozza</button></div>
+      </div>
+      <div id="of-codice-vecchio" hidden>
+        <p>Scrivi il codice personale che hai già, come l'hai segnato: la bozza si salverà firmata con quello.</p>
+        <div class="campo" style="margin-top:10px"><input id="of-codice-campo" maxlength="13" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABC-DEF-GHJ" aria-label="Il codice personale che hai già">
+          <button class="btn primo" id="of-codice-usa">Usa questo codice e salva</button></div>
+        <div id="of-codice-esito" aria-live="polite"></div>
+        <div class="riga-btn"><button class="btn" id="of-codice-indietro">Indietro</button></div>
+      </div>`,
       { chiudibile: false, alChiudi: () => poi(fatto) });
+    const nuovo = d.querySelector('#of-codice-nuovo'), vecchio = d.querySelector('#of-codice-vecchio'), campo = d.querySelector('#of-codice-campo');
+    const esito = d.querySelector('#of-codice-esito');
+    const parte = mio => { nuovo.hidden = mio; vecchio.hidden = !mio; esito.innerHTML = ''; (mio ? campo : d.querySelector('#of-codice-ok')).focus(); };
     d.querySelector('#of-codice-ok').onclick = () => { fatto = true; codiceVisto = true; Modale.chiudi(); };
+    d.querySelector('#of-codice-mio').onclick = () => parte(true);
+    d.querySelector('#of-codice-indietro').onclick = () => parte(false);
+    const usa = () => {
+      const c = codiceValido(campo.value);
+      if (!c) { esito.innerHTML = '<p class="riquadro ambra" style="margin-top:12px">Questo codice non torna. Sono 9 fra lettere maiuscole e cifre, senza 0, 1, I, L e O: ricontrolla come l\'hai scritto.</p>'; return; }
+      if (c !== S.codice) S.mie = [];                 // le stanze di S.mie erano del codice appena creato (nessuna, di solito)
+      S.codice = c; S.ritrovato = true; salva(); Menu.aggiorna();
+      fatto = true; codiceVisto = true; Modale.chiudi();
+      avviso('Codice ripreso: la bozza si salva firmata con il tuo codice.', 4000);
+    };
+    d.querySelector('#of-codice-usa').onclick = usa;
+    campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); usa(); } });
+    campo.addEventListener('input', () => { campo.value = campo.value.toUpperCase().replace(/[^0-9A-Z-]/g, '').slice(0, 13); });
   }
   /* al primo salvataggio il codice va mostrato (e confermato); se c'è già un'altra finestra aperta si rimanda al giro dopo.
      Se la finestra del codice sparisce senza chiudersi (un'altra Modale.apri la sostituisce e alChiudi non parte),
@@ -4377,16 +4458,21 @@ const Officina = (() => {
     mostraCodice(fine);
     const guardia = setInterval(() => { if (!document.getElementById('of-codice-ok')) fine(codiceVisto); }, 500);
   });
-  function invio() {
+  /* tempo d'attesa 25 s: più dei 12 s che lo script può aspettare il proprio blocco con una classe intera al lavoro.
+     Un salvataggio senza risposta può arrivare lo stesso: base e firma (macchina del salvataggio) evitano che uno vecchio
+     sovrascriva uno nuovo. 'ripresa' = era un salvataggio di questa pagina: si riparte subito, con la base giusta. */
+  function invio(giri = 0) {
     const nick = pulisciNick(S.nick);
     if (nick.length < 3) { esitoSalvataggio(sv, null, null, '', 'nickname troppo corto'); indicatore(); return false; }
-    const par = paramBozza(st, sid, ver, S.codice, nick);
+    const par = paramBozza(st, sid, ver, S.codice, nick, sv.base), qui = sv;
     if (par.errore) { esitoSalvataggio(sv, null, null, '', 'pesante'); indicatore(); return false; }   // troppo pesante: non parte nulla
-    const g = iniziaSalvataggio(sv); indicatore();
-    return Rete.jsonp(par, 10000).catch(() => null).then(r => {
-      const fatto = esitoSalvataggio(sv, g, r, oraMinuti(new Date()), 'rete');
+    const g = iniziaSalvataggio(sv, String(cyrb53(par.dati))); indicatore();
+    return Rete.jsonp(par, 25000).catch(() => null).then(r => {
+      const fatto = esitoSalvataggio(qui, g, r, oraMinuti(new Date()), 'rete');
+      if (qui !== sv) return false;                  // nel frattempo si è aperta un'altra stanza
       if (fatto && S.mie.indexOf(sid) < 0) S.mie.push(sid);
       indicatore();
+      if (!fatto && sv.errore === 'ripresa' && giri < 2 && daSalvare(sv)) return invio(giri + 1);
       return fatto;
     });
   }
@@ -4412,7 +4498,7 @@ const Officina = (() => {
     el.className = 'of-salva ' + x.tipo;
     el.innerHTML = (x.tipo === 'oliva' ? ic('spunta') : '') + `<span>${esc(x.testo)}</span>`;
     dett.hidden = !x.dettaglio;
-    if (x.dettaglio) dett.innerHTML = `<span>${esc(x.dettaglio)}</span><button class="btn piccolo" id="of-riprova">Riprova adesso</button>`;
+    if (x.dettaglio) dett.innerHTML = `<span>${esc(x.dettaglio)}</span>${x.riprova === false ? '' : '<button class="btn piccolo" id="of-riprova">Riprova adesso</button>'}`;
   }
 
   /* ---------- «Riprendi una bozza»: le righe dell'azione autore per il codice scritto ---------- */
@@ -4459,7 +4545,7 @@ const Officina = (() => {
       const b = e.target.closest('[data-riga]'); if (!b || b.disabled) return;
       const r = righe[+b.dataset.riga], s = completaStanza(decodificaStanza(String(r.dati || '')));
       if (!s) return di('Questa bozza non si riesce a leggere: è rovinata. Avvisa il docente.', 'ambra');
-      const o = { sid: String(r.sid), v: +r.v || 1, ora: +r.salvato ? oraMinuti(new Date(+r.salvato)) : '',
+      const o = { sid: String(r.sid), v: +r.v || 1, ora: +r.salvato ? oraMinuti(new Date(+r.salvato)) : '', base: String(Number(r.salvato) || 0),
         nota: r.stato === 'rivedere' ? { nota: String(r.nota || ''), rivedere: String(r.rivedere || '') } : null };
       const quale = trovato;
       lascia(() => {
@@ -4586,13 +4672,25 @@ const Officina = (() => {
       else if (st && Rete.attiva) salvaBozza();      // lasciare la schermata salva la bozza (anche in coda a un salvataggio in volo)
     });
     addEventListener('resize', () => { if (schermoAttivo === 'officina') dimensionaVignetta($('#of-vig')); });
+    // pagina in secondo piano (altra app, tablet bloccato, scheda chiusa): si salva subito ciò che è da salvare.
+    // salvaBozza non manda mai due richieste insieme (volo): visibilitychange e pagehide di fila ne fanno partire una
+    document.addEventListener('visibilitychange', () => { if (document.hidden) salvaSubito(); });
+    addEventListener('pagehide', salvaSubito);
+    // chiudere o ricaricare con modifiche non salvate: il browser chiede conferma (dove lo fa; iPadOS spesso no)
+    addEventListener('beforeunload', e => { if (st && (sv.versione !== sv.salvata || sv.inVolo)) { e.preventDefault(); e.returnValue = ''; } });
   }
+  function salvaSubito() { if (st && Rete.attiva && daSalvare(sv)) salvaBozza(); }
   /* il server ha rifiutato l'invio: il motivo in ambra sul riquadro indicato (k 0-8) o sulla scheda (k < 0); null lo toglie */
   function segnala(x) { rifiuto = x && x.testo ? { riquadro: x.riquadro >= 0 && x.riquadro <= 8 ? x.riquadro : -1, testo: String(x.testo) } : null; if (st && $('#of-centro')) centro(); }
   /* la stanza è partita (inviata al docente): l'officina la chiude, niente più salvataggi della bozza */
   function chiudi() { st = null; sid = ''; nota = null; rifiuto = null; sv = nuovoSalvataggio(); if (schermoAttivo === 'officina') inizio(); }
-  return { avvia, apri, lascia, chiudi, segnala, salva: salvaBozza, registraAzione, get stanza() { return st; }, get sid() { return sid; }, get v() { return ver; },
-    get stato() { return sv.inVolo ? 'in corso' : salvataOra() ? 'salvata' : 'non salvata'; } };
+  /* l'invio ha avuto «cambiata»: anche la bozza smette di salvarsi da qui */
+  function cambiata() { bloccaSalvataggio(sv); indicatore(); if (st && dove === 'scheda' && $('#of-centro')) centro(); }
+  return { avvia, apri, lascia, chiudi, segnala, cambiata, salva: salvaBozza, registraAzione, get stanza() { return st; }, get sid() { return sid; }, get v() { return ver; },
+    get stato() { return sv.inVolo ? 'in corso' : salvataOra() ? 'salvata' : 'non salvata'; },
+    get base() { return sv.base; }, get bloccata() { return sv.bloccata; },
+    /* la stanza aperta è già nell'archivio (quindi firmata con il codice in uso)? */
+    get inArchivio() { return !!st && sv.base !== ''; } };
 })();
 
 /* =====================================================================
@@ -4618,6 +4716,7 @@ const Autore = (() => {
   }
   function statoInvio(st, o) {
     if (!Rete.attiva) return { attiva: false, nota: 'Modalità prova: senza l\'archivio della scuola la stanza non si invia.', ambra: true };
+    if (Officina.bloccata) return { attiva: false, nota: erroreBozza('cambiata'), ambra: true };
     const c = statoCollaudo(collaudo, st, o.sid, o.v);
     if (c === 'decaduto') return { attiva: false, nota: 'Hai cambiato la stanza dopo il collaudo: rifallo da capo, poi potrai inviarla.', ambra: true };
     if (c === 'non riuscito') return { attiva: false, nota: 'Il collaudo non vale: qualche riquadro l\'hai aperto con la soluzione. Sistemalo e rifai il collaudo.', ambra: true };
@@ -4681,10 +4780,10 @@ const Autore = (() => {
       if (v > 1) scelte[chiave(sid, v)] = { cambio, dato };
       // il collaudo deve essere ancora quello di questa stanza (la finestra non lascia cambiare nulla, ma si ricontrolla)
       if (!puoInviare(collaudo, st, sid, v)) return di('La stanza è cambiata dopo il collaudo: rifallo da capo prima di inviarla.', 'ambra');
-      const par = paramInvio(st, sid, v, S.codice, pulisciNick(S.nick), diff, collaudo.scia, codificaDeb({ inciampo, cambio, dato }));
+      const par = paramInvio(st, sid, v, S.codice, pulisciNick(S.nick), diff, collaudo.scia, codificaDeb({ inciampo, cambio, dato }), Officina.base);
       if (par.errore) return di(erroreInvio({ errore: par.errore }).testo, 'ambra');
       bottone.disabled = true; di('Invio la stanza…', 'lago');
-      Rete.jsonp(par, 20000).catch(() => null).then(r => {
+      Rete.jsonp(par, 25000).catch(() => null).then(r => {
         bottone.disabled = false;
         if (r && r.ok) {
           if (S.mie.indexOf(sid) < 0) S.mie.push(sid);
@@ -4697,6 +4796,7 @@ const Autore = (() => {
         }
         const x = erroreInvio(r);
         if (r && r.errore === 'controllo') Officina.segnala(x);
+        if (r && r.errore === 'cambiata') Officina.cambiata();
         if (!document.contains(esito)) return;
         di(x.testo + (x.riquadro >= 0 ? ` Il motivo resta segnato sul riquadro ${x.riquadro + 1}.` : ''), 'ambra');
       });
@@ -4822,7 +4922,7 @@ const Mie = (() => {
     if (!s) return avviso('Questa stanza non si riesce a leggere: è rovinata. Avvisa il docente.', 5000);
     const nuovaRev = r.superata && s.rev !== CAPITOLI[s.cap].rev;
     if (nuovaRev) s.rev = CAPITOLI[s.cap].rev;           // si ricontrolla sulla revisione attuale del capitolo
-    const o = { sid: r.sid, v: r.v, ora: r.salvato ? oraMinuti(new Date(r.salvato)) : '', daSalvare: nuovaRev,
+    const o = { sid: r.sid, v: r.v, ora: r.salvato ? oraMinuti(new Date(r.salvato)) : '', base: String(r.salvato || 0), daSalvare: nuovaRev,
       nota: r.nota ? { nota: r.nota, rivedere: r.rivedere } : null };
     Officina.lascia(() => Bacheca.conFirma(() => {
       Officina.apri(s, o).then(() => avviso(r.nota ? 'I riquadri da rivedere sono segnati nella striscia.' : 'Stanza aperta: continua da dove eri rimasto.'))
@@ -4839,7 +4939,6 @@ const Mie = (() => {
 
   /* ---------- Dati ---------- */
   const barra = (n, max, tono) => `<span class="barra${tono ? ' ' + tono : ''}" aria-hidden="true"><span style="width:${max ? Math.round(n / max * 100) : 0}%"></span></span>`;
-  const elencoRiq = a => a.map(k => k + 1).join(' e ');
   function datiVista(r) {
     const d = datiStanza(r), R = d.riquadri, max = f => Math.max(1, ...R.map(f));
     const mA = max(x => x.abbandoni), mE = max(x => x.errori), mS = max(x => x.spinte + x.soluzioni), mR = max(x => x.ripensato), mV = max(x => x.riuscito);
@@ -4852,7 +4951,7 @@ const Mie = (() => {
     const P = d.pareri, mP = Math.max(1, P.f, P.g, P.d), mB = Math.max(1, ...d.sblocchi.map(x => x.n));
     const previsione = d.previsto < 0 ? 'Per questa versione non c\'è una previsione dell\'inciampo.'
       : !d.inciampo.length ? `Avevi previsto il riquadro ${d.previsto + 1}; finora nessun riquadro ha fermato i compagni.`
-      : `Avevi previsto il riquadro ${d.previsto + 1}. ${d.inciampo.length === 1 ? 'Il riquadro' : 'I riquadri'} con più abbandoni ed errori: ${elencoRiq(d.inciampo)}.`;
+      : `Avevi previsto il riquadro ${d.previsto + 1}. ${d.inciampo.length === 1 ? 'Il riquadro' : 'I riquadri'} con più abbandoni ed errori: ${elencoRiquadri(d.inciampo)}.`;
     corpo().innerHTML = `<div class="dati">
       <div class="dati-testa"><div><p class="nota">Capitolo ${romano(r.cap)} · versione ${r.v}${r.diff ? ' · difficoltà dichiarata: ' + esc(r.diff) : ''}</p>
         <h2 id="mie-t-dati" tabindex="-1">Dati di «${esc(r.titolo || 'stanza senza titolo')}»</h2></div>
@@ -4871,8 +4970,8 @@ const Mie = (() => {
       </section>
       <div class="dati-due">
         <section class="filetto pannello" aria-labelledby="mie-t-prev"><h3 id="mie-t-prev">Previsione e realtà</h3>
-          <p class="riquadro ${d.centrata ? 'oliva' : 'lago'}" style="margin-top:8px">${previsione}${d.previsto >= 0 && d.inciampo.length ? (d.centrata ? ' <b>Previsione centrata.</b>' : ' <b>Previsione da rivedere.</b>') : ''}</p>
-          <p style="margin-top:10px">Riquadro più riuscito: <b>${d.piuRiusciti.length ? elencoRiq(d.piuRiusciti) : 'non ancora votato'}</b>.</p></section>
+          <p class="riquadro ${d.centrata ? 'oliva' : 'lago'}" style="margin-top:8px">${previsione}${d.previsto >= 0 && d.inciampo.length ? (d.centrata ? ' <b>Previsione centrata.</b>' : d.inciampo.indexOf(d.previsto) >= 0 ? ' Il riquadro che avevi previsto è fra quelli a pari merito.' : ' <b>Previsione da rivedere.</b>') : ''}</p>
+          <p style="margin-top:10px">Riquadro più riuscito: <b>${d.piuRiusciti.length ? elencoRiquadri(d.piuRiusciti) : 'non ancora votato'}</b>.</p></section>
         <section class="filetto pannello" aria-labelledby="mie-t-pareri"><h3 id="mie-t-pareri">Pareri</h3>
           <p class="nota">Rispetto alla difficoltà dichiarata${r.diff ? ' (' + esc(r.diff) + ')' : ''}, la stanza è stata…</p>
           <ul class="dati-righe">${PARERI.map(([, t, l]) => `<li><span>${esc(t)}</span><b>${P[l]}</b>${barra(P[l], mP)}</li>`).join('')}</ul></section>
