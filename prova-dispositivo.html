@@ -116,6 +116,8 @@ td.frase{font-size:17px;}
 <script>
 'use strict';
 /* =====================================================================
+   Compatibilità: si punta a iPadOS 13 (niente replaceChildren, replaceAll, Object.fromEntries). Ogni controllo gira in try/catch:
+   se un'API manca, la riga diventa ambra e la pagina resta viva.
    Ogni controllo è un oggetto { nome, dom: [domini coinvolti], run() -> { stato, frase, det } }
    stato: 'ok' (verde oliva) · 'no' (ambra, da sistemare) · 'info' (azzurro, solo informativo) · 'attesa' (azzurro, serve un tocco) · 'corso' (azzurro, in attesa del risultato)
    Solo letture verso lo script: azione di base e action=stanze. Mai bozza/invia/entra/passo/uscita/voto/coda/modera.
@@ -136,6 +138,8 @@ const ICONE = {
 };
 const ETICHETTE = { ok: 'A posto', no: 'Da sistemare', info: 'Informazione', attesa: 'Da provare', corso: 'In corso' };
 
+/* sostituisce il contenuto di un elemento (replaceChildren richiede iPadOS 14: qui si resta compatibili con iPadOS 13) */
+function sostituisci(el, nodi) { el.innerHTML = ''; nodi.forEach(n => el.appendChild(n)); }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 /* una promessa che dopo ms si arrende con { scaduto: true } */
 const entro = (p, ms) => Promise.race([p, pausa(ms).then(() => ({ scaduto: true }))]);
@@ -165,7 +169,8 @@ function leggiIndirizzo() {
     try {
       const ctl = typeof AbortController === 'function' ? new AbortController() : null;
       const tm = setTimeout(() => ctl && ctl.abort(), 10000);
-      const r = await fetch('index.html', { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+      const pagina = (IN_LOCALE && PARAMETRI.get('indice')) || 'index.html';   // ?indice= solo in locale: simula un index.html illeggibile
+      const r = await fetch(pagina, { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
       clearTimeout(tm);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const t = await r.text();
@@ -235,9 +240,16 @@ const CONTROLLI = [
       return { stato: 'no', frase: 'L\'immagine della cartella manzoni/ non si carica.', dom: [D_SITO] };
   } },
 
+  { nome: 'Lettura dell\'indirizzo dell\'archivio (index.html)', dom: [D_SITO], async run() {
+      const a = await leggiIndirizzo();
+      if (!a.letto) return { stato: 'no', frase: 'Non riesco a leggere index.html, dove l\'app tiene l\'indirizzo dell\'archivio' + (a.prova ? ' (qui si usa l\'indirizzo di prova ?script=)' : ': senza, la pagina non sa dove cercarlo') + '.', det: a.errore, dom: [D_SITO] };
+      return a.url ? { stato: 'ok', frase: 'index.html si legge e contiene l\'indirizzo dell\'archivio.' + (a.prova ? ' Qui si usa l\'indirizzo di prova ?script=.' : '') }
+                   : { stato: 'no', frase: 'index.html si legge, ma CONFIG.URL_SCRIPT è vuoto: l\'app lavora solo in locale.', dom: [] };
+  } },
+
   { nome: 'Archivio condiviso: risposta di base', dom: [D_SCRIPT, D_SCRIPT2], async run() {
       const a = await leggiIndirizzo();
-      if (!a.url) return { stato: 'no', frase: 'Non trovo l\'indirizzo dell\'archivio (CONFIG.URL_SCRIPT è vuoto o non leggibile): senza, l\'app lavora solo in locale.', dom: [] };
+      if (!a.url) return { stato: 'no', frase: 'Indirizzo dell\'archivio non disponibile: vedi la riga «Lettura dell\'indirizzo» qui sopra.', dom: [] };
       try {
         const d = await jsonp(a.url, {});
         if (d && d.servizio === SERVIZIO) return { stato: 'ok', frase: 'L\'archivio risponde e si presenta con il nome giusto: le stanze si possono salvare e leggere.', det: a.prova ? 'indirizzo di prova (locale)' : 'script.google.com' };
@@ -249,7 +261,7 @@ const CONTROLLI = [
 
   { nome: 'Archivio condiviso: elenco delle stanze', dom: [D_SCRIPT, D_SCRIPT2], async run() {
       const a = await leggiIndirizzo();
-      if (!a.url) return { stato: 'no', frase: 'Senza indirizzo dell\'archivio non posso provare l\'elenco.', dom: [] };
+      if (!a.url) return { stato: 'no', frase: 'Indirizzo dell\'archivio non disponibile: vedi la riga «Lettura dell\'indirizzo» qui sopra.', dom: [] };
       try {
         const d = await jsonp(a.url, { action: 'stanze' });
         if (d && d.ok && Array.isArray(d.stanze)) return { stato: 'ok', frase: 'L\'elenco delle stanze (la bacheca) arriva.', det: d.stanze.length + ' stanze approvate' };
@@ -261,7 +273,7 @@ const CONTROLLI = [
 
   { nome: 'Archivio condiviso: richiesta lunga', dom: [D_SCRIPT, D_SCRIPT2], async run() {
       const a = await leggiIndirizzo();
-      if (!a.url) return { stato: 'no', frase: 'Senza indirizzo dell\'archivio non posso provare la richiesta lunga.', dom: [] };
+      if (!a.url) return { stato: 'no', frase: 'Indirizzo dell\'archivio non disponibile: vedi la riga «Lettura dell\'indirizzo» qui sopra.', dom: [] };
       // azione di base (sola lettura) con un parametro riempitivo: la parte di richiesta dopo l'indirizzo arriva a circa 10.500 caratteri,
       // come l'invio di una stanza al massimo (LIMITI.richiesta = 10.500 in promessisposi.gs: sopra, lo script risponde «pesante»;
       // il riempitivo tiene conto di callback e t, che jsonp aggiunge, per restare appena sotto il tetto)
@@ -316,7 +328,7 @@ const CONTROLLI = [
   } },
 
   { nome: 'Memoria del dispositivo', dom: [], run() {
-      return { stato: 'ok', frase: 'Questa pagina non usa alcuna memoria del dispositivo (niente cookie, localStorage, sessionStorage, IndexedDB): non lascia nulla sull\'iPad.' };
+      return { stato: 'ok', frase: 'La pagina non usa la memoria del dispositivo (nessun cookie, localStorage, sessionStorage o IndexedDB): non lascia nulla sull\'iPad.' };
   } }
 ];
 
@@ -337,17 +349,16 @@ function mostra(r, ris) {
   b.className = 'badge ' + (ris.stato === 'ok' ? 'ok' : ris.stato === 'no' ? 'no' : '');
   b.innerHTML = ICONE[ris.stato];
   b.appendChild(document.createTextNode(ETICHETTE[ris.stato]));
-  r.e.replaceChildren(b);
+  sostituisci(r.e, [b]);
   const p = document.createElement('span');
   p.textContent = ris.frase;
-  r.f.replaceChildren(p);
+  sostituisci(r.f, [p]);
   if (ris.det) { const d = document.createElement('span'); d.className = 'det'; d.textContent = ris.det; r.f.appendChild(d); }
   if (ris.stato === 'no' && r.dom.length) { const d = document.createElement('span'); d.className = 'dom'; d.textContent = 'Da sbloccare: ' + r.dom.join(', '); r.f.appendChild(d); }
-  if (ris.suono) {
-    const bt = document.createElement('button');
-    bt.type = 'button'; bt.className = 'btn'; bt.id = 'prova-suono'; bt.textContent = 'Prova il suono';
-    bt.addEventListener('click', provaSuono);
-    r.f.appendChild(bt);
+  if (ris.suono === true || ris.suono === 'domanda') {
+    const mk = (t, f) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.textContent = t; bt.addEventListener('click', f); r.f.appendChild(bt); return bt; };
+    if (ris.suono === true) mk('Prova il suono', provaSuono).id = 'prova-suono';
+    else { mk('Ho sentito il suono', () => esitoFinale(true)).id = 'sentito'; mk('Non sento nulla', () => esitoFinale(false)).id = 'muto'; }
   }
   aggiorna();
 }
@@ -362,7 +373,7 @@ function aggiorna() {
   } else if (corso > 0) {
     html = ICONE.attesa + '<div>Controlli in corso...<small>Aspetta qualche secondo.</small></div>';
   } else if (attese > 0) {
-    html = ICONE.attesa + '<div>Quasi finito<small>Manca solo la prova del suono: tocca il pulsante nella riga «Suono».</small></div>';
+    html = ICONE.attesa + '<div>Quasi finito<small>Manca solo la prova del suono: usa i pulsanti nella riga «Suono».</small></div>';
   } else {
     cls = 'ok'; html = ICONE.ok + '<div>Tutto pronto<small>Il filtro lascia passare tutto ciò che serve all\'app.</small></div>';
   }
@@ -381,7 +392,7 @@ function disegnaDomini(coinvolti) {
     [D_FONT, 'caratteri (elenco)'],
     [D_FONT2, 'caratteri (file)']
   ];
-  ul.replaceChildren(...elenco.map(([d, perche]) => {
+  sostituisci(ul, elenco.map(([d, perche]) => {
     const li = document.createElement('li');
     if (coinvolti.has(d)) li.className = 'da-sbloccare';
     const b = document.createElement('b'); b.textContent = d;
@@ -391,32 +402,37 @@ function disegnaDomini(coinvolti) {
 }
 
 /* ---------- suono: un breve bip con Web Audio, solo dopo il tocco del pulsante (iOS lo richiede) ---------- */
+function esitoFinale(ok) {
+  const riga = righe.find(r => r.c.nome.indexOf('Suono') === 0);
+  esitoSuono = ok
+    ? { stato: 'ok', frase: 'Hai sentito il suono: l\'audio funziona.' }
+    : { stato: 'no', frase: 'Controlla il volume e l\'interruttore del silenzioso; se è tutto acceso, il trailer avrà solo i sottotitoli.', dom: [] };
+  mostra(riga, esitoSuono);
+}
 function provaSuono() {
   const riga = righe.find(r => r.c.nome.indexOf('Suono') === 0);
+  const guasto = m => { esitoSuono = { stato: 'no', frase: m, dom: [], suono: true }; mostra(riga, esitoSuono); };
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) { esitoSuono = { stato: 'no', frase: 'Il browser non ha Web Audio: l\'app resterebbe muta.', dom: [] }; mostra(riga, esitoSuono); return; }
+    if (!AC) { guasto('Il browser non ha Web Audio: l\'app resterebbe muta.'); return; }
     const ctx = new AC();
-    if (ctx.resume) ctx.resume();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = 660;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.4);
-    o.onended = () => { try { ctx.close(); } catch (e) {} };
-    setTimeout(() => {
-      const ok = ctx.state === 'running' || ctx.state === 'closed';
-      esitoSuono = ok
-        ? { stato: 'ok', frase: 'Il bip è partito. Se lo hai sentito, il suono funziona; se no, controlla volume e interruttore del silenzioso.', suono: true }
-        : { stato: 'no', frase: 'Il browser non ha lasciato partire il suono (stato: ' + ctx.state + '). Riprova a toccare il pulsante.', dom: [], suono: true };
+    const parti = () => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 660;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.4);
+      o.onended = () => { try { ctx.close(); } catch (e) {} };
+      esitoSuono = { stato: 'attesa', frase: 'Il bip è partito. L\'hai sentito?', suono: 'domanda' };
       mostra(riga, esitoSuono);
-    }, 150);
-  } catch (e) {
-    esitoSuono = { stato: 'no', frase: 'Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.', dom: [], suono: true };
-    mostra(riga, esitoSuono);
-  }
+    };
+    // resume() dentro il gesto dell'utente: il bip parte solo se il contesto è davvero in funzione
+    const p = ctx.resume ? ctx.resume() : null;
+    if (p && p.then) p.then(() => { if (ctx.state === 'running') parti(); else guasto('Il browser non ha lasciato partire il suono (stato: ' + ctx.state + '). Riprova a toccare il pulsante.'); }, e => guasto('Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.'));
+    else parti();
+  } catch (e) { guasto('Il suono non parte: ' + (e && e.message || 'errore sconosciuto') + '.'); }
 }
 
 /* ---------- avvio: i controlli girano in parallelo, ognuno aggiorna la sua riga ---------- */
@@ -424,7 +440,7 @@ disegnaDomini(new Set());
 aggiorna();
 righe.forEach(r => {
   mostra(r, { stato: 'corso', frase: 'Controllo in corso...' });
-  Promise.resolve().then(() => r.c.run()).then(ris => mostra(r, ris), e => mostra(r, { stato: 'no', frase: 'Il controllo si è interrotto: ' + (e && e.message || e), dom: [] }));
+  Promise.resolve().then(() => r.c.run()).then(ris => mostra(r, ris)).catch(e => mostra(r, { stato: 'no', frase: 'Il controllo si è interrotto: ' + (e && e.message || e), dom: [] }));
 });
 </script>
 </body>

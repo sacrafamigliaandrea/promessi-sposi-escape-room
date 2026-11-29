@@ -1,4 +1,4 @@
-# Sul sito vanno index.html, vignette/ e testo/. Tutto il resto resta fuori dal deploy.
+# Sul sito vanno index.html, prova-dispositivo.html, vignette/, testo/, manzoni/, repertorio/ e audio/. Tutto il resto resta fuori dal deploy.
 /*.png
 /*.jpeg
 /*.jpg
