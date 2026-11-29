@@ -760,6 +760,8 @@ segnarlo. Si salva lasciando un riquadro e ogni `CONFIG.BOZZA_OGNI_SECONDI = 60`
 L'indicatore dice «salvata alle 10:42» solo dopo la risposta `ok`; se la risposta non arriva entro 10 secondi:
 «non salvata» in ambra e nuovo tentativo al giro successivo. «Le mie stanze» riapre una bozza dal codice.
 Peso calcolato prima dell'invio: oltre `LIMITI.dati` l'officina lo dice e non manda nulla.
+Tutti i campi di testo dell'officina sono su una riga: un «a capo» incollato diventa uno spazio prima del
+salvataggio (le regole rifiutano i caratteri di controllo, `\n` e `\t` compresi).
 Risposte d'errore di `bozza` da tradurre per lo studente, in ambra: `in-attesa` («La stanza aspetta il docente: non
 si può modificare finché non la approva o te la rimanda»), `approvata` («È già in bacheca: per cambiarla crea la
 versione successiva»), `nascosta`, `versione`, `altro-autore`, `troppe`, `pesante`, `codice`.
