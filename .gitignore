@@ -1,5 +1,7 @@
 # Tavole originali (9-14 MB l'una): restano sul Mac. Nel sito vanno le vignette ritagliate in vignette/.
 /*.png
+/*.jpeg
+/*.jpg
 
 # Video riassuntivo: è di un editore e contiene pubblicità, non va né nel repository né nel sito.
 *.mp4

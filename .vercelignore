@@ -1,5 +1,7 @@
 # Sul sito vanno index.html, vignette/ e testo/. Tutto il resto resta fuori dal deploy.
 /*.png
+/*.jpeg
+/*.jpg
 *.mp4
 *.gs
 strumenti
