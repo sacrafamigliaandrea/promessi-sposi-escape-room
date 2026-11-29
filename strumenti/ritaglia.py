@@ -4,6 +4,7 @@
 Uso:
     python3 strumenti/ritaglia.py            # tutte le tavole N.png / N.jpeg / N.jpg nella radice
     python3 strumenti/ritaglia.py 27 28 29   # solo i capitoli indicati
+    python3 strumenti/ritaglia.py --repertorio   # le 8 tavole del repertorio (personaggi, ambienti, scenari)
 
 QUANDO ARRIVANO NUOVE TAVOLE: copiarle nella radice del progetto come N.png (o N.jpeg / N.jpg),
 lanciare `python3 strumenti/ritaglia.py N` e poi `python3 strumenti/prova-ritaglio.py`.
@@ -18,6 +19,7 @@ risoluzione minore (es. 30.jpeg, 1152 px) sono gestite scalando le soglie con la
 Ogni ritaglio va dal filetto interno della cornice (+4 px) al bordo inferiore della targhetta
 (+4 px). Uscita: vignette/NN/K.webp (K = 1..9 in ordine di lettura, qualita' 82, dimensione nativa),
 vignette/NN/t.webp (tavola intera a 960 px) e vignette/dimensioni.json con le dimensioni di ogni vignetta.
+Repertorio: stesso procedimento, uscita in repertorio/<nome-tavola>/ e repertorio/dimensioni.json.
 """
 import json, os, sys
 import numpy as np
@@ -25,6 +27,9 @@ from PIL import Image
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 USCITA = os.path.join(RADICE, "vignette")
+USCITA_REP = os.path.join(RADICE, "repertorio")
+REPERTORIO = ["personaggi_principali", "personaggi_secondari", "altri_personaggi",
+              "ambienti1", "ambienti2", "ambienti3", "scenari1", "scenari2"]
 LARG_RIF = 2388      # larghezza di riferimento delle tavole 1-26: le soglie in px si scalano da qui
 MARGINE = 4          # px di filetto da includere
 SOGLIA_SCURO = 120   # grigio sotto cui un pixel e' filetto
@@ -158,28 +163,52 @@ def trova_griglia(scuro, s):
         return None, f"larghezze delle cornici discordanti ({min(larg)}-{max(larg)})"
     top.sort(key=lambda c: (round(c[0] / (40 * s)), c[1]))
     H = scuro.shape[0]
+    bordo_tavola = [corsa_1d(scuro[y])[0] >= 0.5 * scuro.shape[1] for y in range(H)]
     celle, offset = [], []
     for r in range(3):
         riga = top[r * 3:r * 3 + 3]
         y0 = int(np.median([c[0] for c in riga]))
+        if r:
+            y0_prec = celle[-1][2]
         if r < 2:
-            limite = int(np.median([c[0] for c in top[(r + 1) * 3:(r + 1) * 3 + 3]]) - 16 * s)
+            prossimo = int(np.median([c[0] for c in top[(r + 1) * 3:(r + 1) * 3 + 3]]))
         else:
-            limite = min(H - 1, y0 + max(offset) + round(4 * s))   # la stessa altezza delle righe sopra
-        basi = []
-        for (_, x0, x1) in riga:
-            ys = [y for y in range(y0 + round(300 * s), limite + 1)
-                  if scuro[y, x0:x1 + 1].sum() >= 200 * s]
-            if not ys:
-                return None, f"riga {r+1}: bordo inferiore della targhetta non trovato"
-            basi.append(raggruppa(ys, 2)[-1][-1])
-        yb = int(np.median(basi))
-        if max(basi) - min(basi) > 3 * s + 1:
-            return None, f"riga {r+1}: bordi inferiori discordanti {basi}"
+            prossimo = y0 + (y0 - y0_prec)   # ultima riga: stesso passo delle righe sopra
+        def fondo(x0, x1, da, a_, corsa_min=0):
+            """Ultimo filetto orizzontale (gruppo di righe scure) fra le righe da e a_. Si ignorano le
+            righe che attraversano tutta la cornice (filetto esterno o superiore della cornice successiva)
+            o la tavola (bordo), con 3 px di sfumatura attorno."""
+            fine = min(H - 1, a_ + round(4 * s))
+            ys = [y for y in range(da, fine + 1) if scuro[y, x0:x1 + 1].sum() >= 200 * s
+                  and corsa_1d(scuro[y, x0:x1 + 1])[0] >= corsa_min]
+            larga = [y for y in ys if scuro[y, x0:x1 + 1].sum() >= 0.95 * (x1 - x0) or bordo_tavola[y]]
+            ys = [y for y in ys if y <= a_ and not any(abs(y - q) <= 3 * s + 1 for q in larga)]
+            return raggruppa(ys, 2)[-1][-1] if ys else None
+
+        # Righe 1-2: fino al filetto superiore della riga successiva. Ultima riga: fino a poco prima
+        # delle decorazioni in fondo alla tavola; se una targhetta non arriva dove arrivano le altre
+        # (didascalia su due righe, piu' alta) la ricerca si estende (al massimo 22 px oltre le altre, con una corsa lunga almeno il 45% della cornice).
+        cap = prossimo - 1 if r < 2 else prossimo - round(16 * s)
+        da = y0 + round(300 * s)
+        basi = [fondo(x0, x1, da, cap) for (_, x0, x1) in riga]
+        if None in basi:
+            return None, f"riga {r+1}: bordo inferiore della targhetta non trovato"
+        if r == 2 and max(basi) - min(basi) > 12 * s:
+            for i, (_, x0, x1) in enumerate(riga):
+                if basi[i] < max(basi) - 12 * s:
+                    ext = fondo(x0, x1, basi[i] + 1, min(prossimo - 1, max(basi) + round(22 * s)),
+                                corsa_min=0.45 * (x1 - x0))
+                    if ext is not None:
+                        basi[i] = ext
+        # le targhette con didascalia su due righe sono piu' alte: il ritaglio di tutta la riga arriva
+        # al bordo della piu' bassa, cosi' le vignette di una riga hanno la stessa altezza
+        yb = max(basi)
+        if yb - min(basi) > 40 * s:
+            return None, f"riga {r+1}: bordi inferiori delle targhette troppo diversi {basi}"
         offset.append(yb - y0)
         for (_, x0, x1) in riga:
             celle.append((x0, x1, y0, yb))
-    if max(offset) - min(offset) > 0.015 * max(offset) + 2:
+    if max(offset) - min(offset) > 0.08 * max(offset):
         return None, f"altezze delle righe discordanti {offset}"
     w, h = celle[0][1] - celle[0][0], offset[0]
     if not (0.25 <= w / (s * LARG_RIF) <= 0.31 and 0.6 <= h / w <= 0.75):
@@ -187,16 +216,19 @@ def trova_griglia(scuro, s):
     return celle, None
 
 
-def ritaglia(n, percorso):
+def ritaglia(n, percorso, base=None):
+    """n: numero capitolo (int) o nome tavola del repertorio (str); base: cartella di uscita."""
+    base = base or USCITA
+    etich = f"{n:02d}" if isinstance(n, int) else n
     im = Image.open(percorso).convert("RGB")
     s = im.size[0] / LARG_RIF
     scuro = np.asarray(im.convert("L")) < (SOGLIA_SCURO if s >= 0.8 else SOGLIA_SCURO_BR)
     cornici, err = trova_griglia(scuro, s)
     if err:
-        print(f"Tavola {n:02d}: SALTATA - {err}")
+        print(f"Tavola {etich}: SALTATA - {err}")
         return None
     m = round(MARGINE * s)
-    cartella = os.path.join(USCITA, f"{n:02d}")
+    cartella = os.path.join(base, etich)
     os.makedirs(cartella, exist_ok=True)
     dims = []
     for k, (x0, x1, y0, yt) in enumerate(cornici, 1):
@@ -206,14 +238,28 @@ def ritaglia(n, percorso):
     w, h = im.size
     t = im.resize((LARG_T, round(h * LARG_T / w)), Image.LANCZOS)
     t.save(os.path.join(cartella, "t.webp"), "WEBP", quality=QUALITA_T, method=6)
-    print(f"Tavola {n:02d}: 9 vignette ({dims[0][0]}x{dims[0][1]} circa)")
+    print(f"Tavola {etich}: 9 vignette ({dims[0][0]}x{dims[0][1]} circa)")
     return dims
 
 
 def main():
-    tavole = trova_tavole(sys.argv[1:])
-    os.makedirs(USCITA, exist_ok=True)
-    p_dim = os.path.join(USCITA, "dimensioni.json")
+    arg = sys.argv[1:]
+    if arg == ["--repertorio"]:
+        base, chiave = USCITA_REP, str
+        tavole = {}
+        for nome in REPERTORIO:
+            for est in ("png", "jpeg", "jpg"):
+                p = os.path.join(RADICE, f"{nome}.{est}")
+                if os.path.exists(p):
+                    tavole[nome] = p
+                    break
+            else:
+                sys.exit(f"Tavola del repertorio non trovata nella radice: {nome}")
+    else:
+        base, chiave = USCITA, lambda n: f"{n:02d}"
+        tavole = trova_tavole(arg)
+    os.makedirs(base, exist_ok=True)
+    p_dim = os.path.join(base, "dimensioni.json")
     try:
         with open(p_dim) as f:
             tutte = json.load(f)
@@ -221,11 +267,11 @@ def main():
         tutte = {}
     saltate = 0
     for n, p in tavole.items():
-        d = ritaglia(n, p)
+        d = ritaglia(n, p, base)
         if d is None:
             saltate += 1
         else:
-            tutte[f"{n:02d}"] = d
+            tutte[chiave(n)] = d
     with open(p_dim, "w") as f:
         json.dump(dict(sorted(tutte.items())), f, separators=(",", ":"))
     if saltate:
