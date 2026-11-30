@@ -26,7 +26,7 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 2. **Aprire `prova-dispositivo.html` nel SPIN Safe Browser su un iPad della scuola** e controllare che tutte le
    righe siano verdi (indirizzo: <https://promessi-sposi-escape-room.vercel.app/prova-dispositivo.html>).
    Vedi «iPad e SPIN Safe Browser».
-3. **Generare `audio/trailer.mp3`** con Azure Speech Studio seguendo [`docs/trailer-copione.md`](docs/trailer-copione.md).
+3. **Voce del trailer:** c'è già, generata con Chatterbox (open source, licenza MIT). Per cambiarla basta sostituire `audio/trailer.mp3` con un file dallo stesso nome, per esempio una voce Azure seguendo [`docs/trailer-copione.md`](docs/trailer-copione.md).
    Finché manca, il trailer va con i soli sottotitoli.
 4. Facoltativo: **rigenerare la tavola `personaggi_secondari`** (la didascalia «I BRAVI (il Griso e Nibbio)» è
    sbagliata: il Nibbio è il bravo dell'Innominato, non di don Rodrigo) e la vignetta 8 di `Alessandro_Manzoni`
@@ -46,7 +46,7 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 | `repertorio/<tavola>/K.webp` | Le carte: personaggi (3 tavole), luoghi (3), scenari senza figure (2). |
 | `manzoni/K.webp` | La tavola «Alessandro Manzoni — La vita e le opere», 9 vignette. |
 | `testo/NN.js` | Il capitolo NN (00 = Introduzione) diviso in capoversi, edizione 1840. |
-| `audio/trailer.mp3` | Voce del trailer d'apertura (da generare, vedi sopra). `audio/LEGGIMI.txt` dice che cosa ci va. |
+| `audio/trailer.mp3` | Voce del trailer d'apertura (Chatterbox, voce predefinita in italiano, 77 s). `audio/LEGGIMI.txt` dice come è stata fatta. |
 | `prova-dispositivo.html` | Pagina di controllo per SPIN Safe Browser. Va online. |
 | `guida-docenti.html` | Guida per i docenti di Lettere: metodologie, scopi, costruzione delle stanze, competenze sul testo, percorso in classe, valutazione. Va online, collegata dalla schermata iniziale. |
 | `promessisposi.gs` | Apps Script dell'archivio (Foglio Google). Non va online. |
@@ -546,8 +546,7 @@ dal repository le tavole originali e il video.
   «Da fare per Andrea».
 - Scritture sullo script vero (bozza, invio, approvazione, giocata, mail di avviso): provate solo sul foglio
   finto, per non sporcare il Foglio di Andrea. La prima prova reale si fa con lo script reincollato.
-- La voce del trailer: `audio/trailer.mp3` non esiste ancora, quindi la scala dei tempi sulla durata vera è
-  provata solo nella prova automatica.
+- La voce del trailer è stata generata e pubblicata dopo la verifica nel browser: la sincronizzazione sulla durata vera (77 s) è provata solo con file di prova, non ascoltata in aula.
 - La musica del trailer: provata nella logica (tempi, volume sotto la voce), non all'ascolto.
 - Il giudizio di una classe: soglie (18 indizi, fasce di difficoltà, raggio degli indizi) tarate per calcolo, non
   ancora con gli studenti.
