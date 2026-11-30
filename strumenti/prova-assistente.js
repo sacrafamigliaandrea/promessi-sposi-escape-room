@@ -1,6 +1,7 @@
 // PROMESSI SPOSI ESCAPE ROOM — prova della «Guida passo passo» dell'officina (blocchi ASSISTENTE e ASSISTENTE-POSIZIONE di index.html).
 // Uso:  node strumenti/prova-assistente.js
-// Controlla: i passi (campi, lunghezze, lati, niente emoji, ogni selettore presente nel markup o creato dal codice dell'officina,
+// Controlla: i passi (campi, lunghezze, lati, niente emoji, ogni selettore presente come attributo id/class nel markup o
+// scritto dal codice dell'officina con id="…" (anche dentro una stringa, id=\"…\") o dagli aiutanti campo()/cartaScelta(),
 // ogni «prepara» definito in Assistente), il calcolo della posizione (lato scelto quando c'è spazio, etichetta sempre dentro
 // la finestra a 12 px dai bordi, freccia dal bordo dell'etichetta al bordo del bersaglio) su 1920×1080, 1024×768, 768×1024.
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -23,20 +24,25 @@ t('fra 12 e 16 passi', PASSI.length >= 12 && PASSI.length <= 16, PASSI.length);
 const LATI = ['auto', 'sopra', 'sotto', 'sinistra', 'destra'];
 const ids = PASSI.map(p => p.id);
 t('id unici', new Set(ids).size === ids.length, ids);
+// gli id dei campi della scheda li scrivono due aiutanti dell'officina: si controlla che scrivano davvero id="${id}"
+t('gli aiutanti campo() e cartaScelta() scrivono id="${id}"', /const campo = \(id,[\s\S]{0,300}?<input id="\$\{id\}"/.test(HTML) && /const cartaScelta = \(c, vuoto, id, scegli\)[\s\S]{0,400}?id="\$\{id\}"/.test(HTML));
+const daAiutante = nome => new RegExp("\\bcampo\\('" + nome + "',").test(HTML) || new RegExp("\\bcartaScelta\\([^;\\n]*?, '" + nome + "', '").test(HTML);
 PASSI.forEach((p, i) => {
   const n = 'passo ' + (i + 1) + ' (' + p.id + ')';
   t(n + ': campi', typeof p.id === 'string' && typeof p.bersaglio === 'string' && typeof p.titolo === 'string' && typeof p.testo === 'string');
   t(n + ': titolo al massimo 40 caratteri', p.titolo.length > 0 && p.titolo.length <= 40, p.titolo.length);
   t(n + ': testo al massimo 220 caratteri', p.testo.length > 20 && p.testo.length <= 220, p.testo.length);
   t(n + ': lato noto', LATI.includes(p.lato), p.lato);
-  // ogni parte del selettore (#id o .classe) esiste: nel markup (id="…", class="… …") o nel codice che lo crea ('…')
+  // ogni parte del selettore (#id o .classe) esiste davvero come attributo: id="…" (o id=\"…\" dentro una stringa),
+  // class="… …"; per gli id scritti dagli aiutanti dell'officina, il nome passato come id a campo('…', …) o come terzo
+  // argomento di cartaScelta(…, …, '…', …), che scrivono id="${id}". Una stringa qualunque fra apici non basta più.
   p.bersaglio.split(',').map(x => x.trim()).forEach(sel => {
     const m = /^([#.])([a-z][a-z0-9-]*)$/.exec(sel);
     t(n + ': selettore semplice ' + sel, !!m);
     if (!m) return;
     const nome = m[2];
     const c = m[1] === '#'
-      ? HTML.includes('id="' + nome + '"') || HTML.includes("'" + nome + "'")
+      ? HTML.includes('id="' + nome + '"') || HTML.includes('id=\\"' + nome + '\\"') || daAiutante(nome)
       : new RegExp('class="[^"]*\\b' + nome + '\\b').test(HTML);
     t(n + ': ' + sel + ' presente in index.html', c);
   });
@@ -89,8 +95,8 @@ r = controlla('lato richiesto senza spazio', { left: 40, top: 400, width: 200, h
 t('lato richiesto senza spazio: ne sceglie un altro', r.lato !== 'sinistra' && r.freccia !== null, r);
 r = controlla('lato richiesto sopra, bersaglio in cima', { left: 600, top: 20, width: 300, height: 50 }, CARTA, IPAD, 'sopra');
 t('niente spazio sopra: va sotto', r.lato === 'sotto', r);
-r = controlla('bersaglio grande quanto la finestra', { left: -6, top: -6, width: 1036, height: 780 }, CARTA, IPAD, 'auto');
-t('bersaglio enorme: etichetta dentro, freccia assente o valida', true);
+// bersaglio enorme: controlla() verifica già etichetta dentro la finestra e freccia (se c'è) da bordo a bordo
+controlla('bersaglio grande quanto la finestra', { left: -6, top: -6, width: 1036, height: 780 }, CARTA, IPAD, 'auto');
 r = controlla('bersaglio vicino al bordo destro (iPad)', { left: 900, top: 300, width: 118, height: 50 }, CARTA, IPAD, 'sotto');
 t('vicino al bordo destro: etichetta spinta dentro, freccia sul bersaglio', r.lato === 'sotto' && r.x + r.w <= 1024 - 12 && r.freccia && r.freccia.x2 >= 900 && r.freccia.x2 <= 1018, r);
 r = controlla('pulsante in fondo al cassetto (iPad)', { left: 820, top: 700, width: 190, height: 56 }, CARTA, IPAD, 'auto');

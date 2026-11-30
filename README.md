@@ -130,10 +130,24 @@ solo su richiesta, ciascuno annunciato prima di essere mostrato. Nessuna IA, né
 - **Home**: titolo a cartiglio, la **striscia della vita di Manzoni** (le 9 vignette della sua tavola con le
   didascalie; toccandole si ingrandiscono, con «precedente» e «successivo»), il pulsante **Entra**, i crediti.
   «Entra» avvia il **trailer d'apertura** (vedi sotto), che si può saltare.
-- **Menu**: la firma (nickname di fantasia, da 3 a 14 lettere, cifre e trattino basso; «Proponi» ne inventa uno),
-  il **codice personale** con «Ne ho già uno», e i tre ingressi: Bacheca, Officina, Le mie stanze. In basso
-  «Guarda il trailer» e «Area docente».
-- **Bacheca**: a sinistra i capitoli aperti con il numero di stanze, a destra le schede del capitolo scelto
+- **Il romanzo** (sezione 8.1 del design; nel codice è ancora lo schermo `menu`): la schermata dopo il trailer.
+  In alto «Guarda il trailer», **Le mie stanze** e **Area docente**; la striscia **Prova subito** (la stanza
+  d'esempio del capitolo I, senza nickname); l'indice dei **38 capitoli**, ciascuno con la sua tavola (miniatura
+  caricata solo quando serve), il sottotitolo e il numero di stanze in bacheca (nessun numero mentre carica o se
+  l'archivio non risponde). Il campo **Cerca** filtra per parole del sottotitolo e delle didascalie (personaggi,
+  luoghi) o per numero del capitolo, anche romano. In basso «Tutte le stanze» (la Bacheca) e «Officina».
+  Tornando qui, l'ultimo capitolo aperto è segnato.
+- **Pagina del capitolo** («Capitolo I — Don Abbondio e i Bravi», con capitolo precedente e successivo), tre schede:
+  **Leggi**: le 9 vignette della tavola accanto al testo integrale (Manzoni e l'edizione 1840 in testa, 20 px,
+  righe di circa 70 caratteri); toccando una vignetta il testo va al capoverso in cui comincia la sua scena e lo
+  evidenzia; scorrendo, si accende la vignetta che si sta leggendo (le scene raccontate in un altro capitolo hanno
+  la loro nota); in fondo capitolo precedente e successivo; «Vedi la tavola intera». **Gioca**: le stanze dei
+  compagni su quel capitolo (l'esempio in testa al I); il nickname si chiede solo entrando nella stanza di un
+  compagno. **Costruisci**: che cosa si fa, l'officina già sul capitolo e il rimando a «Guida passo passo».
+  Ultimo capitolo e ultima scheda restano in memoria finché la pagina è aperta. Collegamento diretto:
+  `index.html#cap=12` o `#cap=12&leggi` (anche `&gioca`, `&costruisci`, numeri romani) apre la pagina del
+  capitolo senza trailer; letto il collegamento l'indirizzo torna pulito.
+- **Bacheca** (da «Tutte le stanze»): a sinistra i capitoli aperti con il numero di stanze, a destra le schede del capitolo scelto
   (copertina, protagonista, titolo, autore, missione, difficoltà dichiarata, badge, giocate). La stanza
   d'esempio sul capitolo I, scritta da noi, è sempre la prima: fa da tutorial (contesto, obiettivo, come si gioca
   nei riquadri 1 e 2, riassunto all'uscita) e da modello per chi costruisce.
@@ -142,13 +156,15 @@ solo su richiesta, ciascuno annunciato prima di essere mostrato. Nessuna IA, né
   non dove), la serratura e «Chiedi una spinta». All'apertura, se l'autore ha dichiarato il passo, compare
   «Manzoni lo racconta così». All'uscita: «Renzo Tramaglino ce l'ha fatta», il riepilogo e il debrief.
   «Esci» chiede conferma: il gioco non salva nulla, rientrando si riparte dal riquadro 1.
-- **Officina**: si sceglie il capitolo (o «Riprendi una bozza»). Barra con titolo, contatori («indizi 11 di 18»,
+- **Officina** (dalla scheda Costruisci, già sul capitolo; oppure da «Officina» in fondo al romanzo): si sceglie il
+  capitolo (o «Riprendi una bozza»). Il pulsante in alto a sinistra riporta al capitolo o al romanzo. Barra con titolo, contatori («indizi 11 di 18»,
   serrature per tipo) e stato del salvataggio; striscia Scheda + 9 riquadri (vuoto · in lavorazione ·
   completo); al centro la scheda della stanza o il riquadro; a destra il pannello **Testo del capitolo**
   (cassetto a comparsa sotto i 1366 px, cioè su iPad). Gli indizi si posano toccando la vignetta e si
   trascinano; ogni riquadro ha «Prova questo riquadro». Sotto la scheda: «Collauda la stanza» e «Invia al
   docente». Ogni problema è scritto in ambra accanto a ciò che lo causa.
-- **Le mie stanze**: tutte le righe del codice personale in uso, divise in Da rivedere (con la nota del docente
+- **Le mie stanze**: in testa la **firma** (nickname di fantasia, da 3 a 14 lettere, cifre e trattino basso;
+  «Proponi» ne inventa uno) e il **codice personale** con «Ne ho già uno»; sotto, tutte le righe del codice personale in uso, divise in Da rivedere (con la nota del docente
   e i riquadri segnati), Bozze, In attesa del docente, In bacheca (con «Gioca», che non manda dati, «Dati» e
   «Versione 2»), Da ricontrollare (revisione del capitolo superata), Tolte dalla bacheca, Versioni precedenti.
 - **Area docente** (chiave scritta a mano): a sinistra i conteggi (da approvare, in bacheca, chiavi sbagliate
@@ -162,8 +178,10 @@ solo su richiesta, ciascuno annunciato prima di essere mostrato. Nessuna IA, né
   «Stampa» (si stampa solo la rubrica). Con `?docente=1` nell'indirizzo, il link della mail di avviso, l'app si
   apre direttamente sulla richiesta della chiave.
 
-Aspetto: pergamena, come le tavole (carta `#F4E8D0`, inchiostro `#3A2412`, filetto `#82623E`), Cormorant SC per i
-cartigli e Atkinson Hyperlegible per il resto. Nessun colore di portale. Mai rosso: avvisi in ambra, riuscite in
+Aspetto: pergamena, come le tavole (carta `#F4E8D0`, inchiostro `#3A2412`, filetto `#82623E`). Un carattere solo,
+ad alta leggibilità: Atkinson Hyperlegible anche per titoli, cartigli e pulsanti (niente maiuscoletto né spaziature
+larghe: la gerarchia la fanno grandezza e peso), anche in `guida-docenti.html`, `prova-dispositivo.html` e
+`stampabili/etichette-codice.html`. Nessun colore di portale. Mai rosso: avvisi in ambra, riuscite in
 verde oliva, informazioni in azzurro lago. Icone SVG, nessuna emoji.
 
 ## Il testo del romanzo
@@ -320,9 +338,9 @@ Che cosa comporta:
 
 L'autore si riconosce da un codice di 9 caratteri (per esempio `7D7-5ET-XT6`: 8 a caso più 1 di controllo,
 senza i caratteri che si confondono, 0 1 I L O; maiuscole, trattini e spazi non contano). Il gioco ne crea uno a
-ogni sessione e lo mostra nel menu; **al primo salvataggio della bozza lo mostra in grande e chiede di
+ogni sessione e lo mostra in «Le mie stanze»; **al primo salvataggio della bozza lo mostra in grande e chiede di
 segnarlo**; chi ha già un codice tocca lì «Ho già un codice», lo scrive e la bozza si salva firmata con quello.
-In una sessione successiva: Menu → «Ne ho già uno» → si riscrive il codice → tornano bozze, stanze
+In una sessione successiva: Le mie stanze → «Ne ho già uno» → si riscrive il codice → tornano bozze, stanze
 inviate, note del docente e Dati, e il nickname se non è già scelto. Chi lavora in coppia usa un codice solo e
 firma con un nickname. Il codice serve dal primo salvataggio: chi lo perde, perde la bozza (non si recupera).
 Se si cambia codice («Ne ho già uno») mentre nell'officina è aperta una stanza già salvata con il codice di
@@ -359,7 +377,7 @@ L'app non usa Fullscreen API, `window.open`, download né memoria del dispositiv
 Toccando «Entra» nella home parte un trailer di 60–70 secondi: le vignette delle tavole montate a quadri, con
 zoom e carrellate, sottotitoli e un tappeto musicale sintetizzato dal browser (Web Audio, nessun file: accordi
 lenti a 84 battiti al minuto, che si abbassano sotto la voce). Si salta con «Salta», si toglie la musica con
-«Musica», si rivede dal menu («Guarda il trailer»). Si mette in pausa da solo quando la pagina è nascosta e si
+«Musica», si rivede dal romanzo («Guarda il trailer»). Alla fine (o con «Salta») si arriva a **Il romanzo**. Si mette in pausa da solo quando la pagina è nascosta e si
 riprende dallo stesso punto; con «riduci movimento» i quadri si danno il cambio in dissolvenza.
 
 La voce è `audio/trailer.mp3`. **Finché il file manca il trailer va con i soli sottotitoli** (in console resta un
@@ -466,9 +484,17 @@ Le leve che valgono anche per il server (`LIMITI`, `TOLLERANZA_PUNTO`, `FASCE`) 
 - **Ripiego per le container query.** La vignetta si dimensiona con le container query; dove mancano (iPadOS
   sotto la 16, anche dentro SPIN) `dimensionaVignetta` calcola la misura più grande che sta nello spazio con il
   rapporto 690:463. Con la classe `senza-cq` su `<html>` il ripiego si forza anche altrove, per provarlo.
-- **Logica pura separata dal disegno.** I blocchi `GIOCO`, `BACHECA`, `OFFICINA`, `AUTORE`, `DOCENTE`,
+- **Logica pura separata dal disegno.** I blocchi `GIOCO`, `BACHECA`, `OFFICINA`, `AUTORE`, `DOCENTE`, `ROMANZO`,
   `TRAILER-TEMPI` non toccano il DOM: le prove li ritagliano da `index.html` fra i marcatori e li eseguono in
   Node con `vm`. Se toccassero il DOM, la prova si romperebbe.
+- **Vignetta in lettura.** Nella scheda Leggi ogni scorrimento (al più uno per fotogramma, `requestAnimationFrame`)
+  misura solo i capoversi d'aggancio (`offsetTop` dentro il contenitore che scorre, `position:relative`) e passa a
+  `vignetteInLettura` la riga di lettura a un terzo dell'altezza; in fondo al testo la riga diventa infinita, così
+  si accendono anche le ultime scene. Funziona con gli agganci in qualunque ordine e con due vignette sullo stesso
+  capoverso; le scene «fuori» non si accendono scorrendo.
+- **Collegamento diretto senza memoria.** `#cap=12&leggi` si legge all'avvio e a ogni `hashchange`, poi
+  `history.replaceState` toglie il cancelletto: un collegamento si può condividere, ma ricaricando la pagina si
+  riparte dalla home come sempre.
 - **Testo degli studenti mai come HTML.** Sempre `textContent` o `esc()`, anche nell'area docente.
 - **Modali**: il contenuto sta in un contenitore nuovo a ogni apertura (gli ascoltatori non si sommano); le
   schermate sotto diventano `inert`, con una trappola del Tab dove `inert` manca.
@@ -496,6 +522,8 @@ Tutte da rilanciare dopo una modifica; ognuna esce con 1 se qualcosa fallisce.
 | `node strumenti/prova-officina.js` | Stanza nuova e ripresa, estratto proposto, passo dalla selezione, distanza fra indizi, conteggi, problemi per riquadro, peso della bozza, macchina del salvataggio. |
 | `node strumenti/prova-dati.js` | Collaudo e sua decadenza, debrief dell'autore, invio e suoi errori, righe di Le mie stanze, versione successiva, Dati (abbandoni, aiuti medi, previsione). |
 | `node strumenti/prova-docente.js` | Righe della coda ripulite, gruppi e filtro, soluzione in chiaro, riquadri da rivedere e nota, parametri di modera, errori tradotti, rubrica e liste. |
+| `node strumenti/prova-assistente.js` | Passi della «Guida passo passo» (campi, lunghezze, ordine, selettori presenti come attributo `id`/`class` o scritti da `campo()`/`cartaScelta()`) e posizione di etichetta e freccia su 1920×1080, 1024×768 e 768×1024. |
+| `node strumenti/prova-romanzo.js` | Blocco `ROMANZO`: ricerca fra i capitoli (accenti, apostrofi, più parole, numeri arabi e romani), stanze per capitolo (una per sid, esempio escluso), vignetta in lettura dalla posizione dei capoversi (agganci in disordine, vignette con lo stesso capoverso, scene «fuori»), collegamento `#cap=12&leggi`, capitoli vicini. |
 | `node strumenti/prova-trailer.js` | Frasi e quadri in ordine, durata 60–70 s, ogni frase del copione presente una volta e in ordine, scala sulla durata vera dell'MP3, immagini sul disco. |
 | `node strumenti/sincronizza-script.js --controlla` | Le regole copiate in `promessisposi.gs` coincidono con quelle di `index.html` (senza `--controlla` le ricopia). |
 | `node strumenti/prova-apps-script.js` | `promessisposi.gs` su un foglio finto (`apps-script-finto.js`): bozze, invio con controllo a monte, bacheca, moderazione con nota e concorrenza, revisione del capitolo, tetti di peso, chiave docente e blocco dei tentativi, dati di gioco, badge di taratura, avvisi via mail con posta e attivatori simulati. |
