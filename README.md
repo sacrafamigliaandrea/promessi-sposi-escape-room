@@ -28,9 +28,11 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
    Vedi «iPad e SPIN Safe Browser».
 3. **Voce del trailer:** c'è già, generata con Chatterbox (open source, licenza MIT). Per cambiarla basta sostituire `audio/trailer.mp3` con un file dallo stesso nome, per esempio una voce Azure seguendo [`docs/trailer-copione.md`](docs/trailer-copione.md).
    Finché manca, il trailer va con i soli sottotitoli.
-4. Facoltativo: **rigenerare la tavola `personaggi_secondari`** (la didascalia «I BRAVI (il Griso e Nibbio)» è
-   sbagliata: il Nibbio è il bravo dell'Innominato, non di don Rodrigo) e la vignetta 8 di `Alessandro_Manzoni`
-   (didascalia con la «I» maiuscola). Poi `python3 strumenti/ritaglia.py --repertorio` o `--manzoni`.
+4. Didascalie sbagliate delle tavole: **corrette** (30 novembre 2026). Nelle tavole sorgenti sono state riscritte
+   «I BRAVI — Gli sgherri di Don Rodrigo» (prima «il Griso e Nibbio»: il Nibbio è dell'Innominato), la vignetta 5 del
+   capitolo XX «L'Innominato chiama il Nibbio» (prima «contatta Egidio») e la vignetta 8 di Manzoni («l'incontro»
+   minuscolo); poi `ritaglia.py 20`, `--repertorio`, `--manzoni`. Resta da sapere: la vignetta 5 del capitolo X
+   (Egidio e Gertrude nella cella) è più esplicita del testo; se serve va rigenerata l'immagine.
 5. **Chiedere alla collega di Italiano di controllare gli agganci incerti**: capitolo 2 vignetta 3, 7 v6,
    12 v7, 19 v6–v7, 28 v6. Si guardano in `strumenti/agganci.html` (vedi «Strumenti di verifica»).
 6. **La tavola del capitolo XXX è a metà risoluzione** (`30.jpeg`, 1152 px di larghezza): se possibile

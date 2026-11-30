@@ -7,7 +7,7 @@ Elenco delle scelte fatte senza chiederti, con il costo se sono sbagliate. Ricon
 1. **Capitoli 27–30 e 31–38.** Le tavole arrivate durante il lavoro sono entrate tutte. Il ritaglio misura la griglia invece di presupporla, così regge anche la cornice diversa delle tavole 31–38. La tavola 30 è a metà risoluzione: vignette meno nitide finché non la rigeneri.
 2. **Frase finale del capitolo XXXVIII** fissata sul testo scaricato da Wikisource, non a memoria. Il tetto di 9.000 parole per capitolo dipende dal capitolo XXIV, che ne ha 8.671.
 3. **Agganci vignetta → testo esatti, in qualunque ordine.** Il piano li voleva crescenti, ma in 15–20 capitoli la tavola mette le scene in un ordine diverso dal romanzo. Le scene raccontate in un altro capitolo sono segnate in `fuori` e l'officina avvisa lo studente. Agganci incerti, da far vedere alla collega: cap. 2 v3, 7 v6, 12 v7, 19 v6–v7, 28 v6.
-4. **Carta «I Bravi».** Nel catalogo il nome è «I Bravi»: la didascalia della tavola, «il Griso e Nibbio», è sbagliata, perché il Nibbio è dell'Innominato. L'immagine non l'ho toccata: va rigenerata da te.
+4. **Carta «I Bravi».** Nel catalogo il nome è «I Bravi»: la didascalia della tavola, «il Griso e Nibbio», è sbagliata, perché il Nibbio è dell'Innominato. Corretta il 30 novembre 2026: la didascalia della tavola ora è «I BRAVI — Gli sgherri di Don Rodrigo».
 5. **Didascalia 8 di Manzoni** in minuscolo, «l'incontro con Garibaldi»: sulla tavola c'è un refuso.
 6. **Ritaglio di Manzoni** in `manzoni/`, separato dal repertorio: non sono carte di gioco.
 
