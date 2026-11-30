@@ -157,6 +157,9 @@ h3{font-size:24px;}
 .carta-azione:hover{background:#FFF8E8;}
 .carta-azione .tondo{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid var(--filetto);background:var(--carta);}
 .carta-azione .tondo .ic{width:34px;height:34px;}
+.carta-esempio{border-color:var(--oliva-filo);background:var(--oliva-fondo);}
+.carta-esempio:hover{background:#ECEBCB;}
+.carta-esempio .tondo{border-color:var(--oliva-filo);}
 .carta-azione b{display:block;font-family:var(--f-titoli);font-size:30px;line-height:1.05;letter-spacing:.03em;}
 .carta-azione .d{display:block;font-size:17px;color:var(--inchiostro-2);margin-top:2px;}
 .carta-azione .vai{color:var(--filetto);}
@@ -965,6 +968,9 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
           </div>
         </aside>
         <nav class="azioni" aria-label="Dove andare">
+          <!-- prima scheda: la stanza d'esempio del capitolo I, a un tocco e senza nickname (non scrive nulla nell'archivio) -->
+          <button class="filetto carta-azione carta-esempio" id="b-esempio"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span>
+            <span><b>Prova subito</b><span class="d">La stanza d'esempio sul capitolo I: aiuta don Abbondio ad aprire le nove serrature e scopri come funziona.</span></span><svg class="ic vai" aria-hidden="true"><use href="#i-freccia"/></svg></button>
           <button class="filetto carta-azione" data-vai="bacheca"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-bacheca"/></svg></span>
             <span><b>Bacheca</b><span class="d">Le stanze dei compagni, capitolo per capitolo. Entra e apri le nove serrature.</span></span><svg class="ic vai" aria-hidden="true"><use href="#i-freccia"/></svg></button>
           <button class="filetto carta-azione" data-vai="officina"><span class="tondo"><svg class="ic" aria-hidden="true"><use href="#i-officina"/></svg></span>
@@ -1395,18 +1401,36 @@ const TRAILER = {
 /*TRAILER-FINE*/
 
 /* ---------- TRAILER-TEMPI: JavaScript puro, niente DOM (provato da strumenti/prova-trailer.js) ----------
-   tempiTrailer(T, durataAudio): copia di T con tutti i tempi (frasi, quadri, passi) moltiplicati per durataAudio / T.durata.
-   Senza audio (0, NaN, Infinity) il fattore è 1. voce = fine della voce (= durataAudio), fine = voce + coda (non scalata).
+   tempiTrailer(T, durataAudio): copia di T con tutti i tempi (frasi, quadri, passi) portati sulla voce vera.
+   Se T.voce = { durata, inizi } descrive il file (inizi[i] = secondo in cui comincia la frase i nell'MP3) e la durata del
+   file coincide entro 1,5 s, i tempi si mappano a tratti: ogni tratto fra l'inizio di una frase e la successiva si adatta
+   a quella frase (così le immagini restano sotto la parola giusta anche se le frasi hanno velocità diverse).
+   Altrimenti tutto si moltiplica per durataAudio / T.durata (fattore unico). Senza audio (0, NaN, Infinity) nulla cambia.
+   voce = fine della voce (= durataAudio), fine = voce + coda (non scalata).
    cueAttivo(lista, t): indice dell'ultimo elemento con inizio <= t (lista ordinata per t), -1 se t viene prima di tutti. */
 /*TRAILER-TEMPI-INIZIO*/
 function tempiTrailer(T, durataAudio) {
   const vera = typeof durataAudio === 'number' && isFinite(durataAudio) && durataAudio > 0;
   const f = vera ? durataAudio / T.durata : 1;
-  const s = x => (f === 1 ? x : Math.round(x * f * 1000) / 1000);
+  const V = T.voce;
+  const aTratti = vera && V && Array.isArray(V.inizi) && V.inizi.length === T.frasi.length &&
+    Math.abs(V.durata - durataAudio) <= 1.5;
+  // punti di ancoraggio (tempo del copione -> tempo dell'audio): inizio, ogni frase, fine della voce
+  const da = [0], a = [0];
+  if (aTratti) {
+    T.frasi.forEach((fr, i) => { da.push(fr.t); a.push(V.inizi[i] * durataAudio / V.durata); });
+    da.push(T.durata); a.push(durataAudio);
+  }
+  const mappa = x => {
+    let k = 0; while (k < da.length - 2 && x >= da[k + 1]) k++;
+    const larg = da[k + 1] - da[k];
+    return larg > 0 ? a[k] + (x - da[k]) * (a[k + 1] - a[k]) / larg : a[k];
+  };
+  const s = aTratti ? (x => Math.round(mappa(x) * 1000) / 1000) : (x => (f === 1 ? x : Math.round(x * f * 1000) / 1000));
   const copia = o => { const c = {}; Object.keys(o).forEach(k => { c[k] = o[k]; }); return c; };
   const voce = vera ? durataAudio : T.durata;
   return {
-    fattore: f, voce, fine: voce + T.coda,
+    fattore: f, aTratti: !!aTratti, voce, fine: voce + T.coda,
     frasi: T.frasi.map(x => { const c = copia(x); c.t = s(x.t); return c; }),
     quadri: T.quadri.map(x => { const c = copia(x); c.t = s(x.t); if (x.passi) c.passi = x.passi.map(s); return c; }),
   };
@@ -3418,7 +3442,7 @@ const Gioco = (() => {
      opz.ritorno = schermata a cui si torna uscendo (di solito la bacheca; 'mie' per «Gioca» di Le mie stanze). */
   const collaudo = () => typeof opz.collaudo === 'function';
   const ritorno = () => { if (collaudo() && opz.torna) return opz.torna(); mostra(opz.ritorno || 'bacheca'); };
-  const NOMI_RITORNO = { bacheca: 'Bacheca', mie: 'Le mie stanze', docente: 'Area docente' };
+  const NOMI_RITORNO = { bacheca: 'Bacheca', mie: 'Le mie stanze', docente: 'Area docente', menu: 'Menu' };
   function apri(stanza, o = {}) {
     p = nuovaPartita(stanza); opz = o; U = nuovaU();
     if (solo()) { p.attivo = p.vista = p.aperti = opz.solo; }
@@ -3830,7 +3854,7 @@ const Gioco = (() => {
       ${opz.esempio ? `<div class="riquadro lago g-guida"><b>Riassunto.</b> In ogni riquadro hai cercato gli indizi nella vignetta, aperto una serratura
         (codice, parola, ordine, punto o carta) e letto il passo di Manzoni da cui nasceva l'indizio. In Officina puoi costruire una stanza così
         su un altro capitolo: decidi tu dove nascondere gli indizi e quanto aiutare chi gioca.</div>` : ''}
-      <div class="riga-btn"><button class="btn" id="g-a-bacheca">${opz.ritorno === 'mie' ? ic('stanze') + 'Torna a Le mie stanze' : opz.ritorno === 'docente' ? ic('chiave') + 'Torna all\'area docente' : ic('bacheca') + 'Torna alla bacheca'}</button>
+      <div class="riga-btn"><button class="btn" id="g-a-bacheca">${opz.ritorno === 'mie' ? ic('stanze') + 'Torna a Le mie stanze' : opz.ritorno === 'docente' ? ic('chiave') + 'Torna all\'area docente' : opz.ritorno === 'menu' ? ic('indietro') + 'Torna al menu' : ic('bacheca') + 'Torna alla bacheca'}</button>
         ${opz.esempio ? `<button class="btn primo" id="g-a-officina">${ic('officina')}Vai all'officina</button>` : ''}</div>
     </div>`;
   }
@@ -5412,6 +5436,8 @@ const Trailer = (() => {
   Mie.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
+  // «Prova subito»: la stanza d'esempio senza nickname; uscendo si torna al menu
+  $('#b-esempio').addEventListener('click', () => Gioco.apri(STANZA_ESEMPIO, { esempio: true, diff: 'facile', ritorno: 'menu' }));
   // «Entra»: alla prima apertura della pagina passa dal trailer (il tocco sblocca l'audio), poi il menu.
   // Niente memoria sul dispositivo: ricaricando la pagina il trailer riparte. «Guarda il trailer» (menu) lo rivede.
   let trailerVisto = false;

@@ -116,6 +116,35 @@ t('coda in pausa: ferma', avanzaTempo({ ...SV, finita: true, dopoVoce: 1, fermo:
 t('attesa: tempo 0', avanzaTempo({ ...S0, modo: 'attesa' }, 0.1).t === 0);
 t('avanzaTempo non modifica lo stato ricevuto', (() => { const x = { ...S0 }; avanzaTempo(x, 0.1); return x.orologio === 10; })());
 
+// ---------- mappatura a tratti sui tempi veri della voce (TRAILER.voce = { durata, inizi })
+{
+  const n = TRAILER.frasi.length;
+  // voce finta: frasi con velocità diverse, durata 80 s
+  const inizi = TRAILER.frasi.map((f, i) => Math.round((0.25 + i * 4.5 + (i % 3) * 0.7) * 1000) / 1000);
+  const T2 = { ...TRAILER, voce: { durata: 80, inizi } };
+  const m = tempiTrailer(T2, 80);
+  t('a tratti: attiva con inizi e durata coerenti', m.aTratti === true);
+  t('a tratti: ogni frase comincia esattamente al suo inizio vero', m.frasi.every((f, i) => Math.abs(f.t - inizi[i]) < 0.002), m.frasi.map(f => f.t));
+  t('a tratti: quadri ancora in ordine', crescente(m.quadri));
+  t('a tratti: primo quadro a 0', m.quadri[0].t === 0);
+  t('a tratti: ultimo quadro prima della fine della voce', m.quadri[m.quadri.length - 1].t < 80);
+  t('a tratti: un quadro che parte con una frase parte con la sua voce',
+    TRAILER.quadri.every((q, i) => { const k = TRAILER.frasi.findIndex(f => f.t === q.t); return k < 0 || Math.abs(m.quadri[i].t - inizi[k]) < 0.002; }));
+  t('a tratti: passi dentro il loro quadro', m.quadri.every((q, i, l) => !q.passi || q.passi.every(x => x >= q.t && x < (i + 1 < l.length ? l[i + 1].t : 80))));
+  t('a tratti: fine = voce + coda', m.voce === 80 && m.fine === 80 + TRAILER.coda);
+  t('a tratti: durata del file diversa di più di 1,5 s = fattore unico', tempiTrailer(T2, 83).aTratti === false);
+  t('a tratti: inizi di lunghezza sbagliata = fattore unico', tempiTrailer({ ...TRAILER, voce: { durata: 80, inizi: inizi.slice(1) } }, 80).aTratti === false);
+  t('a tratti: senza audio nulla cambia', tempiTrailer(T2, 0).aTratti === false && tempiTrailer(T2, 0).frasi[0].t === TRAILER.frasi[0].t);
+  t('voce vera nei dati: inizi uno per frase e crescenti', !TRAILER.voce || (TRAILER.voce.inizi.length === n && TRAILER.voce.inizi.every((x, i, l) => i === 0 || x > l[i - 1])));
+  const mp3 = path.join(RADICE, 'audio', 'trailer.mp3');
+  t('voce vera nei dati: durata vicina a quella del file (se c\'è)', !TRAILER.voce || !fs.existsSync(mp3) ||
+    Math.abs(TRAILER.voce.durata - durataMp3(mp3)) <= 1.5, TRAILER.voce && TRAILER.voce.durata);
+}
+function durataMp3(f) {
+  try { return parseFloat(require('child_process').execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()); }
+  catch (e) { return TRAILER.voce ? TRAILER.voce.durata : 0; }   // senza ffprobe la prova non si può fare: non fallisce
+}
+
 // ---------- immagini sul disco (solo del progetto)
 const immagini = new Set();
 TRAILER.quadri.forEach(q => { [q.img, q.fondo].concat(q.imgs || []).forEach(p => { if (p) immagini.add(p); }); });
