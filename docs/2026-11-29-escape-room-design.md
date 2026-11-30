@@ -310,6 +310,17 @@ Bozzetti indicativi per il 22" (1920 × 1080). Su iPad il pannello del testo div
 
 Altre schermate, sul calco di Houses Dash: avvio, menu (nickname, codice personale), bacheca per capitolo, «Le mie stanze» con i Dati, Area docente → Rubrica.
 
+### 8.1 Ingresso dal romanzo [A, 30/11/2026]
+
+Dopo il trailer lo studente trova **il romanzo**, non un menu di funzioni: una striscia «Prova subito» (stanza
+d'esempio) e l'indice dei 38 capitoli, ciascuno con la sua tavola, il titolo e il numero di stanze in bacheca; in
+alto «Le mie stanze» e «Area docente». Toccando un capitolo si apre la **pagina del capitolo** con tre schede:
+**Leggi** (tavola con le 9 vignette accanto al testo integrale, Manzoni in testa; la vignetta toccata porta al suo
+capoverso, il capoverso letto illumina la sua vignetta; capitolo precedente e successivo), **Gioca** (le stanze dei
+compagni su quel capitolo) e **Costruisci** (officina già sul capitolo). Il nickname si chiede solo per giocare una
+stanza di un compagno o per costruire; firma e codice personale stanno in «Le mie stanze». L'app è così insieme
+lettura del romanzo ed escape room.
+
 **Aspetto: pergamena, come le illustrazioni.** [A] Nessun colore di portale: né il verde `#1B6D3F` né il blu
 `#123E90`. L'app ha una veste propria, come Houses Dash, e deve sembrare la continuazione delle tavole:
 carta, inchiostro bruno, cornici a filetto, cartigli per i titoli, didascalie su targhetta.
