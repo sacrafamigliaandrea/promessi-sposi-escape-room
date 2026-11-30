@@ -1,5 +1,8 @@
 Qui va la voce del trailer d'apertura: trailer.mp3 (MP3 mono, testo in docs/trailer-copione.md).
-Versione attuale: voce generata il 30/11/2026 con Chatterbox multilingue di Resemble AI (open source, licenza MIT),
-voce predefinita, italiano, frase per frase con le pause del copione, in locale sul Mac (77 s).
-Per sostituirla basta mettere qui un nuovo trailer.mp3 con lo stesso nome: i tagli si regolano da soli sulla sua durata.
+Versione attuale (30/11/2026): Chatterbox multilingue (Resemble AI, licenza MIT), in locale sul Mac, con la ricetta del
+narratore di Cyber Legend: campione di riferimento con la voce neurale Microsoft Isabella (-5%), exaggeration 0,55,
+cfg 0,5, controllo della velocità in caratteri al secondo, una frase per sottotitolo, poi rallentata del 7% (73 s).
+Accenti scritti solo nel testo letto: «milleseicentoventòtto», «trasfòrmale».
+I secondi d'inizio di ogni frase stanno in TRAILER.voce (index.html): servono a tenere le immagini sotto la parola giusta.
+Sostituendo il file vanno rigenerati anche quei tempi; senza, il trailer adatta i tempi in modo uniforme alla durata.
 Senza il file il trailer funziona con i soli sottotitoli.
