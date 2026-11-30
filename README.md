@@ -154,7 +154,13 @@ solo su richiesta, ciascuno annunciato prima di essere mostrato. Nessuna IA, né
 - **Gioco**: in alto la mappa della tavola (aperte · attiva · sigillate) e i contatori (serrature, spinte,
   soluzioni); a sinistra la vignetta grande, a destra il taccuino («indizi trovati 1 di 2»: si sa quanti sono,
   non dove), la serratura e «Chiedi una spinta». All'apertura, se l'autore ha dichiarato il passo, compare
-  «Manzoni lo racconta così». All'uscita: «Renzo Tramaglino ce l'ha fatta», il riepilogo e il debrief.
+  «Manzoni lo racconta così». In alto, accanto a «La missione», **«Il testo del capitolo»** (in ogni stanza:
+  esempio, compagni, le proprie, prova del docente, collaudo e «Prova questo riquadro»): una finestra grande con
+  l'intestazione di Manzoni e il capitolo intero (20 px, misura della scheda Leggi), aperta al capoverso in cui
+  comincia la scena del riquadro sullo schermo ed evidenziata (scena raccontata in un altro capitolo: in cima, con
+  la nota); si scorre tutto, si chiude con «Chiudi», Esc o toccando fuori e il fuoco torna al pulsante. **Senza
+  ricerca**: cercando la parola si aprirebbero le serrature «parola» e «codice» senza leggere (leva
+  `RICERCA_NEL_TESTO`). Non è un aiuto: non cambia contatori, riepilogo né i dati di passo e uscita. All'uscita: «Renzo Tramaglino ce l'ha fatta», il riepilogo e il debrief.
   «Esci» chiede conferma: il gioco non salva nulla, rientrando si riparte dal riquadro 1.
 - **Officina** (dalla scheda Costruisci, già sul capitolo; oppure da «Officina» in fondo al romanzo): si sceglie il
   capitolo (o «Riprendi una bozza»). Il pulsante in alto a sinistra riporta al capitolo o al romanzo. Barra con titolo, contatori («indizi 11 di 18»,
@@ -202,9 +208,10 @@ verde oliva, informazioni in azzurro lago. Icone SVG, nessuna emoji.
   «Tocca l'inizio e la fine». Passo ed estratto si salvano come posizione (capoverso, inizio, fine), non come
   testo: non pesano e non c'è nulla da moderare.
 - **Intestazione di Manzoni**: sopra il testo, ovunque compaia (pannello dell'officina, finestra d'ingresso,
-  passo all'apertura della serratura), c'è la vignetta 7 della sua tavola, «La prima edizione e la risciacquatura
+  passo all'apertura della serratura, finestra «Il testo del capitolo» nel gioco), c'è la vignetta 7 della sua tavola, «La prima edizione e la risciacquatura
   in Arno», con la nota «Il testo è quello dell'edizione definitiva del 1840».
-- **A chi gioca**: leva `TESTO_AL_GIOCATORE` (vedi «Leve»).
+- **A chi gioca**: la finestra «Il testo del capitolo» durante il gioco e il passo all'apertura della serratura;
+  leve `TESTO_AL_GIOCATORE` e `RICERCA_NEL_TESTO` (vedi «Leve»). Logica pura nel blocco `TESTO-GIOCO`.
 
 ## Collegare l'archivio
 
@@ -361,6 +368,10 @@ dell'archivio da `index.html`, archivio (risposta di base, elenco delle stanze, 
 `aspect-ratio`, `inset`, `100dvh`, container query, `normalize`, Web Audio, memoria del dispositivo (`inert` solo
 informativo: l'app funziona anche senza). La pagina legge soltanto: non scrive nell'archivio e non salva nulla.
 
+La finestra «Il testo del capitolo» usa solo ciò che c'è da iPadOS 15: altezza in `100vh` con `100dvh` sopra
+(dove manca, resta `vh`), scorrimento al capoverso istantaneo; lo scorrimento morbido (solo per «Trova il
+prossimo», con la ricerca accesa) si usa dove `scrollBehavior` esiste e senza «riduci movimento», altrimenti salta.
+
 **Requisito: iPadOS 15 o successivo** (`aspect-ratio` arriva con iPadOS 15, `inset` con 14.5). Su un iPad più
 vecchio `prova-dispositivo.html` si apre lo stesso e dice in ambra che cosa manca.
 
@@ -424,7 +435,8 @@ In testa a `index.html`, fra `CONFIG-INIZIO` e `CONFIG-FINE` (il blocco lo leggo
 | `CREDITO` | `''` | Scritta facoltativa sotto il titolo della home; vuota, non compare. |
 | `URL_SCRIPT` | indirizzo `/exec` | Apps Script dell'archivio; vuoto = modalità prova. |
 | `CAPITOLI_APERTI` | `'tutti'` | Capitoli in bacheca e in officina: `'tutti'` (i disponibili), un elenco `'1,2,5'`, intervalli `'1-8'` o misti `'1-8, 12'`, oppure un array `[1, 3, 5]`. Contano solo i capitoli `disponibile: true`. |
-| `TESTO_AL_GIOCATORE` | `'apertura'` | `'apertura'`: il passo dell'autore si apre da solo quando la serratura si apre (e resta in «Manzoni lo racconta così»); `'mai'`: il passo non compare a chi gioca; `'sempre'`: libro aperto, pulsante «Testo del capitolo» durante il gioco (senza ricerca, aperto al punto della vignetta) e passo consultabile a richiesta. |
+| `TESTO_AL_GIOCATORE` | `'finestra'` | `'finestra'`: pulsante «Il testo del capitolo» sempre visibile durante il gioco (capitolo intero, aperto al punto della scena del riquadro) e passo dell'autore che si apre da solo quando la serratura si apre (e resta in «Manzoni lo racconta così»); `'apertura'`: niente pulsante, solo il passo all'apertura (la predefinita fino al 30/11/2026); `'sempre'`: pulsante del testo e passo solo a richiesta, mai da solo; `'mai'`: né pulsante né passo. Un valore sconosciuto vale `'finestra'`. |
+| `RICERCA_NEL_TESTO` | `false` | `true` aggiunge alla finestra «Il testo del capitolo» un campo «Cerca nel capitolo» con «Trova il prossimo» (capoverso per capoverso, senza maiuscole e accenti). Spenta di serie: cercando la parola si aprirebbero le serrature «parola» e «codice» senza leggere il testo. |
 | `RAGGIO_INDIZIO` | `70` | Area sensibile di un indizio sulla vignetta, in unità 0–1000. |
 | `TOLLERANZA_PUNTO` | `20` | Margine aggiunto al raggio della zona di una serratura «punto». Vale anche per il server. |
 | `BOZZA_OGNI_SECONDI` | `60` | Intervallo del salvataggio automatico della bozza (se ci sono modifiche). |
@@ -518,6 +530,7 @@ Tutte da rilanciare dopo una modifica; ognuna esce con 1 se qualcosa fallisce.
 | `node strumenti/prova-regole.js` | Blocco `REGOLE` in un contesto senza `TextEncoder`/`btoa`/`window`/`crypto`, come Apps Script: confronto delle serrature, codifica, problemi della stanza, codice personale. |
 | `node strumenti/prova-capitoli.js` | `CAPITOLI` e `REPERTORIO`: 38 capitoli disponibili, revisione e capoversi coincidenti con `testo/NN.js`, 9 didascalie, 9 agganci dentro il testo, `fuori` valido, vignette sul disco; catalogo di 72 carte (27 · 27 · 18). `--scrivi` riscrive i capoversi. Non dice se un aggancio è giusto: quello si guarda in `agganci.html`. |
 | `node strumenti/prova-gioco.js` | Motore della partita e stanza d'esempio: indizi, tentativi, aiuti in tre gradini, riepilogo. |
+| `node strumenti/prova-testo-gioco.js` | Blocco `TESTO-GIOCO`: leva `TESTO_AL_GIOCATORE` (quattro valori, sconosciuti = `'finestra'`), capoverso a cui si apre il testo per ogni riquadro dei 38 capitoli (scene «fuori» in cima), ricerca facoltativa e «Trova il prossimo»; nel sorgente, che ogni lettura della leva passi da `levaTesto` e che la finestra non tocchi la partita (non è un aiuto). |
 | `node strumenti/prova-bacheca.js` | Capitoli aperti (anche elenchi e intervalli), pulizia dell'elenco «stanze», giocate registrate o no, parametri di passo, uscita e voto. |
 | `node strumenti/prova-officina.js` | Stanza nuova e ripresa, estratto proposto, passo dalla selezione, distanza fra indizi, conteggi, problemi per riquadro, peso della bozza, macchina del salvataggio. |
 | `node strumenti/prova-dati.js` | Collaudo e sua decadenza, debrief dell'autore, invio e suoi errori, righe di Le mie stanze, versione successiva, Dati (abbandoni, aiuti medi, previsione). |
@@ -552,7 +565,7 @@ dal repository le tavole originali e il video.
 **Verificato (30/11/2026).**
 
 - Tutte le prove automatiche: ritaglio (342 vignette, 72 carte, 9 vignette di Manzoni), testo (39 file), regole
-  (85), capitoli (1319), gioco (49), bacheca (50), officina (98), dati (88), docente (81), trailer (220), Apps
+  (85), capitoli (1319), gioco (49), testo nel gioco (40), bacheca (50), officina (98), dati (88), docente (81), trailer (220), Apps
   Script sul foglio finto (155), regole del server allineate. Zero fallite.
 - Nel browser, con il server di prova (1600 × 1000): tre stanze costruite nell'officina su tre capitoli diversi
   (II, VIII, XII), con tutti e cinque i tipi di serratura, carte legate agli indizi, passo e codice personale

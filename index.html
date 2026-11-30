@@ -568,8 +568,32 @@ h3{font-size:22px;}
 .g-zona-fig .g-vig-box{width:min(100%,520px);margin:0 auto;cursor:default;aspect-ratio:auto;}
 .g-zona-fig .g-vig-box img{height:auto;}
 .senza-cq .g-vig{container-type:normal;}
-.g-capitolo p{margin-top:12px;line-height:1.65;}
-.g-capitolo p.qui{padding:6px 10px;margin-left:-10px;border-left:4px solid var(--lago-filo);background:var(--lago-fondo);}
+/* ---------- «Il testo del capitolo» durante il gioco: finestra grande, testata fissa, testo che scorre (misura e corpo della scheda Leggi) ---------- */
+.modale-scatola.testo{display:flex;flex-direction:column;width:min(1280px,100%);height:calc(100vh - 40px);height:calc(100dvh - 40px);max-height:none;overflow:hidden;padding:0;}
+.modale-scatola.testo > div,.gt{display:flex;flex-direction:column;flex:1;min-height:0;}
+.gt-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:20px 28px 14px;border-bottom:1px solid var(--sabbia);}
+.modale-scatola .gt-testa h2{margin-bottom:6px;}
+.gt-nota{font-size:17px;margin:0;}
+.gt-cerca{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 28px;border-bottom:1px solid var(--sabbia);}
+.gt-cerca label{font-weight:700;}
+.gt-cerca input{min-height:44px;width:min(320px,100%);padding:6px 12px;border:1px solid var(--filetto);border-radius:var(--raggio);background:#FFFCF4;}
+.gt-scorri{position:relative;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 28px 48px;}
+.gt-scorri:focus-visible{outline-offset:-3px;}
+.gt-dentro{max-width:37em;margin:0 auto;font-size:20px;line-height:1.7;}
+.gt-dentro .intestazione-testo{margin-bottom:8px;font-size:17px;line-height:1.4;}
+.modale-scatola .gt-dentro p,.gt-dentro p{margin-top:.85em;}
+.gt-dentro p.gt-qui{margin-left:-14px;padding:6px 12px 6px 10px;border-left:4px solid var(--lago-filo);background:var(--lago-fondo);border-radius:0 var(--raggio) var(--raggio) 0;}
+.gt-dentro p.gt-trovato{margin-left:-14px;padding:6px 12px 6px 10px;border-left:4px solid var(--ambra-filo);background:var(--ambra-fondo);border-radius:0 var(--raggio) var(--raggio) 0;}
+/* testata del gioco con due pulsanti a destra («Il testo del capitolo», «La missione»): colonne sul contenuto, etichette su una riga;
+   sotto i 900 px (iPad in verticale) si legge «Il testo», il nome intero resta per il lettore di schermo */
+@media (max-width:1280px){ #s-gioco .testata{grid-template-columns:auto minmax(0,1fr) auto;} #s-gioco .testata h1{justify-self:center;min-width:0;} }
+#s-gioco .testata .destra .btn{white-space:nowrap;}
+@media (max-width:900px){ #s-gioco .g-lungo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;} }
+@media (max-width:1100px){
+  #modale.con-testo{padding:10px;}
+  .modale-scatola.testo{height:calc(100vh - 20px);height:calc(100dvh - 20px);}
+  .gt-testa{padding:14px 18px 10px;} .gt-cerca{padding:8px 18px;} .gt-scorri{padding:6px 18px 36px;}
+}
 
 /* ---------- il repertorio intero (serratura «carta») ---------- */
 .rep-titolo{margin:16px 0 8px;}
@@ -1190,7 +1214,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   <header class="testata">
     <div><button class="btn piccolo" id="g-esci"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Bacheca</button></div>
     <h1 id="t-gioco" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio" id="g-titolo">La stanza</span></h1>
-    <div class="destra"><button class="btn piccolo" id="g-testo" hidden><svg class="ic" aria-hidden="true"><use href="#i-libro"/></svg>Testo del capitolo</button>
+    <div class="destra"><button class="btn piccolo" id="g-testo" aria-haspopup="dialog" hidden><svg class="ic" aria-hidden="true"><use href="#i-libro"/></svg><span>Il testo<span class="g-lungo"> del capitolo</span></span></button>
       <button class="btn piccolo" id="g-missione"><svg class="ic" aria-hidden="true"><use href="#i-missione"/></svg>La missione</button></div>
   </header>
   <div class="g-barra" id="g-barra"></div>
@@ -1272,7 +1296,8 @@ const CONFIG = {
   CREDITO: '',
   URL_SCRIPT: 'https://script.google.com/macros/s/AKfycbyRoSN6Uu9kgyKUxKdzUhTL99YirN0_q4gsdPFJO2QS768VmF1yiWWIP9qFa34Ru1l5/exec',                 // indirizzo dell'app web di Apps Script (vuoto = modalità senza archivio condiviso)
   CAPITOLI_APERTI: 'tutti',
-  TESTO_AL_GIOCATORE: 'apertura',
+  TESTO_AL_GIOCATORE: 'finestra',     // 'finestra' · 'apertura' · 'sempre' · 'mai' (blocco TESTO-GIOCO, README «Leve»)
+  RICERCA_NEL_TESTO: false,           // true: «Trova il prossimo» nella finestra «Il testo del capitolo» (spenta: aprirebbe «parola» e «codice» senza leggere)
   RAGGIO_INDIZIO: 70,             // area sensibile di un indizio sulla vignetta, in unità 0-1000
   BOZZA_OGNI_SECONDI: 60,
   GIOCATE_PER_DATI: 5,
@@ -2072,6 +2097,54 @@ function mescola(n, caso) {
   return m;
 }
 /*GIOCO-FINE*/
+
+/* ---------- TESTO-GIOCO: il testo del capitolo a chi gioca (finestra «Il testo del capitolo» e passo di Manzoni).
+   JavaScript puro, niente DOM (lo prova strumenti/prova-testo-gioco.js). Usa normalizzaRicerca del blocco ROMANZO.
+   Leva TESTO_AL_GIOCATORE di CONFIG → che cosa vede chi gioca:
+     'finestra' (predefinita): pulsante «Il testo del capitolo» sempre visibile + passo che si apre da solo all'apertura
+     'apertura': niente pulsante, passo all'apertura (era la predefinita fino al 30/11/2026)
+     'sempre':   pulsante + passo solo a richiesta («Manzoni lo racconta così»), mai da solo
+     'mai':      né pulsante né passo
+   Un valore sconosciuto vale 'finestra'. La ricerca nella finestra è spenta (CONFIG.RICERCA_NEL_TESTO = false):
+   cercando la parola si aprirebbero le serrature «parola» e «codice» senza leggere. ---------- */
+/*TESTO-GIOCO-INIZIO*/
+const LEVE_TESTO = {
+  finestra: { finestra: true, apertura: true, passo: true },
+  apertura: { finestra: false, apertura: true, passo: true },
+  sempre: { finestra: true, apertura: false, passo: true },
+  mai: { finestra: false, apertura: false, passo: false },
+};
+/* { finestra: pulsante del testo, apertura: passo da solo all'apertura della serratura, passo: «Manzoni lo racconta così» } */
+function levaTesto(v) {
+  const k = String(v == null ? '' : v).trim().toLowerCase();
+  const l = Object.prototype.hasOwnProperty.call(LEVE_TESTO, k) ? LEVE_TESTO[k] : LEVE_TESTO.finestra;
+  return { finestra: l.finestra, apertura: l.apertura, passo: l.passo };
+}
+/* dove si apre il testo per il riquadro k (0-8): n = capoverso d'aggancio (CAPITOLI[cap].agganci[k]), evidenziato;
+   per una scena raccontata in un altro capitolo (fuori) o un aggancio che non c'è, n = -1: il testo si apre in cima.
+   quanti = numero dei capoversi del capitolo, se già noto (un aggancio oltre la fine vale -1). */
+function capoversoDelRiquadro(c, k, quanti) {
+  if (!c || !Array.isArray(c.agganci)) return { n: -1, fuori: false };
+  if (Array.isArray(c.fuori) && c.fuori.indexOf(k + 1) >= 0) return { n: -1, fuori: true };
+  const n = c.agganci[k];
+  const ok = typeof n === 'number' && n >= 0 && n === Math.floor(n) && (typeof quanti !== 'number' || n < quanti);
+  return { n: ok ? n : -1, fuori: false };
+}
+/* solo con CONFIG.RICERCA_NEL_TESTO: i capoversi (indici, in ordine) che contengono la ricerca, senza badare a
+   maiuscole, accenti e punteggiatura; meno di due caratteri = nessuno */
+function capoversiCon(capoversi, ricerca) {
+  const q = normalizzaRicerca(ricerca);
+  if (q.length < 2 || !Array.isArray(capoversi)) return [];
+  const r = [];
+  capoversi.forEach((c, i) => { if (normalizzaRicerca(c).indexOf(q) >= 0) r.push(i); });
+  return r;
+}
+/* «Trova il prossimo»: dalla posizione ora (-1 = nessuna) alla successiva fra quanti risultati, ricominciando in cima */
+function prossimoTrovato(quanti, ora) {
+  if (!(quanti > 0)) return -1;
+  return ora >= 0 && ora < quanti - 1 ? ora + 1 : 0;
+}
+/*TESTO-GIOCO-FINE*/
 
 /* ---------- BACHECA: elenco delle stanze e dati della giocata. JavaScript puro, niente DOM (lo prova strumenti/prova-bacheca.js). ----------
    Il server (azione stanze) manda per ogni stanza la versione approvata più recente, senza dati; qui la si ripulisce
@@ -3063,7 +3136,8 @@ const Modale = (() => {
   function apri(html, opz = {}) {
     chiudibile = opz.chiudibile !== false; alChiudi = opz.alChiudi || null;
     if (box.hidden) prima = document.activeElement;
-    dentro.className = 'modale-scatola filetto' + (opz.larga ? ' larga' : '');
+    dentro.className = 'modale-scatola filetto' + (opz.larga ? ' larga' : '') + (opz.classe ? ' ' + opz.classe : '');
+    box.className = opz.classe ? 'con-' + opz.classe : '';
     // contenuto in un contenitore nuovo a ogni apertura: gli ascoltatori agganciati dai vari flussi muoiono con lui
     const corpo = document.createElement('div'); corpo.innerHTML = html;
     dentro.innerHTML = ''; dentro.appendChild(corpo);
@@ -3855,7 +3929,7 @@ const Gioco = (() => {
     if (solo()) { p.attivo = p.vista = p.aperti = opz.solo; }
     manda('entra', {});
     $('#g-titolo').textContent = solo() ? 'Prova del riquadro ' + (opz.solo + 1) : stanza.tit;
-    $('#g-testo').hidden = CONFIG.TESTO_AL_GIOCATORE !== 'sempre';
+    $('#g-testo').hidden = !levaTesto(CONFIG.TESTO_AL_GIOCATORE).finestra;     // in ogni stanza, anche prova e collaudo
     $('#g-missione').hidden = solo();
     $('#g-esci').lastChild.textContent = solo() || collaudo() ? 'Officina' : opz.nomeRitorno || NOMI_RITORNO[opz.ritorno] || 'Bacheca';
     mostra('gioco');
@@ -3954,7 +4028,8 @@ const Gioco = (() => {
     if (k === 0) return `<div class="riquadro lago g-guida"><b>Come si gioca</b><ol>
       <li>Tocca la vignetta per cercare gli indizi: qui sono ${n}, nascosti nel disegno.</li>
       <li>Ogni indizio trovato va nel taccuino; alcuni portano una carta del repertorio.</li>
-      <li>Rispondi alla serratura con ciò che hai trovato. Se sei bloccato, chiedi una spinta.</li></ol></div>`;
+      <li>Rispondi alla serratura con ciò che hai trovato. Se sei bloccato, chiedi una spinta.</li>
+      ${levaTesto(CONFIG.TESTO_AL_GIOCATORE).finestra ? '<li>In alto, «Il testo del capitolo» apre il romanzo al punto della scena: rileggi lì quello che ti serve. Non conta come aiuto.</li>' : ''}</ol></div>`;
     return `<div class="riquadro lago g-guida"><b>Come si gioca</b><ol>
       <li>Anche qui gli indizi sono ${n}. Questa serratura vuole una parola: maiuscole, accenti e spazi non contano.</li>
       <li>Quando una serratura si apre, Manzoni racconta il passo da cui nasce l'indizio.</li>
@@ -4020,7 +4095,7 @@ const Gioco = (() => {
   }
   function apertoBox(k) {
     const q = p.stanza.r[k], viaSoluzione = p.risposte[k] === null;
-    const passo = q.p && CONFIG.TESTO_AL_GIOCATORE !== 'mai';
+    const passo = q.p && levaTesto(CONFIG.TESTO_AL_GIOCATORE).passo;
     return `<section class="filetto g-box g-serratura" aria-labelledby="g-t-serratura">
       <h2 class="g-titoletto" id="g-t-serratura">${ic('aperto')}Serratura aperta <span class="g-tipo">${TIPI[q.s.t]}</span></h2>
       <p class="g-consegna">${esc(q.c)}</p>
@@ -4124,7 +4199,7 @@ const Gioco = (() => {
     // il fuoco va subito sul primo comando del riquadro nuovo (o del debrief): la finestra, chiudendosi, lo restituisce lì
     const f = $('#g-campo') || $('[data-metti]', corpo()) || $('#g-arma') || $('#g-repertorio') || $('#g-debrief input');
     if (f) f.focus({ preventScroll: true });
-    if (q(k).p && CONFIG.TESTO_AL_GIOCATORE === 'apertura') return passoModale(k, true, soluzione);
+    if (q(k).p && levaTesto(CONFIG.TESTO_AL_GIOCATORE).apertura) return passoModale(k, true, soluzione);
     if (soluzione !== null) {
       Modale.apri(`<h2>La soluzione</h2><p class="riquadro oliva"><b>${esc(soluzione)}</b></p>${zonaFig(k)}<p>La serratura del riquadro ${k + 1} è aperta e la soluzione resta segnata nel riepilogo.</p>
         <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>${p.fine ? 'Vai all\'uscita' : 'Vai al riquadro ' + (k + 2)}${ic('freccia')}</button></div>`);
@@ -4178,17 +4253,78 @@ const Gioco = (() => {
       U.carta = b.dataset.carta; U.esito = null; Modale.chiudi(); disegna('g-prova');
     });
   }
-  /* leva TESTO_AL_GIOCATORE = 'sempre': il capitolo intero a libro aperto, senza ricerca, aperto al punto della vignetta */
+  /* «Il testo del capitolo» (leva TESTO_AL_GIOCATORE 'finestra' o 'sempre'): il capitolo intero in una finestra grande,
+     aperto al capoverso in cui comincia la scena del riquadro sullo schermo (p.vista: quello attivo, o quello aperto che
+     si sta rivedendo) ed evidenziato; scena raccontata in un altro capitolo → in cima, con la nota. Si scorre tutto.
+     Niente ricerca, salvo CONFIG.RICERCA_NEL_TESTO (cercare la parola aprirebbe «parola» e «codice» senza leggere).
+     Non è un aiuto: non tocca la partita p, quindi né contatori né riepilogo né dati di passo e uscita.
+     Testo da textContent; Testo.capitolo tiene in memoria i capitoli già caricati (solo finché la pagina è aperta). */
+  let giroTesto = 0;
   function testoCapitolo() {
-    const d = Modale.apri(`<h2>Testo del capitolo ${romano(cap())}</h2><div id="g-capitolo" class="g-capitolo"><p class="nota">Carico il capitolo…</p></div>
-      <div class="riga-btn"><button class="btn primo" data-chiudi data-autofocus>Chiudi</button></div>`, { larga: true });
-    const el = d.querySelector('#g-capitolo');
-    Testo.capitolo(cap()).then(t => {
-      el.innerHTML = ''; el.appendChild(Testo.intestazione());
-      t.capoversi.forEach((c, i) => { const x = document.createElement('p'); x.textContent = c; x.dataset.n = i; el.appendChild(x); });
-      const ag = (CAPITOLI[cap()] || {}).agganci, n = ag ? ag[p.vista] : 0, dove = el.querySelector(`[data-n="${n}"]`);
-      if (dove) { dove.classList.add('qui'); dove.scrollIntoView({ block: 'start' }); }
-    }).catch(() => { el.innerHTML = '<p class="riquadro ambra">Il testo del capitolo non si è caricato: controlla la rete e riprova.</p>'; });
+    const n = cap(), c = CAPITOLI[n] || {}, k = p.vista, g = ++giroTesto;
+    const ricerca = CONFIG.RICERCA_NEL_TESTO === true, fuori = capoversoDelRiquadro(c, k).fuori;
+    const dida = c.didascalie ? c.didascalie[k] : '';
+    const d = Modale.apri(`<div class="gt">
+      <div class="gt-testa">
+        <div class="gt-titoli">
+          <h2>Capitolo ${romano(n)} — ${esc(c.titolo || '')}</h2>
+          ${fuori ? `<p class="riquadro lago gt-nota">Questa scena è raccontata in un altro capitolo: il testo si apre dall'inizio del capitolo. Riquadro ${k + 1}: ${esc(dida)}.</p>`
+            : `<p class="gt-nota nota">Riquadro ${k + 1}: ${esc(dida)}. Il testo è aperto dove comincia la scena, evidenziato; scorrendo leggi tutto il capitolo.</p>`}
+        </div>
+        <button class="btn primo" data-chiudi>Chiudi</button>
+      </div>
+      ${ricerca ? `<form class="gt-cerca" id="gt-cerca" role="search" autocomplete="off">
+        <label for="gt-parola">Cerca nel capitolo</label>
+        <input id="gt-parola" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn piccolo" type="submit">${ic('lente')}Trova il prossimo</button>
+        <span class="nota" id="gt-esito" aria-live="polite"></span></form>` : ''}
+      <div class="gt-scorri" id="gt-scorri" tabindex="0" role="region" aria-label="Il testo del capitolo ${romano(n)}" data-autofocus>
+        <div class="gt-dentro"><div id="gt-int"></div><div id="gt-capoversi"></div></div>
+      </div>
+    </div>`, { larga: true, classe: 'testo' });
+    const scorri = d.querySelector('#gt-scorri'), box = d.querySelector('#gt-capoversi');
+    d.querySelector('#gt-int').appendChild(Testo.intestazione());
+    let capoversi = null;
+    // sullo schermo il capoverso el, appena sotto il bordo; scorrimento morbido solo dove c'è (iPadOS 15.0-15.3 no) e non disturba
+    const vai = (el, morbido) => {
+      const top = Math.max(0, el.offsetTop - 12);
+      const calmo = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (morbido && !calmo && 'scrollBehavior' in document.documentElement.style) { try { scorri.scrollTo({ top, behavior: 'smooth' }); return; } catch (e) { /* sotto */ } }
+      scorri.scrollTop = top;
+    };
+    function carica() {
+      box.innerHTML = '<p class="riquadro lago" role="status">Carico il capitolo…</p>';
+      Testo.capitolo(n).then(t => {
+        if (g !== giroTesto || !document.contains(box)) return;      // finestra chiusa o riaperta nel frattempo
+        const fr = document.createDocumentFragment();
+        t.capoversi.forEach((x, i) => { const e = document.createElement('p'); e.dataset.n = i; e.textContent = x; fr.appendChild(e); });
+        box.textContent = ''; box.appendChild(fr);
+        capoversi = t.capoversi;
+        const dove = capoversoDelRiquadro(c, k, t.capoversi.length), qui = dove.n >= 0 && box.querySelector(`p[data-n="${dove.n}"]`);
+        // il primo capoverso resta sotto l'intestazione di Manzoni: in cima
+        if (qui) { qui.classList.add('gt-qui'); if (dove.n > 0) vai(qui, false); else scorri.scrollTop = 0; } else scorri.scrollTop = 0;
+      }).catch(() => {
+        if (g !== giroTesto || !document.contains(box)) return;
+        box.innerHTML = '<div class="riquadro ambra"><p>Il testo del capitolo non si è caricato: controlla la rete e riprova.</p><div class="riga-btn" style="margin-top:8px"><button class="btn piccolo" id="gt-riprova">Riprova</button></div></div>';
+      });
+    }
+    box.addEventListener('click', e => { if (e.target.closest('#gt-riprova')) { scorri.focus({ preventScroll: true }); carica(); } });
+    carica();
+    if (!ricerca) return;
+    // «Trova il prossimo»: capoverso per capoverso, in giro; cambiando parola si riparte dal primo
+    const campo = d.querySelector('#gt-parola'), esito = d.querySelector('#gt-esito');
+    let trovati = [], ora = -1, ultima = null;
+    d.querySelector('#gt-cerca').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!capoversi) { esito.textContent = 'Il capitolo non è ancora caricato.'; return; }
+      if (campo.value !== ultima) { trovati = capoversiCon(capoversi, campo.value); ora = -1; ultima = campo.value; }
+      $$('p.gt-trovato', box).forEach(x => x.classList.remove('gt-trovato'));
+      if (!trovati.length) { esito.textContent = normalizzaRicerca(campo.value).length < 2 ? 'Scrivi almeno due lettere.' : 'Nessun capoverso la contiene.'; return; }
+      ora = prossimoTrovato(trovati.length, ora);
+      const el = box.querySelector(`p[data-n="${trovati[ora]}"]`);
+      if (el) { el.classList.add('gt-trovato'); vai(el, true); }
+      esito.textContent = `Capoverso ${ora + 1} di ${trovati.length}`;
+    });
   }
 
   /* ---------- uscita: «<protagonista> ce l'ha fatta», riepilogo, debrief, parere per l'autore ---------- */
