@@ -50,8 +50,8 @@
       "t": "Renzo: «signor curato, in presenza di questi testimoni, quest’è mia moglie.»"
      },
      {
-      "x": 478,
-      "y": 564,
+      "x": 470,
+      "y": 325,
       "t": "Lucia, tutta tremante, riesce a dire soltanto: «e questo...»"
      }
     ],
@@ -122,7 +122,7 @@
     },
     "h": [
      "Il Griso ci aveva «messo l’occhio, la mattina»: è un albero da frutto.",
-     "Tre lettere, comincia con «f»: i suoi frutti sono dolci e maturano a fine estate."
+     "Quattro lettere, comincia con «f»: i suoi frutti dolci maturano a fine estate."
     ],
     "p": [
      40,
@@ -197,7 +197,7 @@
      {
       "x": 369,
       "y": 510,
-      "t": "Il padre guardiano, con la lettera, «sarà per voi un altro fra Cristoforo»."
+      "t": "Date la lettera al padre guardiano: «sarà per voi un altro fra Cristoforo»."
      },
      {
       "x": 803,
@@ -205,14 +205,14 @@
       "t": "«Lì vedrete un battello fermo; direte: barca; vi sarà domandato per chi…»"
      }
     ],
-    "c": "Al battello vi domandano per chi è la barca: che cosa dovete rispondere? Scrivi le due parole.",
+    "c": "Al battello vi domandano per chi è la barca. «Risponderete: san ……»: scrivi il nome che manca.",
     "s": {
      "t": "p",
-     "v": "san Francesco"
+     "v": "Francesco"
     },
     "h": [
      "Fra Cristoforo dà due parole d’ordine: la prima è «barca». Leggi come continua.",
-     "È il santo fondatore dei frati cappuccini: san F…"
+     "È il santo di Assisi, padre di tutti i frati francescani: comincia con «Fran»."
     ],
     "p": [
      71,

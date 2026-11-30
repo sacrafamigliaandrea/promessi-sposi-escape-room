@@ -4,100 +4,282 @@
   "cap": 2,
   "rev": 1,
   "tit": "Le nozze rimandate",
-  "cop": "s21",
+  "cop": "s26",
   "pro": "pp1",
   "mis": "Renzo deve scoprire perché don Abbondio rimanda le nozze e portare a Lucia la notizia.",
-  "est": [3, 0, 485],
+  "est": [
+   3,
+   0,
+   485
+  ],
   "r": [
    {
     "i": [
-     { "x": 470, "y": 230, "t": "Passa la notte in «consulte angosciose» e si rivolta nel letto." },
-     { "x": 765, "y": 370, "t": "«…ho poi due mesi di respiro; e, in due mesi, può nascer di gran cose.»" }
+     {
+      "x": 470,
+      "y": 230,
+      "t": "Passa la notte in «consulte angosciose» e si rivolta nel letto."
+     },
+     {
+      "x": 765,
+      "y": 370,
+      "t": "«…ho poi due mesi di respiro; e, in due mesi, può nascer di gran cose.»"
+     }
     ],
     "c": "Qual è il piano di don Abbondio per la mattina? «Guadagnar ……»: scrivi la parola nascosta.",
-    "s": { "t": "p", "v": "tempo" },
-    "h": ["Il curato non vuole né celebrare né confessare: cerca soltanto di rimandare.", "Cinque lettere: è ciò che si misura in ore, giorni e mesi."],
-    "p": [0, 1006, 1344]
-   },
-   {
-    "i": [
-     { "x": 285, "y": 185, "t": "Arriva «in gran gala, con penne di vario colore al cappello».", "k": "pp1" },
-     { "x": 345, "y": 420, "t": "«…con la lieta furia d’un uomo di vent’anni…»" }
+    "s": {
+     "t": "p",
+     "v": "tempo"
+    },
+    "h": [
+     "Il curato non vuole né celebrare né confessare: cerca soltanto di rimandare.",
+     "Cinque lettere: è ciò che si misura in ore, giorni e mesi."
     ],
-    "c": "Quanti anni ha Renzo, il giorno in cui deve sposare Lucia? Scrivi il numero in cifre.",
-    "s": { "t": "c", "v": "20" },
-    "h": ["L’età è scritta in lettere in uno degli indizi: trasformala in cifre.", "Due volte dieci."],
-    "p": [3, 0, 173]
+    "p": [
+     0,
+     1006,
+     1344
+    ]
    },
    {
     "i": [
-     { "x": 500, "y": 150, "t": "«Sapete voi quanti siano gl’impedimenti dirimenti?»" },
-     { "x": 730, "y": 640, "t": "«Error, conditio, votum…» cominciava, «contando sulla punta delle dita»." }
+     {
+      "x": 285,
+      "y": 185,
+      "t": "Arriva «in gran gala, con penne di vario colore al cappello».",
+      "k": "pp1"
+     },
+     {
+      "x": 345,
+      "y": 420,
+      "t": "«…con la lieta furia d’un uomo di vent’anni…»"
+     }
+    ],
+    "c": "Renzo va dal curato «con la lieta furia d’un uomo di» quanti anni? Scrivi il numero in cifre.",
+    "s": {
+     "t": "c",
+     "v": "20"
+    },
+    "h": [
+     "L’età è scritta in lettere in uno degli indizi: trasformala in cifre.",
+     "Due volte dieci."
+    ],
+    "p": [
+     3,
+     0,
+     173
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 500,
+      "y": 150,
+      "t": "«Sapete voi quanti siano gl’impedimenti dirimenti?»"
+     },
+     {
+      "x": 850,
+      "y": 170,
+      "t": "«Error, conditio, votum…» cominciava, «contando sulla punta delle dita»."
+     }
     ],
     "c": "«Che vuol ch’io faccia del suo ……»: con quale parola storpiata Renzo chiama il latino del curato?",
-    "s": { "t": "p", "v": "latinorum" },
-    "h": ["Renzo interrompe il curato e storpia una parola, per prenderlo in giro.", "È «latino» con una finale in -orum, come le parole dei dotti."],
-    "p": [25, 0, 89]
+    "s": {
+     "t": "p",
+     "v": "latinorum"
+    },
+    "h": [
+     "Renzo interrompe il curato e storpia una parola, per prenderlo in giro.",
+     "È «latino» con una finale in -orum, come le parole dei dotti."
+    ],
+    "p": [
+     25,
+     0,
+     89
+    ]
    },
    {
     "i": [
-     { "x": 565, "y": 185, "t": "Esce facendo «un inchino men profondo del solito»." },
-     { "x": 845, "y": 470, "t": "«…quell’accennar sempre qualche gran cosa, non dicendo mai nulla di chiaro»" }
+     {
+      "x": 565,
+      "y": 185,
+      "t": "Esce facendo «un inchino men profondo del solito»."
+     },
+     {
+      "x": 500,
+      "y": 330,
+      "t": "«…quell’accennar sempre qualche gran cosa, non dicendo mai nulla di chiaro»"
+     }
     ],
     "c": "Renzo pensa che sotto ci sia «un …… diverso» da quello che il curato vuole far credere: quale?",
-    "s": { "t": "p", "v": "mistero" },
-    "h": ["Le stranezze del curato fanno pensare a un segreto che non si vede.", "Sette lettere, comincia con «mi»: Renzo ci ripensa mentre parla con Perpetua."],
-    "p": [53, 189, 761]
+    "s": {
+     "t": "p",
+     "v": "mistero"
+    },
+    "h": [
+     "Rileggi che cosa pensa Renzo appena uscito dalla canonica: sotto c’è qualcosa di nascosto.",
+     "Sette lettere, comincia con «mi»: Renzo ci pensa camminando verso la casa di Lucia."
+    ],
+    "p": [
+     53,
+     189,
+     761
+    ]
    },
    {
     "i": [
-     { "x": 695, "y": 340, "t": "«Oh! vi par egli ch’io sappia i segreti del mio padrone?»", "k": "ps2" },
-     { "x": 710, "y": 740, "t": "«Pover’uomo! se pecca, è per troppa bontà.»" }
+     {
+      "x": 695,
+      "y": 340,
+      "t": "«Oh! vi par egli ch’io sappia i segreti del mio padrone?»",
+      "k": "ps2"
+     },
+     {
+      "x": 710,
+      "y": 740,
+      "t": "«Pover’uomo! se pecca, è per troppa bontà.»"
+     }
     ],
     "c": "Perpetua assicura: «lui non ci ha colpa». Di chi parla? Scegli la sua carta nel repertorio.",
-    "s": { "t": "k", "v": "pp3" },
-    "h": ["Perpetua difende sempre la stessa persona: quella per cui lavora.", "È «il mio padrone»: il curato del paese."],
-    "p": [61, 0, 188]
-   },
-   {
-    "i": [
-     { "x": 340, "y": 240, "t": "«Ah! ah! parlerà ora, signor curato?»" },
-     { "x": 845, "y": 620, "t": "Il curato «spiccò un salto dal suo seggiolone, per lanciarsi all’uscio»." }
+    "s": {
+     "t": "k",
+     "v": "pp3"
+    },
+    "h": [
+     "Perpetua difende sempre la stessa persona: quella per cui lavora.",
+     "È «il mio padrone»: il curato del paese."
     ],
-    "c": "Il curato tenta la fuga verso l’uscio: tocca il punto dove Renzo gira la chiave.",
-    "s": { "t": "u", "v": { "x": 474, "y": 459, "r": 45 } },
-    "h": ["Renzo arriva alla porta prima del curato: guarda la porta alle sue spalle.", "«Girò la chiave, e se la mise in tasca»: tocca la serratura accanto alla maniglia."],
-    "p": [68, 0, 339]
+    "p": [
+     61,
+     0,
+     188
+    ]
    },
    {
     "i": [
-     { "x": 590, "y": 430, "t": "Cammina «a passi infuriati verso casa», con «una smania addosso»." },
-     { "x": 170, "y": 480, "t": "La casa di don Rodrigo è «come una fortezza, guarnita di bravi al di dentro»." }
+     {
+      "x": 340,
+      "y": 240,
+      "t": "«Ah! ah! parlerà ora, signor curato?»"
+     },
+     {
+      "x": 845,
+      "y": 620,
+      "t": "Il curato «spiccò un salto dal suo seggiolone, per lanciarsi all’uscio»."
+     }
+    ],
+    "c": "Il curato tenta la fuga verso l’uscio: tocca ciò che Renzo usa per impedirgliela.",
+    "s": {
+     "t": "u",
+     "v": {
+      "x": 474,
+      "y": 459,
+      "r": 45
+     }
+    },
+    "h": [
+     "Renzo arriva alla porta prima del curato: guarda la porta alle sue spalle.",
+     "«Girò la chiave, e se la mise in tasca»: tocca la serratura accanto alla maniglia."
+    ],
+    "p": [
+     68,
+     0,
+     339
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 590,
+      "y": 430,
+      "t": "Cammina «a passi infuriati verso casa», con «una smania addosso»."
+     },
+     {
+      "x": 170,
+      "y": 480,
+      "t": "La casa di don Rodrigo è «come una fortezza, guarnita di bravi al di dentro»."
+     }
     ],
     "c": "Ripercorri i pensieri di Renzo mentre torna verso casa: metti in ordine i quattro momenti, dal primo all’ultimo.",
-    "s": { "t": "o", "v": ["La casa-fortezza", "Lo schioppo e la siepe", "«E Lucia?»", "Il risveglio dal sogno"] },
-    "h": ["Prima la rabbia immagina la vendetta; poi un nome lo fa tornare in sé.", "Fortezza, poi schioppo dietro la siepe; poi il nome di Lucia; infine il risveglio."],
-    "p": [95, 1497, 2050]
+    "s": {
+     "t": "o",
+     "v": [
+      "La casa-fortezza",
+      "Lo schioppo e la siepe",
+      "«E Lucia?»",
+      "Il risveglio dal sogno"
+     ]
+    },
+    "h": [
+     "Prima la rabbia immagina la vendetta; poi un nome lo fa tornare in sé.",
+     "Fortezza, poi schioppo dietro la siepe; poi il nome di Lucia; infine il risveglio."
+    ],
+    "p": [
+     95,
+     1497,
+     2050
+    ]
    },
    {
     "i": [
-     { "x": 470, "y": 620, "t": "Renzo annuncia: «per oggi, tutto è a monte»." },
-     { "x": 630, "y": 620, "t": "Le trecce sono «trapassate da lunghi spilli d’argento»." }
+     {
+      "x": 470,
+      "y": 620,
+      "t": "Renzo annuncia: «per oggi, tutto è a monte»."
+     },
+     {
+      "x": 630,
+      "y": 620,
+      "t": "Le trecce sono «trapassate da lunghi spilli d’argento»."
+     }
     ],
     "c": "Tocca l’ornamento da sposa che Manzoni paragona ai «raggi d’un’aureola».",
-    "s": { "t": "u", "v": { "x": 688, "y": 218, "r": 55 } },
-    "h": ["Guarda la testa di Lucia, vestita per le nozze.", "Sono gli spilli d’argento che girano attorno alle trecce: tocca quella corona."],
-    "p": [98, 376, 684]
+    "s": {
+     "t": "u",
+     "v": {
+      "x": 688,
+      "y": 218,
+      "r": 55
+     }
+    },
+    "h": [
+     "Guarda la testa di Lucia, vestita per le nozze.",
+     "Sono gli spilli d’argento che girano attorno alle trecce: tocca quella corona."
+    ],
+    "p": [
+     98,
+     376,
+     684
+    ]
    },
    {
     "i": [
-     { "x": 440, "y": 410, "t": "«Corro a chiamar mia madre, e a licenziar le donne: bisogna che siam soli.»", "k": "pp2" },
-     { "x": 585, "y": 640, "t": "La mette in sospetto «la parolina all’orecchio» e lo sparire della figlia." }
+     {
+      "x": 440,
+      "y": 410,
+      "t": "«Corro a chiamar mia madre, e a licenziar le donne: bisogna che siam soli.»",
+      "k": "pp2"
+     },
+     {
+      "x": 585,
+      "y": 640,
+      "t": "La mette in sospetto «la parolina all’orecchio» e lo sparire della figlia."
+     }
     ],
     "c": "Chi scende a vedere che cosa succede e resta sola con Renzo, mentre Lucia congeda le donne? Scegli la sua carta.",
-    "s": { "t": "k", "v": "pp6" },
-    "h": ["È la persona che Lucia dice di correre a chiamare.", "È la madre di Lucia: cercala fra i personaggi principali."],
-    "p": [108, 0, 224]
+    "s": {
+     "t": "k",
+     "v": "pp6"
+    },
+    "h": [
+     "È la persona che Lucia dice di correre a chiamare.",
+     "È la madre di Lucia: cercala fra i personaggi principali."
+    ],
+    "p": [
+     108,
+     0,
+     224
+    ]
    }
   ]
  },
