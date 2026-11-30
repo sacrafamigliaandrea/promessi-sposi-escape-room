@@ -340,8 +340,8 @@ costruttore li ritocca verificando il contrasto.
 
 Riscontri, presi dalle tinte dell'acquerello e mai rossi: **ambra/ocra** per errori e avvisi, **verde oliva**
 per ciò che è riuscito, **azzurro lago** per le informazioni. Il rosso dei mantelli dei bravi resta nelle
-vignette e non entra nell'interfaccia. Caratteri: maiuscoletto con grazie per i titoli, come nel cartiglio;
-un carattere molto leggibile per i testi lunghi (il capitolo) e per i campi. Mai emoji.
+vignette e non entra nell'interfaccia. Caratteri: Atkinson Hyperlegible ovunque, anche per titoli, cartigli e pulsanti (vedi «Caratteri», 30/11/2026);
+la gerarchia la fanno grandezza e peso, niente maiuscoletto. Mai emoji.
 
 **Manzoni nell'app** [A]. La tavola «Alessandro Manzoni — La vita e le opere» (9 vignette, ritagliate in
 `manzoni/K.webp`) compare in due punti. Nella home, sotto il titolo, c'è la striscia dei nove momenti della vita, con

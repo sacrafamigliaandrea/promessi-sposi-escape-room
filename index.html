@@ -1080,8 +1080,8 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   </div>
 </section>
 
-<!-- trailer d'apertura: parte dopo «Entra» alla prima apertura della pagina, si rivede dal menu («Guarda il trailer»).
-     I quadri li costruisce Trailer dentro #tr-scena; «Salta» (o Esc) porta al menu. -->
+<!-- trailer d'apertura: parte dopo «Entra» alla prima apertura della pagina, si rivede dal romanzo («Guarda il trailer»).
+     I quadri li costruisce Trailer dentro #tr-scena; «Salta» (o Esc) porta al romanzo (schermo «menu»). -->
 <section class="schermo" id="s-trailer" aria-labelledby="t-trailer">
   <h1 id="t-trailer" class="solo-lettore" tabindex="-1">Trailer di Promessi Sposi Escape Room</h1>
   <div class="tr-scena" id="tr-scena" aria-hidden="true"></div>
@@ -1216,7 +1216,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
     <div class="destra"><span class="firma" data-firma></span></div>
   </header>
   <div class="corpo"><div class="largo">
-    <!-- firma e codice personale (prima stavano nel menu): li legge e scrive Menu -->
+    <!-- firma e codice personale (prima stavano nel menu, oggi «Il romanzo»): li legge e scrive il modulo Menu -->
     <section class="filetto pannello mie-profilo" aria-labelledby="mie-t-firma">
       <h2 id="mie-t-firma" class="solo-lettore">La tua firma</h2>
       <div>
@@ -2132,7 +2132,7 @@ function raggruppaBacheca(voci, aperti, esempio) {
   });
 }
 /* la giocata va all'archivio? Mai per la stanza d'esempio, mai per una stanza dell'autore (falserebbe i suoi numeri).
-   mie = sid delle stanze firmate con il codice personale in uso (S.mie): lo riempiono «Ne ho già uno» del menu e
+   mie = sid delle stanze firmate con il codice personale in uso (S.mie): lo riempiono «Ne ho già uno» di Le mie stanze e
    «Riprendi una bozza» (sid dell'azione autore) e l'officina, che aggiunge il sid dopo ogni bozza salvata. */
 function registraGiocata(voce, mie) {
   if (!voce || voce.esempio || !RE_SID_STANZA.test(String(voce.sid || ''))) return false;
@@ -2317,7 +2317,7 @@ function paramBozza(stanza, sid, v, codice, nick, base) {
 }
 /* risposte d'errore dell'azione bozza (e della rete) dette allo studente */
 const ERRORI_BOZZA = {
-  'codice': 'Il codice personale non torna: ricontrollalo nel menu, alla voce Codice personale.',
+  'codice': 'Il codice personale non torna: ricontrollalo in «Le mie stanze», alla voce Codice personale.',
   'in-attesa': 'La stanza aspetta il docente: non si può modificare finché non la approva o te la rimanda.',
   'approvata': 'È già in bacheca: per cambiarla crea la versione successiva.',
   'nascosta': 'Il docente ha tolto questa stanza dalla bacheca: per lavorarci ancora crea la versione successiva.',
@@ -2327,7 +2327,7 @@ const ERRORI_BOZZA = {
   'cambiata': 'Questa stanza è stata salvata da un altro dispositivo o da un salvataggio più recente: riaprila da “Riprendi una bozza” per non perdere nulla.',
   'pesante': 'La stanza è troppo pesante per l\'archivio: accorcia qualche testo e si salverà.',
   'rete': 'L\'archivio non ha risposto: controlla la rete. Riprovo da solo fra poco.',
-  'nickname troppo corto': 'Serve un nickname di almeno 3 caratteri: scrivilo nel menu, alla voce La tua firma.',
+  'nickname troppo corto': 'Serve un nickname di almeno 3 caratteri: scrivilo in «Le mie stanze», alla voce Nickname.',
 };
 function erroreBozza(errore) {
   const e = String(errore || '');
@@ -2931,7 +2931,7 @@ const pulisciNick = s => String(s || '').replace(/[^A-Za-z0-9_À-ÿ]/g, '').slic
 /* ---------- S: stato della sessione. Vive solo in memoria: salva() resta vuota come in Houses Dash ----------
    nick = la firma (nome di fantasia) · codice = codice personale (firma di autore). Niente Casate, punti o classifica.
    mie = sid delle stanze firmate con il codice in uso: una stanza giocata dal suo autore non manda dati all'archivio
-   (registraGiocata). La riempiono «Ne ho già uno» (Menu, azione autore), «Riprendi una bozza» dell'officina e ogni
+   (registraGiocata). La riempiono «Ne ho già uno» (Le mie stanze, azione autore), «Riprendi una bozza» dell'officina e ogni
    bozza salvata dall'officina (il sid entra dopo la risposta ok). */
 const S = { nick: '', codice: nuovoCodice(), ritrovato: false, mie: [] };
 function salva() {}
@@ -5658,7 +5658,7 @@ const Mie = (() => {
    ===================================================================== */
 const Romanzo = (() => {
   const APERTI = capitoliAperti(CONFIG.CAPITOLI_APERTI, CAPITOLI);
-  let cap = 0, scheda = 'leggi', ricerca = '', toccata = -1, rafScorri = 0, giroTesto = 0, testoPronto = false;
+  let cap = 0, scheda = 'leggi', ricerca = '', toccata = -1, rafScorri = 0, giroTesto = 0, testoPronto = false, oraUltima = null;
   const due = n => String(n).padStart(2, '0');
   const calmo = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const nomeStanze = k => (k === 1 ? '1 stanza' : k + ' stanze');
@@ -5734,7 +5734,7 @@ const Romanzo = (() => {
         <span class="dida" aria-hidden="true">${esc(d)}</span></button></li>`;
     }).join('');
     $('#ca-fuori').hidden = true;
-    ora([]);
+    oraUltima = null; ora([]);
   }
   /* il testo del capitolo: un <p> per capoverso (textContent), in fondo capitolo precedente e successivo */
   function testo() {
@@ -5783,11 +5783,15 @@ const Romanzo = (() => {
     c.agganci.forEach(a => { const p = box.querySelector(`#ca-capoversi p[data-n="${a}"]`); if (p) cima[a] = p.offsetTop; });
     const fondo = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
     const ks = vignetteInLettura(c.agganci, c.fuori, cima, fondo ? Infinity : box.scrollTop + box.clientHeight / 3);
-    $$('#ca-vignette .ca-vig').forEach(b => b.classList.toggle('in-lettura', ks.indexOf(+b.dataset.k) >= 0));
+    const chiave = cap + ':' + ks.join(',');
+    if (chiave !== oraUltima) $$('#ca-vignette .ca-vig').forEach(b => b.classList.toggle('in-lettura', ks.indexOf(+b.dataset.k) >= 0));
     ora(ks);
   }
   /* la riga sotto le vignette: che cosa si sta leggendo (non annunciata: cambia a ogni scorrimento) */
   function ora(ks) {
+    const chiave = cap + ':' + ks.join(',');
+    if (chiave === oraUltima) return;                    // scorrendo si riscrive solo quando cambia
+    oraUltima = chiave;
     const c = CAPITOLI[cap], el = $('#ca-ora');
     if (!c || !ks.length) { el.textContent = 'Tocca una vignetta: il testo va al punto in cui comincia la sua scena.'; el.classList.remove('si'); return; }
     el.classList.add('si');
@@ -5799,7 +5803,11 @@ const Romanzo = (() => {
   function gioca() {
     if (!cap) return;
     const gr = Bacheca.gruppo(cap), st = Bacheca.stato, n = gr.stanze.length;
-    const conta = $('#ca-conta'); conta.hidden = !n || st === 'carico' || st === 'vuoto'; conta.textContent = n;
+    // il numero sulla scheda «Gioca» è lo stesso della scheda del capitolo nel romanzo: le stanze dei compagni in
+    // bacheca (stanzePerCapitolo), senza l'esempio; nulla mentre carica, in prova o se l'archivio non risponde
+    const c = conti(), k = c ? c[cap] || 0 : 0;
+    const conta = $('#ca-conta'); conta.hidden = !k; conta.textContent = k;
+    $('#ca-tab-gioca').setAttribute('aria-label', 'Gioca' + (k ? ', ' + nomeStanze(k) + ' dei compagni' : ''));
     const avv = st === 'carico' || st === 'vuoto' ? '<p class="riquadro lago" role="status">Carico le stanze approvate dal docente…</p>'
       : st === 'errore' ? '<div class="riquadro ambra ba-errore" role="alert"><p><b>L\'archivio non risponde.</b> Controlla la rete e riprova.' + (cap === STANZA_ESEMPIO.cap ? ' La stanza d\'esempio si gioca comunque.' : '') + '</p><button class="btn piccolo" id="ca-ba-riprova">Riprova</button></div>'
       : st === 'prova' ? '<p class="riquadro ambra"><b>Modalità prova: nessun archivio collegato.</b> Le stanze dei compagni compaiono quando l\'archivio della scuola è collegato.</p>' : '';
@@ -5857,6 +5865,11 @@ const Romanzo = (() => {
     const x = leggiCollegamento(location.hash, APERTI);
     if (!x) return false;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    // dentro una stanza o nell'officina un collegamento non porta via: si perderebbe la partita o il lavoro
+    if (schermoAttivo === 'gioco' || schermoAttivo === 'officina' || schermoAttivo === 'trailer') {
+      avviso('Per aprire il capitolo ' + romano(x.cap) + ' esci prima ' + (schermoAttivo === 'officina' ? 'dall\'officina' : schermoAttivo === 'gioco' ? 'dalla stanza' : 'dal trailer') + ', poi tocca di nuovo il collegamento.', 5000);
+      return true;
+    }
     apri(x.cap, x.scheda || null);
     return true;
   }
@@ -5987,7 +6000,7 @@ const Musica = (() => {
    TRAILER d'apertura: legge TRAILER (dati) e tempiTrailer/cueAttivo (tempi), costruisce un quadro alla volta e lo anima
    a ogni fotogramma. Orologio: se audio/trailer.mp3 suona, il tempo è audio.currentTime e i tempi sono scalati sulla
    durata del file (la voce comanda i tagli); se il file manca o non parte entro 2,5 s, un orologio interno (fermo
-   quando la pagina è nascosta: passo massimo 0,1 s per fotogramma). Dopo la voce, la coda sul titolo, poi il menu.
+   quando la pagina è nascosta: passo massimo 0,1 s per fotogramma). Dopo la voce, la coda sul titolo, poi il romanzo (schermo «menu»).
    Niente Fullscreen API, niente window.open, niente memoria sul dispositivo (SPIN Safe Browser).
    «Riduci movimento»: niente zoom né carrellate, i quadri si danno il cambio in dissolvenza e le parole compaiono piano.
    ===================================================================== */
