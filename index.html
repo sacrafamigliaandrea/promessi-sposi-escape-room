@@ -747,6 +747,49 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   .dati-numeri{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 
+/* ---------- officina: «Guida passo passo» (Assistente) ----------
+   Il pulsante è azzurro lago e pulsa (alone che si allarga) finché lo studente non lo apre la prima volta nella sessione;
+   con «riduci movimento» niente pulsazione, un alone fermo. La guida sta sopra il cassetto del testo (40) e sotto la
+   modale (50): se si apre una finestra, la guida si chiude. Il riflettore scurisce il resto con un'ombra enorme. */
+.btn.of-guida{background:var(--lago);border-color:#24485D;color:var(--carta-chiara);box-shadow:inset 0 0 0 2px var(--lago), inset 0 0 0 3px rgba(250,241,220,.45);}
+.btn.of-guida:hover{background:#376B89;}
+.btn.of-guida.lampeggia{animation:as-pulsa 1.8s ease-in-out infinite;}
+@keyframes as-pulsa{
+  0%{box-shadow:inset 0 0 0 2px var(--lago), inset 0 0 0 3px rgba(250,241,220,.45), 0 0 0 0 rgba(110,151,170,.85);opacity:1;}
+  60%{box-shadow:inset 0 0 0 2px var(--lago), inset 0 0 0 3px rgba(250,241,220,.45), 0 0 0 11px rgba(110,151,170,0);opacity:.86;}
+  100%{box-shadow:inset 0 0 0 2px var(--lago), inset 0 0 0 3px rgba(250,241,220,.45), 0 0 0 0 rgba(110,151,170,0);opacity:1;}
+}
+.as-guida{position:fixed;inset:0;z-index:45;}
+.as-velo{position:absolute;inset:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.as-velo.buio{background:rgba(28,19,9,.55);}
+.as-luce{position:absolute;border:3px solid var(--lago);border-radius:10px;pointer-events:none;
+  box-shadow:inset 0 0 0 2px #FFF8E8, 0 0 0 2px #FFF8E8, 0 0 0 200vmax rgba(28,19,9,.55);}
+.as-freccia{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.as-alone{fill:none;stroke:#FFF8E8;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;}
+.as-filo{fill:none;stroke:var(--lago);stroke-width:3.5;stroke-linecap:round;}
+.as-punta{fill:var(--lago);stroke:var(--lago);stroke-width:2;stroke-linejoin:round;}
+/* etichetta azzurro lago, testo chiaro (#FFF8E8 su #2F5D78: contrasto circa 6,6:1), solo Atkinson Hyperlegible */
+.as-carta{position:absolute;left:0;top:0;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;
+  -webkit-overflow-scrolling:touch;padding:14px 18px 16px;background:var(--lago);color:#FFF8E8;border:2px solid #24485D;border-radius:8px;font-family:var(--f-testo);
+  box-shadow:inset 0 0 0 3px var(--lago), inset 0 0 0 4px rgba(255,248,232,.5), 0 10px 30px rgba(28,19,9,.35);}
+.as-carta *{font-family:var(--f-testo);}
+.as-carta :focus-visible{outline:3px solid #FFF8E8;outline-offset:2px;}
+.as-conta{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--lago-fondo);}
+.as-titolo{font-size:22px;font-weight:700;letter-spacing:0;line-height:1.25;margin:2px 0 6px;color:#FFFFFF;}
+.as-testo{font-size:17px;line-height:1.5;}
+.as-nota{margin-top:10px;font-size:16px;}
+.as-btn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;}
+.as-btn .btn{background:#FFF8E8;border-color:#FFF8E8;color:var(--lago);box-shadow:none;}
+.as-btn .btn:hover{background:#FFFFFF;}
+.as-btn .btn.primo{background:#FFFFFF;border:2px solid #FFF8E8;color:#24485D;box-shadow:inset 0 0 0 2px var(--lago-filo);}
+.as-btn .btn.piano{background:transparent;border-color:transparent;color:#FFF8E8;}
+.as-btn .btn.piano:hover{background:rgba(255,248,232,.14);}
+.as-btn #as-avanti{margin-left:auto;}
+.as-btn #as-chiudi{order:-1;padding-left:4px;padding-right:8px;}
+@media (prefers-reduced-motion:reduce){
+  .btn.of-guida.lampeggia{animation:none;box-shadow:inset 0 0 0 2px var(--lago), inset 0 0 0 3px rgba(250,241,220,.45), 0 0 0 4px rgba(110,151,170,.65);}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none !important;} .g-anello{animation:none;opacity:.7;}}
 
 /* ---------- trailer d'apertura (Task 13b) ----------
@@ -898,6 +941,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   <symbol id="i-mirino" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol>
   <symbol id="i-carte" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="1"/><path d="M8 3h12v15"/></symbol>
   <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-guida" viewBox="0 0 24 24"><path d="M12 3v18M9 21h6M12 5h6.5l2 2.5-2 2.5H12M12 12H5.5l-2 2.5 2 2.5H12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
   <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
   <symbol id="i-muto" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></symbol>
@@ -1019,7 +1063,8 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   <header class="testata">
     <div><button class="btn piccolo" id="of-menu"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Menu</button></div>
     <h1 id="t-officina" class="cartiglio-wrap" tabindex="-1"><span class="cartiglio">Officina</span></h1>
-    <div class="destra"><span class="firma" data-firma></span></div>
+    <div class="destra"><button class="btn piccolo of-guida lampeggia" id="of-guida" aria-haspopup="dialog" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-guida"/></svg>Guida passo passo</button>
+      <span class="firma" data-firma></span></div>
   </header>
   <!-- il contenuto lo scrive Officina: scelta del capitolo, oppure l'editor della stanza (barra, striscia, riquadro, testo) -->
   <div class="corpo" id="of-corpo"><div class="largo" id="officina-corpo"></div></div>
@@ -1046,6 +1091,20 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
 
 <div id="modale" hidden><div class="modale-scatola filetto" id="modale-scatola" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="avviso" role="status"></div>
+<!-- Guida passo passo dell'officina (Assistente): velo, riflettore sul pezzo indicato, freccia, etichetta. Testi da PASSI_ASSISTENTE -->
+<div class="as-guida" id="as-guida" hidden>
+  <div class="as-velo" id="as-velo"></div>
+  <div class="as-luce" id="as-luce" hidden></div>
+  <svg class="as-freccia" id="as-freccia" aria-hidden="true" focusable="false"><g id="as-freccia-g"><path class="as-alone" id="as-alone"/><path class="as-filo" id="as-filo"/><path class="as-punta" id="as-punta"/></g></svg>
+  <div class="as-carta" id="as-carta" role="dialog" aria-modal="true" aria-labelledby="as-titolo" aria-describedby="as-testo" tabindex="-1">
+    <p class="as-conta" id="as-conta"></p>
+    <div aria-live="polite"><h2 class="as-titolo" id="as-titolo"></h2><p class="as-testo" id="as-testo"></p>
+      <p class="riquadro ambra as-nota" id="as-nota" hidden></p></div>
+    <div class="as-btn"><button class="btn piccolo" id="as-indietro"><svg class="ic" aria-hidden="true"><use href="#i-indietro"/></svg>Indietro</button>
+      <button class="btn primo piccolo" id="as-avanti"><span id="as-avanti-t">Avanti</span><svg class="ic" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+      <button class="btn piccolo piano" id="as-chiudi">Chiudi</button></div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -1325,6 +1384,98 @@ const MANZONI = [
   { img: 'manzoni/9.webp', didascalia: 'Il cordoglio nazionale e il mito letterario (1873)' },
 ];
 /*MANZONI-FINE*/
+
+/* ---------- ASSISTENTE: i passi della «Guida passo passo» dell'officina (etichette e frecce sopra l'editor).
+   Solo dati: la logica è in Assistente (più sotto), il calcolo delle posizioni nel blocco ASSISTENTE-POSIZIONE.
+   L'ordine segue guida-docenti.html, sezione 4 «Come si costruisce una stanza», con le parole di un dodicenne.
+   bersaglio = selettore CSS del pezzo da indicare (con la virgola vale il primo presente nella pagina);
+   lato = dove mettere l'etichetta: 'auto' | 'sopra' | 'sotto' | 'sinistra' | 'destra' (se non c'è spazio decide da sé);
+   prepara = nome di una funzione di Assistente (PREPARA) che rende visibile il bersaglio: cambia vista o apre il cassetto
+   del testo, mai i dati della stanza. Testi costanti, scritti con textContent: titolo al massimo 40 caratteri, testo 220.
+   Prova: node strumenti/prova-assistente.js */
+/*ASSISTENTE-INIZIO*/
+const PASSI_ASSISTENTE = [
+  { id: 'capitolo', bersaglio: '.of-cap, .of-dove', lato: 'auto', titolo: 'Scegli il capitolo',
+    testo: 'Tocca la tavola di un capitolo che hai già letto: le sue nove vignette diventano i nove riquadri della stanza. Se l’hai già scelto, il suo nome è scritto qui.' },
+  { id: 'titolo', bersaglio: '#of-tit', lato: 'sotto', prepara: 'apriScheda', titolo: 'Dai un titolo alla stanza',
+    testo: 'Si comincia dalla scheda della stanza. Scrivi un titolo breve che incuriosisca: è la prima cosa che i compagni leggono in bacheca.' },
+  { id: 'protagonista', bersaglio: '#of-pro', lato: 'auto', prepara: 'apriScheda', titolo: 'Scegli il protagonista',
+    testo: 'Chi gioca risolve gli enigmi nei panni di questo personaggio. Se nel capitolo non c’è un protagonista chiaro, scegli un testimone della scena.' },
+  { id: 'missione', bersaglio: '#of-mis', lato: 'sotto', prepara: 'apriScheda', titolo: 'Scrivi la missione',
+    testo: 'In una frase: chi deve fare che cosa. Per esempio: «Renzo deve convincere don Abbondio a celebrare le nozze».' },
+  { id: 'estratto', bersaglio: '#of-sez-est', lato: 'auto', prepara: 'apriScheda', titolo: 'Controlla l’estratto d’ingresso',
+    testo: 'È il brano di Manzoni che chi gioca legge entrando. L’officina te lo propone: per cambiarlo evidenzia un brano nel testo del capitolo e tocca «Usa come estratto».' },
+  { id: 'copertina', bersaglio: '#of-cop', lato: 'auto', prepara: 'apriScheda', titolo: 'Scegli la copertina',
+    testo: 'Uno scenario del repertorio, senza personaggi: compare sulla scheda della stanza in bacheca e alla fine, quando si esce.' },
+  { id: 'striscia', bersaglio: '#of-striscia', lato: 'sotto', prepara: 'apriScheda', titolo: 'I nove riquadri',
+    testo: 'Questa striscia è la tua stanza: la scheda e i nove riquadri. Tocca un riquadro per lavorarci. Il segno di spunta dice che è completo.' },
+  { id: 'vignetta', bersaglio: '#of-vig', lato: 'auto', prepara: 'apriRiquadro', titolo: 'Nascondi gli indizi',
+    testo: 'Tocca la vignetta nel punto dove chi gioca dovrà cercare: lì nasce un indizio, da 1 a 3 per riquadro. Scrivi il frammento e, se vuoi, legagli una carta.' },
+  { id: 'serratura', bersaglio: '#of-sez-ser', lato: 'auto', prepara: 'apriRiquadro', titolo: 'Consegna e serratura',
+    testo: 'Scrivi la consegna, cioè la domanda che si legge sopra la serratura. Poi scegli il tipo di serratura: codice, parola, ordine, punto o carta.' },
+  { id: 'spinte', bersaglio: '#of-sez-sp', lato: 'auto', prepara: 'apriRiquadro', titolo: 'Due spinte per chi è bloccato',
+    testo: 'La prima spinta orienta, la seconda quasi risolve. La terza è la soluzione: la mostra il gioco da solo.' },
+  { id: 'passo', bersaglio: '#of-usa', lato: 'auto', prepara: 'apriTestoDelRiquadro', titolo: 'Il passo del romanzo',
+    testo: 'Nel testo del capitolo evidenzia il brano da cui nasce l’indizio e tocca «Usa come passo». Con il passo in tutti e 9 i riquadri la stanza vince il badge «Fedele al testo».' },
+  { id: 'contatori', bersaglio: '#of-conti', lato: 'sotto', titolo: 'Conta indizi e serrature',
+    testo: 'In tutta la stanza servono da 9 a 18 indizi e ogni tipo di serratura si usa al massimo 3 volte. Se un conto diventa ambra, hai superato il limite.' },
+  { id: 'salvataggio', bersaglio: '#of-salva', lato: 'sotto', titolo: 'Il salvataggio',
+    testo: 'Qui vedi se la bozza è salvata. Al primo salvataggio ricevi il codice personale: scrivilo sul diario, ti serve per riprendere la stanza la volta dopo.' },
+  { id: 'collaudo', bersaglio: '#of-azioni-stanza', lato: 'sopra', prepara: 'apriScheda', titolo: 'Collauda e invia',
+    testo: 'Quando non resta nulla da sistemare, gioca tu la stanza dall’inizio alla fine con «Collauda la stanza». Poi tocca «Invia al docente».' },
+];
+/*ASSISTENTE-FINE*/
+
+/* ---------- ASSISTENTE-POSIZIONE: JavaScript puro, niente DOM (provato da strumenti/prova-assistente.js) ----------
+   posizioneAssistente(bersaglio, carta, vista, lato, misure) → { lato, x, y, w, h, freccia }
+   bersaglio = { left, top, width, height } in pixel della finestra (già allargato dell'alone del riflettore), oppure null;
+   carta = { w, h } dell'etichetta; vista = { w, h } della finestra; lato come nei passi; misure = { margine, distanza }.
+   Il lato richiesto vale se c'è spazio; altrimenti il primo che ci sta fra sotto, sopra, destra, sinistra; se nessuno basta,
+   quello con più spazio in proporzione (l'etichetta può coprire un po' il bersaglio). L'etichetta resta sempre dentro la
+   finestra a «margine» pixel dai bordi. freccia = { x1, y1, x2, y2 }: parte dal bordo dell'etichetta rivolto al bersaglio
+   e arriva sul bordo del bersaglio; null senza bersaglio visibile o quando etichetta e bersaglio sono troppo vicini.
+   Senza bersaglio (o fuori dalla finestra) l'etichetta va al centro: lato 'centro'. */
+/*ASSISTENTE-POSIZIONE-INIZIO*/
+function posizioneAssistente(bersaglio, carta, vista, lato, misure) {
+  const M = misure && misure.margine >= 0 ? misure.margine : 12, D = misure && misure.distanza >= 0 ? misure.distanza : 40;
+  const W = vista.w, H = vista.h;
+  const w = Math.max(0, Math.min(carta.w, W - 2 * M)), h = Math.max(0, Math.min(carta.h, H - 2 * M));
+  const stringi = (v, a, b) => Math.max(a, Math.min(b, v));
+  const centro = () => ({ lato: 'centro', x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w, h, freccia: null });
+  if (!bersaglio) return centro();
+  // la parte del bersaglio che si vede nella finestra
+  const t = { l: Math.max(bersaglio.left, 0), t: Math.max(bersaglio.top, 0),
+    r: Math.min(bersaglio.left + bersaglio.width, W), b: Math.min(bersaglio.top + bersaglio.height, H) };
+  if (t.r - t.l < 4 || t.b - t.t < 4) return centro();
+  const spazio = { sotto: H - t.b - M, sopra: t.t - M, destra: W - t.r - M, sinistra: t.l - M };
+  const serve = { sotto: h + D, sopra: h + D, destra: w + D, sinistra: w + D };
+  const ORDINE = ['sotto', 'sopra', 'destra', 'sinistra'];
+  const ciSta = s => spazio[s] >= serve[s];
+  let s = ORDINE.indexOf(lato) >= 0 && ciSta(lato) ? lato : ORDINE.filter(ciSta)[0];
+  if (!s) s = ORDINE.slice().sort((a, b) => spazio[b] / serve[b] - spazio[a] / serve[a])[0];
+  const cx = (t.l + t.r) / 2, cy = (t.t + t.b) / 2;
+  let x, y;
+  if (s === 'sotto') { x = cx - w / 2; y = t.b + D; }
+  else if (s === 'sopra') { x = cx - w / 2; y = t.t - D - h; }
+  else if (s === 'destra') { x = t.r + D; y = cy - h / 2; }
+  else { x = t.l - D - w; y = cy - h / 2; }
+  x = Math.round(stringi(x, M, W - M - w)); y = Math.round(stringi(y, M, H - M - h));
+  // la freccia: sul lato dell'etichetta rivolto al bersaglio, il più vicino possibile al centro del bersaglio
+  const dentro = (v, a, b, r) => stringi(v, a + Math.min(r, (b - a) / 2), b - Math.min(r, (b - a) / 2));
+  let f = null;
+  if (s === 'sotto' || s === 'sopra') {
+    const x1 = dentro(cx, x, x + w, 24), x2 = dentro(x1, t.l, t.r, 10);
+    f = s === 'sotto' ? { x1, y1: y, x2, y2: t.b } : { x1, y1: y + h, x2, y2: t.t };
+    if (Math.abs(f.y1 - f.y2) < 16 || (s === 'sotto' ? f.y1 < f.y2 : f.y1 > f.y2)) f = null;
+  } else {
+    const y1 = dentro(cy, y, y + h, 24), y2 = dentro(y1, t.t, t.b, 10);
+    f = s === 'destra' ? { x1: x, y1, x2: t.r, y2 } : { x1: x + w, y1, x2: t.l, y2 };
+    if (Math.abs(f.x1 - f.x2) < 16 || (s === 'destra' ? f.x1 < f.x2 : f.x1 > f.x2)) f = null;
+  }
+  if (f) f = { x1: Math.round(f.x1), y1: Math.round(f.y1), x2: Math.round(f.x2), y2: Math.round(f.y2) };
+  return { lato: s, x, y, w, h, freccia: f };
+}
+/*ASSISTENTE-POSIZIONE-FINE*/
 
 /* ---------- TRAILER: la sequenza del trailer d'apertura (Task 13b). Solo dati: la logica è in Trailer (più sotto).
    Copione: docs/trailer-copione.md. Le frasi sono il «Testo semplice», parola per parola (*…* = corsivo).
@@ -4065,7 +4216,7 @@ const Officina = (() => {
           <div class="of-campo"><span class="etichetta">Copertina</span>
             ${cartaScelta(cop, 'Uno scenario del repertorio: compare sulla scheda in bacheca e sul fondo dell\'uscita.', 'of-cop', 'Scegli la copertina')}</div>
         </section>
-        <section class="filetto pannello" aria-labelledby="of-t-est">
+        <section class="filetto pannello" id="of-sez-est" aria-labelledby="of-t-est">
           <h2 id="of-t-est">L'estratto d'ingresso</h2>
           <p class="nota">Il brano che chi gioca legge entrando nella stanza: da ${L.estratto[0]} a ${L.estratto[1]} caratteri, dentro un solo capoverso.
             Te lo propongo dal punto del capitolo agganciato alla vignetta 1; per spostarlo o accorciarlo evidenzia un brano nel testo del capitolo e tocca «Usa come estratto».</p>
@@ -4075,7 +4226,7 @@ const Officina = (() => {
         </section>
       </div>
       <div id="of-problemi"></div>
-      <div class="riga-btn" style="margin-top:0">${azioni.map(a => `<button class="btn${a.primo ? ' primo' : ''}" id="${a.id}">${a.icona ? ic(a.icona) : ''}${esc(a.testo)}</button>`).join('')}
+      <div class="riga-btn" id="of-azioni-stanza" style="margin-top:0">${azioni.map(a => `<button class="btn${a.primo ? ' primo' : ''}" id="${a.id}">${a.icona ? ic(a.icona) : ''}${esc(a.testo)}</button>`).join('')}
         <button class="btn${azioni.length ? '' : ' primo'}" data-riq="0">Vai al riquadro 1${ic('freccia')}</button></div>
       ${azioni.map(a => `<p class="nota of-azione-nota" data-nota-azione="${a.id}" aria-live="polite"></p>`).join('')}
     </div>`;
@@ -4136,14 +4287,14 @@ const Officina = (() => {
       <p class="nota">Tocca sulla vignetta il dettaglio giusto e trascina per allargare il cerchio: chi gioca deve toccare lì dentro.</p></div>`;
     else if (s && s.t === 'k') val = `<div class="of-campo"><span class="etichetta">La carta giusta</span>
       ${cartaScelta(s.v && REPERTORIO[s.v], 'Chi gioca la cerca nel repertorio intero di personaggi e luoghi.', 'of-carta-k', 'Scegli la carta')}</div>`;
-    return `<section class="filetto g-box" aria-labelledby="of-t-ser">
+    return `<section class="filetto g-box" id="of-sez-ser" aria-labelledby="of-t-ser">
       <h2 class="g-titoletto" id="of-t-ser">${ic('lucchetto')}Serratura</h2>
       <div class="of-tipi" role="radiogroup" aria-label="Tipo di serratura">${tipi}</div>
       ${campo('of-cons', 'Consegna', q.c, L.consegna, 'La domanda che chi gioca legge sopra la serratura.')}
       ${s ? val : `<p class="nota" style="margin-top:8px">Scegli il tipo di serratura: in tutta la stanza al massimo ${L.tipoMax} dello stesso tipo.</p>`}
     </section>`;
   }
-  const spinteBox = k => `<section class="filetto g-box" aria-labelledby="of-t-sp">
+  const spinteBox = k => `<section class="filetto g-box" id="of-sez-sp" aria-labelledby="of-t-sp">
       <h2 class="g-titoletto" id="of-t-sp">${ic('aiuto')}Spinte</h2>
       ${campo('of-sp-0', 'Spinta 1: orienta', st.r[k].h[0], L.spinta, '')}
       ${campo('of-sp-1', 'Spinta 2: quasi risolve', st.r[k].h[1], L.spinta, 'Il terzo aiuto è la soluzione: la mostra il gioco.')}
@@ -4706,13 +4857,26 @@ const Officina = (() => {
     addEventListener('beforeunload', e => { if (st && (sv.versione !== sv.salvata || sv.inVolo)) { e.preventDefault(); e.returnValue = ''; } });
   }
   function salvaSubito() { if (st && Rete.attiva && daSalvare(sv)) salvaBozza(); }
+  /* Guida passo passo (Assistente): rende visibile un pezzo dell'editor senza toccare i dati della stanza e senza salvare
+     (il giro a tempo salva come sempre). cosa = 'scheda' | 'riquadro' (resta sul riquadro aperto; dalla scheda va al 1) |
+     'testo' (apre il cassetto del testo, sotto i 1366 px) | 'chiudi-testo' (lo chiude senza spostare il fuoco).
+     false se l'editor non c'è (nessuna stanza aperta, o la scelta del capitolo sopra una stanza in corso). */
+  function guida(cosa) {
+    if (!st || !$('#of-centro')) return false;
+    if (cosa === 'scheda' || cosa === 'riquadro') {
+      const dest = cosa === 'scheda' ? 'scheda' : typeof dove === 'number' ? dove : 0;
+      if (dest !== dove) { dove = dest; arma = false; trascina = null; T.sel = null; T.primo = null; centro(); aggiornaTesto(true); $('#of-centro').scrollTop = 0; }
+    } else if (cosa === 'testo') cassetto(true);
+    else if (cosa === 'chiudi-testo') { $('#of-testo').classList.remove('aperto'); $('#of-apri-testo').setAttribute('aria-expanded', 'false'); }
+    return true;
+  }
   /* il server ha rifiutato l'invio: il motivo in ambra sul riquadro indicato (k 0-8) o sulla scheda (k < 0); null lo toglie */
   function segnala(x) { rifiuto = x && x.testo ? { riquadro: x.riquadro >= 0 && x.riquadro <= 8 ? x.riquadro : -1, testo: String(x.testo) } : null; if (st && $('#of-centro')) centro(); }
   /* la stanza è partita (inviata al docente): l'officina la chiude, niente più salvataggi della bozza */
   function chiudi() { st = null; sid = ''; nota = null; rifiuto = null; sv = nuovoSalvataggio(); if (schermoAttivo === 'officina') inizio(); }
   /* l'invio ha avuto «cambiata»: anche la bozza smette di salvarsi da qui */
   function cambiata() { bloccaSalvataggio(sv); indicatore(); if (st && dove === 'scheda' && $('#of-centro')) centro(); }
-  return { avvia, apri, lascia, chiudi, segnala, cambiata, salva: salvaBozza, registraAzione, get stanza() { return st; }, get sid() { return sid; }, get v() { return ver; },
+  return { avvia, apri, lascia, chiudi, segnala, cambiata, salva: salvaBozza, registraAzione, guida, get stanza() { return st; }, get sid() { return sid; }, get v() { return ver; },
     get stato() { return sv.inVolo ? 'in corso' : salvataOra() ? 'salvata' : 'non salvata'; },
     get base() { return sv.base; }, get bloccata() { return sv.bloccata; },
     /* la stanza aperta è già nell'archivio (quindi firmata con il codice in uso)? */
@@ -4865,6 +5029,178 @@ const Autore = (() => {
     Officina.registraAzione({ id: 'au-invia', testo: 'Invia al docente', icona: 'freccia', primo: true, stato: statoInvio, fai: invia });
   }
   return { avvia, versione };
+})();
+
+/* =====================================================================
+   ASSISTENTE — «Guida passo passo» dell'officina: etichette e frecce che indicano allo studente come preparare la stanza.
+   Passi in PASSI_ASSISTENTE (dati), posizioni da posizioneAssistente (puro). Qui solo il disegno e i comandi.
+   - Il pulsante #of-guida pulsa finché non lo si apre la prima volta (memoria della sessione: nulla sul dispositivo).
+   - Ogni passo: prepara (PREPARA, solo viste e cassetto, mai i dati) → bersaglio (il primo elemento visibile del selettore)
+     → scrollIntoView (morbido, salvo «riduci movimento») → riflettore, etichetta, freccia. Senza bersaglio l'etichetta va
+     al centro e dice che cosa fare prima.
+   - Si riposiziona a ogni scroll (anche dei pannelli interni), resize, cambio di orientamento e fine di transizione.
+   - Esc chiude, ← → cambiano passo, Tab resta nell'etichetta; toccare la parte scura chiude; il fuoco torna dov'era.
+   - Se si apre una finestra (Modale, per esempio il codice personale al primo salvataggio) o si cambia schermata, la guida si chiude.
+   ===================================================================== */
+const Assistente = (() => {
+  const ALONE = 6;                                       // spazio fra il pezzo indicato e il filetto del riflettore
+  const PREPARA = {
+    apriScheda: () => Officina.guida('scheda'),
+    apriRiquadro: () => Officina.guida('riquadro'),
+    apriTestoDelRiquadro: () => Officina.guida('riquadro') && Officina.guida('testo'),
+  };
+  let n = -1, el = null, testoNostro = false, visto = false, rif = 0, tardi = 0;
+  const calmo = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const aperta = () => n >= 0;
+
+  /* il bersaglio del passo: il primo elemento del selettore che si vede (non nascosto, non nel cassetto chiuso) */
+  function trova(p) {
+    const lista = $$(p.bersaglio, $('#s-officina'));
+    for (let i = 0; i < lista.length; i++) {
+      const x = lista[i];
+      if (x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden') return x;
+    }
+    return null;
+  }
+  /* il rettangolo visibile di el: tagliato dai contenitori che scorrono o nascondono (pannelli dell'officina) */
+  function rettangolo(x) {
+    const b = x.getBoundingClientRect();
+    let l = b.left, t = b.top, r = b.right, g = b.bottom;
+    for (let p = x.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (!/(auto|scroll|hidden)/.test(s.overflow + s.overflowX + s.overflowY)) continue;
+      const q = p.getBoundingClientRect();
+      l = Math.max(l, q.left); t = Math.max(t, q.top); r = Math.min(r, q.right); g = Math.min(g, q.bottom);
+    }
+    if (r - l < 2 || g - t < 2) return null;
+    return { left: l - ALONE, top: t - ALONE, width: r - l + 2 * ALONE, height: g - t + 2 * ALONE };
+  }
+  function senza() {
+    if (!Officina.stanza) return 'Questo pezzo compare quando hai scelto il capitolo: chiudi la guida e comincia dal passo 1.';
+    if ($('#of-torna')) return 'Questo pezzo è nella stanza che stai costruendo: chiudi la guida e tocca «Torna alla stanza».';
+    return 'Questo pezzo adesso non si vede: chiudi la guida, scorri la pagina e riaprila.';
+  }
+
+  function passo(i) {
+    n = Math.max(0, Math.min(PASSI_ASSISTENTE.length - 1, i));
+    const p = PASSI_ASSISTENTE[n], ultimo = n === PASSI_ASSISTENTE.length - 1;
+    // il cassetto del testo aperto dalla guida si richiude quando il passo non lo chiede più
+    if (testoNostro && p.prepara !== 'apriTestoDelRiquadro') { Officina.guida('chiudi-testo'); testoNostro = false; }
+    if (p.prepara && PREPARA[p.prepara]) {
+      const giaAperto = !!$('#of-testo.aperto');
+      PREPARA[p.prepara]();
+      if (!giaAperto && $('#of-testo.aperto')) testoNostro = true;
+    }
+    el = trova(p);
+    $('#as-conta').textContent = (n + 1) + ' di ' + PASSI_ASSISTENTE.length;
+    $('#as-titolo').textContent = p.titolo;
+    $('#as-testo').textContent = p.testo;
+    notaSenza();
+    $('#as-indietro').disabled = n === 0;
+    $('#as-avanti-t').textContent = ultimo ? 'Fine' : 'Avanti';
+    $('#as-avanti svg').style.display = ultimo ? 'none' : '';
+    $('#as-carta').scrollTop = 0;
+    if (el) scorri();
+    posiziona();
+    // il cassetto scorre per 0,2 s e lo scorrimento morbido dura un po': un ultimo giro a cose ferme
+    clearTimeout(tardi); tardi = setTimeout(() => { const c = !el; posiziona(); if (c && el) { scorri(); posiziona(); } }, 420);
+    const f = $('#as-avanti'); if (document.activeElement !== f) f.focus({ preventScroll: true });
+  }
+  function scorri() {
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calmo() ? 'auto' : 'smooth' }); } catch (x) { el.scrollIntoView(false); }
+  }
+
+  /* senza bersaglio, l'etichetta dice che cosa fare prima */
+  function notaSenza() { const nota = $('#as-nota'); nota.hidden = !!el; nota.textContent = el ? '' : senza(); }
+  function posiziona() {
+    rif = 0;
+    if (!aperta()) return;
+    // l'officina ha ridisegnato il pezzo, oppure non si vedeva ancora (il cassetto del testo appena aperto è ancora
+    // «hidden» finché non parte la transizione): lo si cerca di nuovo
+    if (!el || !document.contains(el)) { const prima = el; el = trova(PASSI_ASSISTENTE[n]); if (!!el !== !!prima) notaSenza(); }
+    const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    const r = el ? rettangolo(el) : null;
+    const carta = $('#as-carta'), luce = $('#as-luce');
+    const x = posizioneAssistente(r, { w: carta.offsetWidth, h: carta.offsetHeight }, { w: W, h: H }, PASSI_ASSISTENTE[n].lato, { margine: 12, distanza: 40 });
+    carta.style.left = x.x + 'px'; carta.style.top = x.y + 'px';
+    $('#as-velo').classList.toggle('buio', !r);
+    luce.hidden = !r;
+    if (r) {
+      // il riflettore resta dentro la finestra (il filetto deve vedersi anche se il pezzo esce dai bordi)
+      const l = Math.max(r.left, 2), t = Math.max(r.top, 2), rr = Math.min(r.left + r.width, W - 2), b = Math.min(r.top + r.height, H - 2);
+      luce.style.left = l + 'px'; luce.style.top = t + 'px'; luce.style.width = Math.max(0, rr - l) + 'px'; luce.style.height = Math.max(0, b - t) + 'px';
+    }
+    disegnaFreccia(x.freccia);
+  }
+  /* la freccia: un filo dal bordo dell'etichetta e una punta piena sul bordo del pezzo indicato */
+  function disegnaFreccia(f) {
+    const g = $('#as-freccia-g');
+    g.style.display = f ? '' : 'none';
+    if (!f) return;
+    const dx = f.x2 - f.x1, dy = f.y2 - f.y1, lung = Math.hypot(dx, dy) || 1, ux = dx / lung, uy = dy / lung;
+    const P = 14, S = 8;                                   // lunghezza e mezza larghezza della punta
+    const bx = f.x2 - ux * P, by = f.y2 - uy * P;
+    const filo = `M${f.x1} ${f.y1}L${bx.toFixed(1)} ${by.toFixed(1)}`;
+    const punta = `M${f.x2} ${f.y2}L${(bx - uy * S).toFixed(1)} ${(by + ux * S).toFixed(1)}L${(bx + uy * S).toFixed(1)} ${(by - ux * S).toFixed(1)}Z`;
+    $('#as-filo').setAttribute('d', filo);
+    $('#as-punta').setAttribute('d', punta);
+    $('#as-alone').setAttribute('d', filo + punta);
+  }
+  const ridisegna = () => { if (aperta() && !rif) rif = requestAnimationFrame(posiziona); };
+
+  function apri() {
+    if (aperta() || Modale.aperta || schermoAttivo !== 'officina') return;
+    if (!visto) { visto = true; $('#of-guida').classList.remove('lampeggia'); }
+    $('#of-guida').setAttribute('aria-expanded', 'true');
+    $('#as-guida').hidden = false;
+    $$('.schermo').forEach(s => { s.inert = true; });      // sotto la guida nulla risponde al Tab o al tocco
+    passo(0);
+  }
+  function chiudi() {
+    if (!aperta()) return;
+    n = -1; el = null; clearTimeout(tardi); if (rif) cancelAnimationFrame(rif); rif = 0;
+    $('#as-guida').hidden = true;
+    $('#of-guida').setAttribute('aria-expanded', 'false');
+    if (testoNostro) { Officina.guida('chiudi-testo'); testoNostro = false; }
+    if (Modale.aperta) return;                             // la modale tiene inerti le schermate e il fuoco
+    $$('.schermo').forEach(s => { s.inert = false; });
+    $('#of-guida').focus({ preventScroll: true });        // il fuoco torna al pulsante che ha aperto la guida
+  }
+  const avanti = () => { if (n >= PASSI_ASSISTENTE.length - 1) chiudi(); else passo(n + 1); };
+  const indietro = () => { if (n > 0) passo(n - 1); };
+
+  function avvia() {
+    $('#of-guida').addEventListener('click', apri);
+    $('#as-avanti').addEventListener('click', avanti);
+    $('#as-indietro').addEventListener('click', indietro);
+    $('#as-chiudi').addEventListener('click', chiudi);
+    // toccare la parte scura chiude; il tocco sul pezzo illuminato no (click, non pointerdown: il tocco non passa sotto)
+    $('#as-velo').addEventListener('click', e => {
+      const l = $('#as-luce');
+      if (!l.hidden) { const r = l.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return; }
+      chiudi();
+    });
+    addEventListener('keydown', e => {
+      if (!aperta() || Modale.aperta) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return chiudi(); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); return e.key === 'ArrowRight' ? avanti() : indietro(); }
+      if (e.key !== 'Tab') return;
+      // trappola del Tab nell'etichetta
+      const carta = $('#as-carta'), el2 = $$('button:not([disabled])', carta), ora = document.activeElement;
+      if (!el2.length) return;
+      const primo = el2[0], ultimo = el2[el2.length - 1];
+      if (e.shiftKey && (ora === primo || !carta.contains(ora))) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && (ora === ultimo || !carta.contains(ora))) { e.preventDefault(); primo.focus(); }
+    }, true);
+    addEventListener('resize', ridisegna);
+    addEventListener('orientationchange', () => { ridisegna(); setTimeout(ridisegna, 300); });
+    document.addEventListener('scroll', ridisegna, true);            // anche i pannelli interni (fase di cattura)
+    document.addEventListener('transitionend', ridisegna, true);     // il cassetto del testo che entra o esce
+    document.addEventListener('schermo', e => { if (e.detail !== 'officina') chiudi(); });
+    // una finestra che si apre (per esempio il codice personale del primo salvataggio) chiude la guida
+    if (window.MutationObserver) new MutationObserver(() => { if (Modale.aperta) chiudi(); }).observe($('#modale'), { attributes: true, attributeFilter: ['hidden'] });
+  }
+  return { avvia, apri, chiudi, get aperta() { return aperta(); }, get passo() { return n; } };
 })();
 
 /* =====================================================================
@@ -5433,6 +5769,7 @@ const Trailer = (() => {
   Bacheca.avvia();
   Officina.avvia();
   Autore.avvia();
+  Assistente.avvia();
   Mie.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
