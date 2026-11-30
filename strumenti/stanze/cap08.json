@@ -1,0 +1,302 @@
+{
+ "stanza": {
+  "f": 1,
+  "cap": 8,
+  "rev": 1,
+  "tit": "La notte degli imbrogli",
+  "cop": "s13",
+  "pro": "pp2",
+  "mis": "Lucia deve attraversare la notte degli imbrogli: dal matrimonio a sorpresa fino alla barca che la porta via dal suo paese.",
+  "est": [
+   18,
+   0,
+   466
+  ],
+  "r": [
+   {
+    "i": [
+     {
+      "x": 540,
+      "y": 690,
+      "t": "«Son venticinque berlinghe nuove, di quelle col sant’Ambrogio a cavallo»"
+     },
+     {
+      "x": 260,
+      "y": 600,
+      "t": "Tonio paga il debito per riavere «la collana della mia Tecla».",
+      "k": "ps7"
+     }
+    ],
+    "c": "Quante berlinghe porta Tonio a don Abbondio per pagare il suo debito? Scrivi il numero in cifre.",
+    "s": {
+     "t": "c",
+     "v": "25"
+    },
+    "h": [
+     "Il numero è scritto in lettere nell’indizio vicino alle mani del curato.",
+     "Due cifre: comincia con 2 e finisce con 5."
+    ],
+    "p": [
+     27,
+     0,
+     119
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 311,
+      "y": 466,
+      "t": "Renzo: «signor curato, in presenza di questi testimoni, quest’è mia moglie.»"
+     },
+     {
+      "x": 478,
+      "y": 564,
+      "t": "Lucia, tutta tremante, riesce a dire soltanto: «e questo...»"
+     }
+    ],
+    "c": "Con che cosa don Abbondio copre la testa e il viso di Lucia? Toccalo sulla vignetta.",
+    "s": {
+     "t": "u",
+     "v": {
+      "x": 637,
+      "y": 651,
+      "r": 100
+     }
+    },
+    "h": [
+     "Il curato lo strappa dal tavolino, buttando in terra libro, carta e calamaio.",
+     "È il «tappeto del tavolino»: tocca il grande panno bianco che il curato tira a sé."
+    ],
+    "p": [
+     35,
+     0,
+     594
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 333,
+      "y": 456,
+      "t": "Dalla finestra sulla piazza della chiesa, il curato grida: «aiuto! aiuto!»"
+     },
+     {
+      "x": 724,
+      "y": 499,
+      "t": "Con le brache sotto il braccio, il sagrestano corre e «suona a martello»."
+     }
+    ],
+    "c": "Come si chiama il sagrestano che don Abbondio chiama dalla finestra? Scrivi il nome.",
+    "s": {
+     "t": "p",
+     "v": "Ambrogio"
+    },
+    "h": [
+     "Il curato lo chiama per nome: «Correte, …! aiuto! gente in casa».",
+     "È il santo a cavallo sulle berlinghe di Tonio (riquadro 1): comincia con «Ambr»."
+    ],
+    "p": [
+     38,
+     0,
+     351
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 203,
+      "y": 456,
+      "t": "Due bravi scavalcano il muro del cortiletto e si nascondono «dietro un folto …»"
+     },
+     {
+      "x": 521,
+      "y": 293,
+      "t": "Alla campana i bravi «si confondono, si scompigliano, s’urtano a vicenda»"
+     }
+    ],
+    "c": "Dietro quale albero del cortiletto di Lucia si nascondono i primi due bravi? Scrivi il suo nome.",
+    "s": {
+     "t": "p",
+     "v": "fico"
+    },
+    "h": [
+     "Il Griso ci aveva «messo l’occhio, la mattina»: è un albero da frutto.",
+     "Tre lettere, comincia con «f»: i suoi frutti sono dolci e maturano a fine estate."
+    ],
+    "p": [
+     40,
+     1303,
+     1652
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 810,
+      "y": 510,
+      "t": "Menico, tremante: «dove andate? indietro, indietro! per di qua, al convento!»"
+     },
+     {
+      "x": 463,
+      "y": 499,
+      "t": "Lucia, «tutta smarrita, taceva e tremava».",
+      "k": "pp2"
+     }
+    ],
+    "c": "Chi ha mandato Menico ad avvisare Lucia e Agnese? Scegli la sua carta nel repertorio.",
+    "s": {
+     "t": "k",
+     "v": "pp4"
+    },
+    "h": [
+     "Menico lo dice ansante: «l’ha detto il …». Chi gli ha dato l’avviso?",
+     "È il frate cappuccino che protegge Renzo e Lucia: cercalo fra i personaggi principali."
+    ],
+    "p": [
+     53,
+     0,
+     268
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 723,
+      "y": 499,
+      "t": "La luna illumina «la faccia pallida, e la barba d’argento del padre Cristoforo»"
+     },
+     {
+      "x": 506,
+      "y": 477,
+      "t": "Renzo «s’affacciò alla porta, e la sospinse bel bello»."
+     }
+    ],
+    "c": "Rimetti in ordine l’arrivo alla chiesa del convento, dal primo momento all’ultimo.",
+    "s": {
+     "t": "o",
+     "v": [
+      "Renzo spinge la porta",
+      "La luna sul frate",
+      "«Dio sia benedetto!»",
+      "Il cenno di entrare"
+     ]
+    },
+    "h": [
+     "Prima la porta si deve aprire; solo dopo qualcuno si vede, e parla.",
+     "Renzo spinge, la luna illumina il frate, il frate ringrazia Dio, poi fa entrare tutti."
+    ],
+    "p": [
+     69,
+     0,
+     320
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 369,
+      "y": 510,
+      "t": "Il padre guardiano, con la lettera, «sarà per voi un altro fra Cristoforo»."
+     },
+     {
+      "x": 803,
+      "y": 586,
+      "t": "«Lì vedrete un battello fermo; direte: barca; vi sarà domandato per chi…»"
+     }
+    ],
+    "c": "Al battello vi domandano per chi è la barca: che cosa dovete rispondere? Scrivi le due parole.",
+    "s": {
+     "t": "p",
+     "v": "san Francesco"
+    },
+    "h": [
+     "Fra Cristoforo dà due parole d’ordine: la prima è «barca». Leggi come continua.",
+     "È il santo fondatore dei frati cappuccini: san F…"
+    ],
+    "p": [
+     71,
+     1274,
+     1477
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 289,
+      "y": 325,
+      "t": "Il barcaiolo, «vogando a due braccia, prese il largo, verso la spiaggia opposta»"
+     },
+     {
+      "x": 485,
+      "y": 521,
+      "t": "Lucia guarda la riva: lo sguardo scende «giù giù per la china»."
+     }
+    ],
+    "c": "Dalla barca Lucia guarda la riva: rimetti in ordine ciò che scopre, dal primo all’ultimo.",
+    "s": {
+     "t": "o",
+     "v": [
+      "Il palazzotto",
+      "Il suo paesello",
+      "La sua casetta",
+      "La chioma del fico",
+      "La sua finestra"
+     ]
+    },
+    "h": [
+     "Lo sguardo parte dall’alto, sul promontorio, e scende stringendosi sempre di più.",
+     "Il palazzotto, poi il paese, poi la casa; il fico del cortile e infine la sua camera."
+    ],
+    "p": [
+     77,
+     1260,
+     1746
+    ]
+   },
+   {
+    "i": [
+     {
+      "x": 289,
+      "y": 499,
+      "t": "«…posò sul braccio la fronte, come per dormire, e pianse segretamente.»"
+     },
+     {
+      "x": 752,
+      "y": 651,
+      "t": "Lucia saluta anche il luogo «dov’era promesso, preparato un rito»."
+     }
+    ],
+    "c": "Quale luogo del paese saluta Lucia per ultimo, quello delle nozze mancate? Toccalo sulla vignetta.",
+    "s": {
+     "t": "u",
+     "v": {
+      "x": 836,
+      "y": 350,
+      "r": 70
+     }
+    },
+    "h": [
+     "Nell’«Addio» si salutano tre luoghi: la casa natìa, la casa di Renzo e un terzo.",
+     "È la chiesa: tocca il campanile appuntito fra le case della riva."
+    ],
+    "p": [
+     79,
+     799,
+     1044
+    ]
+   }
+  ]
+ },
+ "prove": [
+  "Son venticinque berlinghe",
+  "buttato sgarbatamente il tappeto sulla testa",
+  "Correte, Ambrogio",
+  "dietro un folto fico",
+  "l'ha detto il padre Cristoforo",
+  "Renzo s'affacciò alla porta[\\s\\S]*la luna[\\s\\S]*Dio sia benedetto[\\s\\S]*cenno ch'entrassero",
+  "risponderete: san Francesco",
+  "palazzotto[\\s\\S]*paesello[\\s\\S]*casetta[\\s\\S]*chioma folta del fico[\\s\\S]*finestra della sua camera",
+  "Addio, chiesa"
+ ]
+}

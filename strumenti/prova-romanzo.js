@@ -58,6 +58,7 @@ const conti = X.stanzePerCapitolo(voci, [1, 2, 12]);
 t('due versioni della stessa stanza contano una volta', conti[1] === 2, conti);
 t('ogni capitolo aperto ha il suo conto, anche zero', conti[2] === 0 && conti[12] === 1 && Object.keys(conti).length === 3, conti);
 t('l\'esempio, le voci rotte e i capitoli chiusi non contano', !(99 in conti));
+t('le stanze pronte (esempio:true, pronta:true) non contano', J(X.stanzePerCapitolo([{ esempio: true, pronta: true, sid: '', v: 0, cap: 2 }, { sid: 'Se1', v: 1, cap: 2 }], [2, 4])) === '{"2":1,"4":0}');
 t('elenco assente: tutti a zero', J(X.stanzePerCapitolo(null, [1, 2])) === '{"1":0,"2":0}');
 
 // --- vignetta in lettura

@@ -8,10 +8,10 @@ function taglia(nome) {
   if (a < 0 || b < a) throw new Error('blocco ' + nome + ' non trovato in index.html');
   return HTML.slice(a, b);
 }
-const SRC = ['CONFIG', 'CAPITOLI', 'REPERTORIO', 'REGOLE', 'GIOCO', 'BACHECA', 'STANZA-ESEMPIO'].map(taglia).join('\n');
-const NOMI = ['capitoliAperti', 'vocePulita', 'voceEsempio', 'raggruppaBacheca', 'registraGiocata', 'stanzaMia', 'stanzaGiocabile', 'datiPasso', 'datiUscita',
+const SRC = ['CONFIG', 'CAPITOLI', 'REPERTORIO', 'REGOLE', 'GIOCO', 'BACHECA', 'STANZA-ESEMPIO', 'STANZE-PRONTE'].map(taglia).join('\n');
+const NOMI = ['capitoliAperti', 'vocePulita', 'voceEsempio', 'vocePronta', 'raggruppaBacheca', 'registraGiocata', 'stanzaMia', 'stanzaGiocabile', 'datiPasso', 'datiUscita',
   'datiVoto', 'SBLOCCHI', 'PARERI', 'nuovaPartita', 'tocca', 'prova', 'aiuto', 'rispostaGiusta', 'codificaStanza', 'decodificaStanza',
-  'STANZA_ESEMPIO', 'CAPITOLI', 'CONFIG'];
+  'STANZA_ESEMPIO', 'STANZE_PRONTE', 'problemiStanza', 'CAPITOLI', 'CONFIG'];
 const X = vm.runInContext(SRC + '\n({' + NOMI.join(',') + '})', vm.createContext({}));
 
 let ok = 0, ko = 0;
@@ -60,6 +60,28 @@ t('una stanza una volta sola, versione più alta', g[1].stanze.filter(s => s.sid
 t('capitolo vuoto: gruppo senza stanze', g[2].approvate === 0 && g[2].stanze.length === 0);
 t('capitolo I chiuso: c’è lo stesso, per l’esempio', (r => r[0].cap === 1 && r[0].stanze.length === 1 && r[0].stanze[0].esempio && r[1].cap === 4)(X.raggruppaBacheca(voci, [4], es)));
 t('senza voci (archivio irraggiungibile)', (r => r[0].stanze.length === 1 && r[0].approvate === 0)(X.raggruppaBacheca(null, [1, 2], es)));
+
+// --- stanze pronte (STANZE_PRONTE, generate da strumenti/incorpora-stanze.js)
+const caps = Object.keys(X.STANZE_PRONTE).map(Number);
+t('ci sono stanze pronte', caps.length >= 5, caps);
+caps.forEach(c => {
+  const st = X.STANZE_PRONTE[c];
+  t('pronta ' + c + ': cap = chiave', st.cap === c);
+  t('pronta ' + c + ': problemiStanza vuoto e giocabile', X.problemiStanza(st).length === 0 && X.stanzaGiocabile(st, c) === true, X.problemiStanza(st));
+});
+const pr = caps.map(c => X.vocePronta(X.STANZE_PRONTE[c]));
+t('voce pronta: esempio+pronta, media, fedele', pr.every(v => v.esempio === true && v.pronta === true && v.diff === 'media' && v.fedele === true && v.sid === '' && v.giocate === 0));
+t('voce pronta: titolo, protagonista e missione della stanza', pr.every((v, i) => v.titolo === X.STANZE_PRONTE[caps[i]].tit && v.pro === X.STANZE_PRONTE[caps[i]].pro && v.mis === X.STANZE_PRONTE[caps[i]].mis));
+t('voce pronta: difficoltà dichiarata, se c’è', X.vocePronta(Object.assign({}, X.STANZE_PRONTE[caps[0]], { diff: 'difficile' })).diff === 'difficile');
+t('voce pronta: nessun dato inviato (registraGiocata falso)', pr.every(v => X.registraGiocata(v, []) === false && X.registraGiocata(v, undefined) === false));
+const gp = X.raggruppaBacheca(voci, [1, 2, 3, 4], es, pr);
+const g2 = gp.find(x => x.cap === 2), g4 = gp.find(x => x.cap === 4), g1 = gp.find(x => x.cap === 1);
+t('pronta in testa al suo capitolo, prima dei compagni', g2.stanze[0].pronta === true && g2.stanze[0].cap === 2 && g2.stanze.slice(1).every(s => !s.pronta) && g2.stanze[1].sid === 'Sdue1234');
+t('i conti dei compagni non contano la pronta', g2.approvate === 2 && g2.stanze.length === 3 && g4.approvate === 0 && g4.stanze.length === 1);
+t('capitolo I: l’esempio resta primo, nessuna pronta', g1.stanze[0].esempio === true && !g1.stanze[0].pronta && g1.approvate === 3 && g1.stanze.length === 4);
+t('capitolo non aperto: la sua pronta non compare', !X.raggruppaBacheca(voci, [1, 3], es, pr).some(x => x.stanze.some(s => s.pronta)));
+t('senza archivio le pronte ci sono lo stesso', X.raggruppaBacheca(null, [2], es, pr).find(x => x.cap === 2).stanze.length === 1);
+t('senza il quarto argomento nulla cambia', X.raggruppaBacheca(voci, [1, 2, 3], es).every((x, i) => x.stanze.length === g.find(y => y.cap === x.cap).stanze.length));
 
 // --- giocata all'archivio sì o no
 t('stanza di un compagno: si registra', X.registraGiocata(v0, []) === true && X.registraGiocata(v0, undefined) === true);

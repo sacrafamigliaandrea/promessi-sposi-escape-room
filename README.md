@@ -519,6 +519,20 @@ Le leve che valgono anche per il server (`LIMITI`, `TOLLERANZA_PUNTO`, `FASCE`) 
   attivatore a tempo legge e spedisce, e alla fine toglie sotto blocco solo le chiavi lette all'inizio: una stanza
   arrivata mentre la mail partiva non si perde.
 
+## Stanze pronte
+
+Cinque stanze già costruite, una sui capitoli II, IV, VIII, X e XX (come la stanza d'esempio del capitolo I, ma senza tutorial). Compaiono nella scheda «Gioca» del capitolo prima delle stanze dei compagni, nella bacheca (prime del loro capitolo) e con il segno «stanza pronta» sulla scheda del capitolo nel romanzo. Si giocano come l'esempio: senza nickname, senza scrivere nulla nell'archivio (`registraGiocata` è falso, perché la voce ha `esempio: true`), e non entrano nei numeri «N stanze» dei compagni. Difficoltà «media», salvo una `diff` dichiarata nella stanza. Il badge «Fedele al testo» c'è se tutti e nove i passi sono presenti.
+
+Le stanze vivono in `strumenti/stanze/capNN.json` (`{ stanza, prove }`, lo stesso formato `Stanza` dell'officina; i revisori correggono lì). Il blocco `STANZE_PRONTE` di `index.html` (fra `/*STANZE-PRONTE-INIZIO*/` e `/*STANZE-PRONTE-FINE*/`) è **generato**: non si modifica a mano.
+
+Per aggiungere o correggere una stanza pronta:
+
+1. scrivi o correggi il JSON in `strumenti/stanze/` (una sola stanza per capitolo);
+2. `node strumenti/verifica-stanze.js`: regole della stanza, prove contro il testo del capitolo;
+3. `node strumenti/incorpora-stanze.js`: rifà la verifica e, se tutto passa, riscrive il blocco (idempotente; con un solo errore non scrive nulla).
+
+`node strumenti/incorpora-stanze.js --controlla` esce con 1 se il blocco in `index.html` non coincide con i JSON.
+
 ## Strumenti di verifica
 
 Tutte da rilanciare dopo una modifica; ognuna esce con 1 se qualcosa fallisce.
@@ -531,11 +545,13 @@ Tutte da rilanciare dopo una modifica; ognuna esce con 1 se qualcosa fallisce.
 | `node strumenti/prova-capitoli.js` | `CAPITOLI` e `REPERTORIO`: 38 capitoli disponibili, revisione e capoversi coincidenti con `testo/NN.js`, 9 didascalie, 9 agganci dentro il testo, `fuori` valido, vignette sul disco; catalogo di 72 carte (27 · 27 · 18). `--scrivi` riscrive i capoversi. Non dice se un aggancio è giusto: quello si guarda in `agganci.html`. |
 | `node strumenti/prova-gioco.js` | Motore della partita e stanza d'esempio: indizi, tentativi, aiuti in tre gradini, riepilogo. |
 | `node strumenti/prova-testo-gioco.js` | Blocco `TESTO-GIOCO`: leva `TESTO_AL_GIOCATORE` (quattro valori, sconosciuti = `'finestra'`), capoverso a cui si apre il testo per ogni riquadro dei 38 capitoli (scene «fuori» in cima), ricerca facoltativa e «Trova il prossimo»; nel sorgente, che ogni lettura della leva passi da `levaTesto` e che la finestra non tocchi la partita (non è un aiuto). |
-| `node strumenti/prova-bacheca.js` | Capitoli aperti (anche elenchi e intervalli), pulizia dell'elenco «stanze», giocate registrate o no, parametri di passo, uscita e voto. |
+| `node strumenti/prova-bacheca.js` | Capitoli aperti (anche elenchi e intervalli), pulizia dell'elenco «stanze», stanze pronte in testa al loro capitolo e fuori dai conti, giocate registrate o no, parametri di passo, uscita e voto. |
 | `node strumenti/prova-officina.js` | Stanza nuova e ripresa, estratto proposto, passo dalla selezione, distanza fra indizi, conteggi, problemi per riquadro, peso della bozza, macchina del salvataggio. |
 | `node strumenti/prova-dati.js` | Collaudo e sua decadenza, debrief dell'autore, invio e suoi errori, righe di Le mie stanze, versione successiva, Dati (abbandoni, aiuti medi, previsione). |
 | `node strumenti/prova-docente.js` | Righe della coda ripulite, gruppi e filtro, soluzione in chiaro, riquadri da rivedere e nota, parametri di modera, errori tradotti, rubrica e liste. |
 | `node strumenti/prova-assistente.js` | Passi della «Guida passo passo» (campi, lunghezze, ordine, selettori presenti come attributo `id`/`class` o scritti da `campo()`/`cartaScelta()`) e posizione di etichetta e freccia su 1920×1080, 1024×768 e 768×1024. |
+| `node strumenti/verifica-stanze.js` | Le stanze pronte in `strumenti/stanze/*.json`: regole della stanza, revisione del capitolo, cinque tipi di serratura, passo a parole intere in ogni riquadro, la prova dentro il passo, citazioni degli indizi presenti nel capitolo. |
+| `node strumenti/incorpora-stanze.js --controlla` | Il blocco `STANZE_PRONTE` di `index.html` coincide con quello che si scriverebbe dai JSON (senza `--controlla` lo riscrive, dopo `verifica-stanze.js`). |
 | `node strumenti/prova-romanzo.js` | Blocco `ROMANZO`: ricerca fra i capitoli (accenti, apostrofi, più parole, numeri arabi e romani), stanze per capitolo (una per sid, esempio escluso), vignetta in lettura dalla posizione dei capoversi (agganci in disordine, vignette con lo stesso capoverso, scene «fuori»), collegamento `#cap=12&leggi`, capitoli vicini. |
 | `node strumenti/prova-trailer.js` | Frasi e quadri in ordine, durata 60–70 s, ogni frase del copione presente una volta e in ordine, scala sulla durata vera dell'MP3, immagini sul disco. |
 | `node strumenti/sincronizza-script.js --controlla` | Le regole copiate in `promessisposi.gs` coincidono con quelle di `index.html` (senza `--controlla` le ricopia). |
