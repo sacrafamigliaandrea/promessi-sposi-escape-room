@@ -48,6 +48,7 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 | `testo/NN.js` | Il capitolo NN (00 = Introduzione) diviso in capoversi, edizione 1840. |
 | `audio/trailer.mp3` | Voce del trailer d'apertura (da generare, vedi sopra). `audio/LEGGIMI.txt` dice che cosa ci va. |
 | `prova-dispositivo.html` | Pagina di controllo per SPIN Safe Browser. Va online. |
+| `guida-docenti.html` | Guida per i docenti di Lettere: metodologie, scopi, costruzione delle stanze, competenze sul testo, percorso in classe, valutazione. Va online, collegata dalla schermata iniziale. |
 | `promessisposi.gs` | Apps Script dell'archivio (Foglio Google). Non va online. |
 | `strumenti/` | Ritaglio, preparazione del testo, prove, server di prova. Non vanno online. |
 | `stampabili/` | Etichette per il codice personale. Non vanno online. |
@@ -56,6 +57,9 @@ Piano di costruzione: [`docs/2026-11-29-escape-room-piano.md`](docs/2026-11-29-e
 | `promessi_sposi.mp4` | Video di un editore, con pubblicità: non entra né nel repository né nel sito. Materiale da proiettare. |
 
 ## La struttura didattica: «Progetta e collauda»
+
+Per i colleghi di Lettere c'è una guida pensata per loro, senza dettagli tecnici: <https://promessi-sposi-escape-room.vercel.app/guida-docenti.html> (file `guida-docenti.html`, stampabile).
+
 
 Una sola meccanica: **progettazione sotto vincolo, con collaudo e revisione sui dati**.
 Non vince la stanza più difficile: una stanza è riuscita quando i compagni la aprono chiedendo più o meno gli aiuti

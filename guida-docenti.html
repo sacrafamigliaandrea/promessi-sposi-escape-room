@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida per i docenti — Promessi Sposi Escape Room</title>
+<meta name="description" content="Metodologie, scopi, meccanica di costruzione delle escape room e competenze sul testo richieste agli studenti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Guida per i docenti di Lettere. Pagina autonoma, stessa veste dell'app (index.html). Nessun dato salvato. */
+:root{
+  --carta:#F4E8D0; --carta-chiara:#FAF1DC; --sabbia:#C8B79A; --filetto:#82623E; --inchiostro:#3A2412;
+  --inchiostro-2:#5C4128; --bruno:#5A3B1E;
+  --ambra:#8A5A0B; --ambra-fondo:#F6E2B0; --ambra-filo:#C08A2A;
+  --oliva:#4F5B1E; --oliva-fondo:#E4E3C0; --oliva-filo:#7D8A3E;
+  --lago:#2F5D78; --lago-fondo:#DCE7E6; --lago-filo:#6E97AA;
+  --f-titoli:'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
+  --f-testo:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--carta);color:var(--inchiostro);font:18px/1.6 var(--f-testo);}
+a{color:var(--lago)}
+.pagina{max-width:1180px;margin:0 auto;padding:32px 24px 64px;display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:start}
+@media (max-width:900px){.pagina{grid-template-columns:1fr;padding:20px 16px 48px;gap:20px}}
+header.testata{grid-column:1/-1;text-align:center;padding:8px 0 4px}
+.cartiglio{display:inline-block;padding:10px 40px;border:1px solid var(--filetto);background:var(--carta-chiara);box-shadow:0 1px 0 rgba(58,36,18,.08),0 6px 18px rgba(58,36,18,.12);position:relative}
+.cartiglio::before,.cartiglio::after{content:"";position:absolute;top:6px;bottom:6px;width:1px;background:var(--filetto)}
+.cartiglio::before{left:6px}.cartiglio::after{right:6px}
+h1{font-family:var(--f-titoli);font-weight:700;font-size:40px;line-height:1.1;margin:0;letter-spacing:.02em}
+.sottotitolo{font-family:var(--f-titoli);font-size:22px;margin:4px 0 0;color:var(--inchiostro-2)}
+.intro{grid-column:1/-1;max-width:860px;margin:4px auto 0;text-align:center;color:var(--inchiostro-2)}
+nav.indice{position:sticky;top:20px;border:1px solid var(--sabbia);background:var(--carta-chiara);padding:16px 18px;font-size:16px}
+@media (max-width:900px){nav.indice{position:static}}
+nav.indice h2{font-size:20px;margin:0 0 8px;border:0;padding:0}
+nav.indice ol{margin:0;padding-left:20px}
+nav.indice li{margin:4px 0}
+nav.indice a{color:var(--inchiostro);text-decoration:none}
+nav.indice a:hover,nav.indice a:focus-visible{text-decoration:underline}
+main section{margin:0 0 40px}
+h2{font-family:var(--f-titoli);font-weight:700;font-size:30px;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--filetto)}
+h3{font-family:var(--f-titoli);font-weight:600;font-size:23px;margin:22px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:24px}
+li{margin:4px 0}
+.riquadro{border:1px solid var(--sabbia);background:var(--carta-chiara);padding:14px 18px;margin:14px 0}
+.nota{border-left:4px solid var(--lago-filo);background:var(--lago-fondo);padding:12px 16px;margin:14px 0}
+.attenzione{border-left:4px solid var(--ambra-filo);background:var(--ambra-fondo);padding:12px 16px;margin:14px 0}
+.ok{border-left:4px solid var(--oliva-filo);background:var(--oliva-fondo);padding:12px 16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:16px;background:var(--carta-chiara)}
+th,td{border:1px solid var(--sabbia);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--f-titoli);font-size:18px;font-weight:700;background:#EFE1C3}
+.tabella-scorre{overflow-x:auto}
+.passi{counter-reset:passo;list-style:none;padding-left:0}
+.passi>li{counter-increment:passo;position:relative;padding:12px 14px 12px 58px;border:1px solid var(--sabbia);background:var(--carta-chiara);margin:10px 0}
+.passi>li::before{content:counter(passo);position:absolute;left:14px;top:12px;width:30px;height:30px;border:1px solid var(--filetto);border-radius:50%;text-align:center;line-height:28px;font-family:var(--f-titoli);font-weight:700;font-size:18px;background:var(--carta)}
+.passi strong{display:block}
+.badge{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--filetto);padding:1px 7px;border-radius:3px;background:var(--carta);color:var(--inchiostro-2);vertical-align:middle}
+.due-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.due-col{grid-template-columns:1fr}}
+.citazione{font-style:italic;color:var(--inchiostro-2)}
+footer.piede{grid-column:1/-1;border-top:1px solid var(--filetto);padding-top:14px;font-size:15px;color:var(--inchiostro-2)}
+footer.piede p{margin:2px 0}
+.azioni{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.btn{font:700 16px var(--f-testo);padding:10px 18px;border:1px solid var(--bruno);background:var(--bruno);color:#FFF8E8;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.piano{background:transparent;color:var(--bruno)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--lago-filo);outline-offset:2px}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .pagina{display:block;max-width:none;padding:0}
+  nav.indice,.azioni{display:none}
+  .cartiglio{box-shadow:none}
+  section{break-inside:auto}
+  h2,h3{break-after:avoid}
+  .riquadro,.nota,.attenzione,.ok,table,.passi>li{break-inside:avoid;background:#fff}
+  th{background:#eee}
+  a{color:#000;text-decoration:none}
+  @page{size:A4;margin:16mm}
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<header class="testata">
+  <div class="cartiglio">
+    <h1>Promessi Sposi Escape Room</h1>
+    <p class="sottotitolo">Guida per i docenti di Lettere</p>
+  </div>
+  <p class="intro">Gli studenti leggono un capitolo dei <i>Promessi Sposi</i> e lo trasformano in una escape room di nove serrature. Le serrature sono costruite sulle nove vignette della tavola illustrata del capitolo. Il docente legge e approva la stanza, poi la giocano i compagni. Questa guida spiega perché funziona, come si costruisce una stanza e quali competenze sul testo chiede.</p>
+  <div class="azioni">
+    <a class="btn" href="./">Apri l'app</a>
+    <button class="btn piano" type="button" onclick="window.print()">Stampa la guida</button>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Indice">
+  <h2>Indice</h2>
+  <ol>
+    <li><a href="#idea">L'idea in breve</a></li>
+    <li><a href="#scopi">Scopi</a></li>
+    <li><a href="#metodologie">Metodologie</a></li>
+    <li><a href="#meccanica">Come si costruisce una stanza</a></li>
+    <li><a href="#serrature">Le cinque serrature</a></li>
+    <li><a href="#competenze">Competenze sul testo</a></li>
+    <li><a href="#prerequisiti">Che cosa serve per cominciare</a></li>
+    <li><a href="#percorso">Un percorso in classe</a></li>
+    <li><a href="#valutazione">Valutare</a></li>
+    <li><a href="#docente">Il ruolo del docente</a></li>
+    <li><a href="#pratico">Note pratiche</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="idea">
+  <h2>1. L'idea in breve</h2>
+  <p>Ogni capitolo del romanzo ha una tavola illustrata di nove vignette. Lo studente sceglie un capitolo che ha letto e lo trasforma in una <strong>stanza</strong>: un percorso a catena in nove riquadri. Chi gioca apre il riquadro successivo solo risolvendo la serratura di quello precedente.</p>
+  <p>La stanza ha un <strong>protagonista</strong>, un personaggio del romanzo. Chi gioca affronta gli enigmi nei suoi panni («Renzo deve uscire dallo studio dell'Azzeccagarbugli prima che…»). Si entra da un <strong>estratto del capitolo</strong>, il brano di Manzoni da cui la stanza prende le mosse.</p>
+  <div class="riquadro">
+    <p><strong>Il punto didattico.</strong> Per nascondere bene un indizio bisogna aver capito il testo meglio di chi lo dovrà trovare. Lo studente deve rileggere il capitolo con uno scopo preciso e scegliere che cosa conta. Deve formulare consegne senza ambiguità e prevedere dove i compagni si fermeranno. Chi gioca ripassa il capitolo; chi costruisce lo deve possedere.</p>
+  </div>
+  <p>Non si vince con la stanza più difficile. Una stanza è <strong>riuscita</strong> quando i compagni la completano chiedendo più o meno gli aiuti che l'autore aveva previsto. È una misura di precisione, non di astuzia.</p>
+</section>
+
+<section id="scopi">
+  <h2>2. Scopi</h2>
+  <ul>
+    <li><strong>Lettura profonda.</strong> Ritornare al testo con una domanda precisa: dove sta il dettaglio, chi dice che cosa, in che ordine accadono i fatti.</li>
+    <li><strong>Comprensione verificata dagli altri.</strong> Se un indizio è sbagliato o ambiguo, i compagni si bloccano e i dati lo mostrano. La correttezza non la decide solo il docente: la verifica la lettura degli altri.</li>
+    <li><strong>Scrittura funzionale.</strong> Consegne, indizi e aiuti sono testi brevi, con limiti di lunghezza, che devono funzionare. Si impara la precisione lessicale perché serve.</li>
+    <li><strong>Rapporto fra parola e immagine.</strong> Le vignette sono un'interpretazione visiva del capitolo. Lo studente confronta la scena disegnata con la pagina di Manzoni e sceglie che cosa nella vignetta rimanda a che cosa nel testo.</li>
+    <li><strong>Revisione basata sui dati.</strong> L'autore vede dove i compagni sbagliano e dove abbandonano, e può pubblicare una versione 2 motivata.</li>
+    <li><strong>Motivazione senza competizione.</strong> Non ci sono punti, classifiche né premi casuali. Il riconoscimento è la stanza giocata dai compagni e il badge «Taratura riuscita» quando la previsione di difficoltà si rivela giusta.</li>
+  </ul>
+</section>
+
+<section id="metodologie">
+  <h2>3. Metodologie</h2>
+  <div class="tabella-scorre">
+  <table>
+    <thead><tr><th>Metodologia</th><th>Come entra nell'attività</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Apprendimento per progettazione</strong> (costruire per capire)</td><td>Lo studente non risponde a domande: costruisce un oggetto che altri useranno. La stanza è il prodotto, la comprensione del capitolo è la condizione per farla funzionare.</td></tr>
+      <tr><td><strong>Apprendimento basato sul gioco</strong>, non gamification</td><td>La meccanica è quella delle escape room a catena con aiuti graduati, come nei giochi da tavolo del genere. Il gioco è il contenuto stesso, non una vernice di punti su esercizi.</td></tr>
+      <tr><td><strong>Lettura ravvicinata e ritorno al testo</strong></td><td>Il testo integrale (edizione 1840) è dentro l'officina, aperto al punto della vignetta. Ogni riquadro può dichiarare il passo da cui nasce l'indizio. Chi gioca, all'apertura di una serratura, legge «Manzoni lo racconta così».</td></tr>
+      <tr><td><strong>Impalcatura graduata</strong> (aiuti a richiesta)</td><td>Ogni serratura ha due spinte scritte dall'autore e la soluzione come terzo aiuto. Chi gioca decide quanto aiuto prendere. Chi costruisce impara a scrivere aiuti che orientano senza rivelare.</td></tr>
+      <tr><td><strong>Valutazione fra pari e feedback formativo</strong></td><td>I compagni giocano e lasciano un parere (più facile, giusta, più difficile del dichiarato) e indicano il riquadro più riuscito. Il docente può rimandare la stanza con una nota sui riquadri da rivedere.</td></tr>
+      <tr><td><strong>Metacognizione</strong></td><td>Prima dell'invio l'autore dichiara la difficoltà e prevede il riquadro che fermerà di più i compagni. I dati confermano o smentiscono la previsione. Il debrief chiede a chi gioca in quale riquadro ha dovuto ripensare al capitolo e che cosa lo ha sbloccato.</td></tr>
+      <tr><td><strong>Revisione iterativa</strong></td><td>La versione 2 nasce da una scelta dichiarata: che cosa cambio (indizi, serratura, spinte, consegna) e su quale dato mi baso (errori, aiuti, abbandoni, pareri).</td></tr>
+      <tr><td><strong>Lavoro a coppie</strong> (facoltativo)</td><td>Una stanza può essere costruita da due studenti con un unico codice personale. La negoziazione su che cosa nascondere è già discussione sul testo.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="nota"><strong>Niente intelligenza artificiale.</strong> Gli studenti hanno meno di 14 anni: l'app non usa e non propone IA generativa. Indizi, consegne e aiuti li scrivono loro. Il controllo automatico verifica solo la forma della stanza, non il contenuto, che resta affidato alla lettura del docente.</div>
+</section>
+
+<section id="meccanica">
+  <h2>4. Come si costruisce una stanza</h2>
+  <p>Tutto avviene nell'<strong>Officina</strong> dell'app. La stanza si salva come bozza nell'archivio della scuola e si riprende nelle lezioni successive con il codice personale dello studente.</p>
+  <ol class="passi">
+    <li><strong>Scegliere il capitolo.</strong> Un capitolo che lo studente ha letto. La tavola illustrata compare con le sue nove vignette.</li>
+    <li><strong>Compilare la scheda della stanza.</strong> Titolo; <strong>protagonista</strong>, un personaggio scelto fra le carte del repertorio: è il personaggio che deve risolvere gli enigmi; <strong>missione</strong>, da 10 a 140 caratteri, che dice che cosa deve ottenere il protagonista in questo capitolo; <strong>estratto d'ingresso</strong>, da 80 a 900 caratteri, che l'officina propone a partire dalla prima vignetta e che lo studente sposta o accorcia scegliendo nel testo; copertina, uno scenario del repertorio. Se il capitolo è corale e non ha un protagonista chiaro, si sceglie un testimone.</li>
+    <li><strong>Riquadro per riquadro: nascondere gli indizi.</strong> Lo studente tocca la vignetta e piazza da 1 a 3 punti sensibili. Ogni punto, quando chi gioca lo trova, rivela un frammento di testo (al massimo 80 caratteri) e può portare una <strong>carta</strong> del repertorio, un personaggio o un luogo, che finisce nel taccuino di chi gioca.</li>
+    <li><strong>Scrivere la consegna e scegliere la serratura.</strong> La consegna (al massimo 120 caratteri) dice che cosa si deve trovare. La serratura è uno dei cinque tipi descritti nella sezione successiva.</li>
+    <li><strong>Scrivere due spinte.</strong> La prima orienta, la seconda quasi risolve (al massimo 100 caratteri ciascuna). La terza è la soluzione, e la mostra il gioco.</li>
+    <li><strong>Collegare il passo del romanzo</strong> (facoltativo ma consigliato). Lo studente evidenzia nel testo il brano da cui nasce l'indizio, al massimo 600 caratteri. Se il passo c'è in tutti e nove i riquadri, la stanza porta il badge «Fedele al testo».</li>
+    <li><strong>Rispettare i vincoli.</strong> In tutta la stanza gli indizi vanno da 9 a 18, quindi non si possono mettere tre indizi ovunque: bisogna decidere dove servono. Nessun tipo di serratura può comparire più di 3 volte. I vincoli costringono a scegliere: rinunciare a qualcosa è già una decisione sul testo.</li>
+    <li><strong>Collaudare.</strong> Prima di inviare, l'autore gioca la propria stanza dall'inizio alla fine e apre tutte e nove le serrature. Se poi modifica la stanza, il collaudo va rifatto.</li>
+    <li><strong>Dichiarare e inviare.</strong> L'autore dichiara la difficoltà prevista: facile se chi gioca chiede in media 0–3 aiuti, media se ne chiede 4–8, difficile da 9 in su. Indica poi il riquadro che secondo lui fermerà di più i compagni e spunta la lista di controllo dell'autore. Il docente riceve una mail.</li>
+    <li><strong>Approvazione, gioco, dati.</strong> Il docente legge e approva, oppure rimanda la stanza con una nota. Approvata, la stanza va in bacheca. Dopo almeno 5 giocate l'autore vede i Dati: uscite, aiuti medi, abbandoni, errori e spinte per riquadro, pareri, riquadro più riuscito, previsione contro realtà. Da lì può nascere la versione 2.</li>
+  </ol>
+  <div class="ok"><strong>Esempio pronto.</strong> In bacheca, in testa al capitolo I, c'è una stanza d'esempio con don Abbondio protagonista. Fa da tutorial per chi gioca e da modello per chi costruisce: conviene giocarla insieme in classe prima di cominciare.</div>
+</section>
+
+<section id="serrature">
+  <h2>5. Le cinque serrature</h2>
+  <p>Tutte le serrature hanno una risposta esatta: il gioco dice solo «giusto» o «non ancora», come il decodificatore delle escape room da tavolo. Per questo l'app non ha bisogno di capire il ragionamento dello studente.</p>
+  <div class="tabella-scorre">
+  <table>
+    <thead><tr><th>Serratura</th><th>Che cosa scrive l'autore</th><th>Che cosa allena sul testo</th><th>Esempio dal capitolo I</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Codice</strong></td><td>Da 2 a 4 cifre</td><td>Attenzione ai dettagli espliciti: date, numeri, quantità, età. Lettura analitica.</td><td>L'anno in cui si apre la vicenda: 1628.</td></tr>
+      <tr><td><strong>Parola</strong></td><td>Una parola o un nome, da 2 a 16 lettere (maiuscole, accenti e apostrofi non contano)</td><td>Lessico del romanzo, nomi propri, parole chiave di una scena; ricerca mirata nel testo.</td><td>La parola con cui Manzoni descrive la strada di don Abbondio.</td></tr>
+      <tr><td><strong>Ordine</strong></td><td>Da 3 a 5 cartellini da rimettere in sequenza</td><td>Struttura narrativa, cronologia, battute di un dialogo, rapporto causa-effetto.</td><td>L'ordine delle battute fra i bravi e don Abbondio.</td></tr>
+      <tr><td><strong>Punto</strong></td><td>Una zona della vignetta da toccare</td><td>Rapporto fra testo e immagine: riconoscere nel disegno il dettaglio che il testo nomina.</td><td>L'oggetto con cui don Abbondio cerca conforto in casa.</td></tr>
+      <tr><td><strong>Carta</strong></td><td>Un personaggio o un luogo del repertorio (54 carte)</td><td>Sistema dei personaggi, ruoli e relazioni, geografia del romanzo. Si sceglie fra tutte le carte, non fra poche opzioni: non è una scelta multipla.</td><td>Chi manda i bravi a minacciare il curato.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="attenzione"><strong>L'errore da evitare:</strong> le serrature che si risolvono senza aver letto, cioè il nome scritto nella didascalia della vignetta o la risposta indovinabile per esclusione. La lista di controllo dell'autore e la lettura del docente servono a intercettarle.</div>
+</section>
+
+<section id="competenze">
+  <h2>6. Competenze sul testo richieste allo studente</h2>
+  <p>Le competenze si collegano ai traguardi di Italiano della secondaria di primo grado (lettura, scrittura, lessico, riflessione sulla lingua) e alle competenze chiave europee: alfabetica funzionale, personale e sociale e capacità di imparare a imparare, digitale.</p>
+
+  <h3>Chi costruisce la stanza</h3>
+  <div class="tabella-scorre">
+  <table>
+    <thead><tr><th>Competenza</th><th>Che cosa deve saper fare</th><th>Dove si vede nell'app</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Comprensione letterale</strong></td><td>Individuare informazioni esplicite: chi, che cosa, dove, quando; citare con precisione.</td><td>Frammenti degli indizi, serrature codice e parola, passo dichiarato.</td></tr>
+      <tr><td><strong>Comprensione inferenziale</strong></td><td>Ricavare ciò che il testo non dice apertamente: intenzioni, paure, conseguenze; riconoscere l'ironia del narratore.</td><td>Missione, scelta del protagonista, consegne che chiedono di collegare due indizi.</td></tr>
+      <tr><td><strong>Struttura del racconto</strong></td><td>Dividere il capitolo in sequenze, ordinarle, riconoscere i nessi di causa e di tempo.</td><td>Corrispondenza fra le nove vignette e il testo; serratura ordine; catena dei riquadri.</td></tr>
+      <tr><td><strong>Sistema dei personaggi e dei luoghi</strong></td><td>Riconoscere ruoli, relazioni, opposizioni (oppressori e oppressi, protettori), spostamenti.</td><td>Carte negli indizi, serratura carta, protagonista.</td></tr>
+      <tr><td><strong>Rapporto testo-immagine</strong></td><td>Confrontare la vignetta con la pagina: che cosa mostra, che cosa omette, che cosa interpreta.</td><td>Piazzamento degli indizi, serratura punto, avviso quando una scena è raccontata in un altro capitolo.</td></tr>
+      <tr><td><strong>Selezione dell'informazione</strong></td><td>Scegliere i dettagli che contano; rinunciare al superfluo sotto un vincolo.</td><td>Limite di 9–18 indizi; massimo 3 serrature per tipo; limiti di caratteri.</td></tr>
+      <tr><td><strong>Scrittura precisa e non ambigua</strong></td><td>Formulare consegne con una sola risposta possibile; parafrasare senza tradire; registro adeguato.</td><td>Consegne (120 caratteri), frammenti (80), spinte (100), missione (140).</td></tr>
+      <tr><td><strong>Gradazione dell'aiuto</strong></td><td>Scrivere una spinta che orienta e una che quasi risolve, senza dire la soluzione.</td><td>Le due spinte di ogni riquadro.</td></tr>
+      <tr><td><strong>Fedeltà al testo e uso delle fonti</strong></td><td>Ancorare ogni indizio a un passo preciso; distinguere il testo di Manzoni dalla propria rielaborazione.</td><td>Passo dichiarato per riquadro, badge «Fedele al testo», estratto d'ingresso.</td></tr>
+      <tr><td><strong>Metacognizione e revisione</strong></td><td>Prevedere la difficoltà per gli altri; leggere dati semplici; decidere che cosa cambiare e perché.</td><td>Difficoltà dichiarata, previsione del riquadro, Dati, versione 2.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Chi gioca la stanza</h3>
+  <ul>
+    <li>Leggere l'estratto d'ingresso e capire la missione del protagonista.</li>
+    <li>Osservare la vignetta e collegare gli indizi trovati a ciò che si ricorda del capitolo.</li>
+    <li>Decidere quando rileggere, quando provare, quando chiedere un aiuto. Gli aiuti sono contati ma non puniscono.</li>
+    <li>All'apertura di ogni serratura, confrontare la propria idea con il passo originale di Manzoni.</li>
+    <li>Nel debrief, riconoscere in quale riquadro si è dovuto ripensare al capitolo e che cosa ha sbloccato la soluzione.</li>
+  </ul>
+</section>
+
+<section id="prerequisiti">
+  <h2>7. Che cosa serve per cominciare</h2>
+  <div class="due-col">
+    <div class="riquadro">
+      <p><strong>Sul testo</strong></p>
+      <ul>
+        <li>Aver letto il capitolo scelto, anche in un'edizione scolastica. L'app mostra il testo integrale del 1840, che serve per citare e per ritrovare i passi.</li>
+        <li>Conoscere la trama dei capitoli precedenti, almeno a grandi linee.</li>
+        <li>Saper riconoscere i personaggi principali del capitolo e il loro ruolo.</li>
+        <li>Saper dividere un testo narrativo in sequenze.</li>
+      </ul>
+    </div>
+    <div class="riquadro">
+      <p><strong>Pratici</strong></p>
+      <ul>
+        <li>iPad o Mac con l'app aperta nel browser (su iPad: iPadOS 15 o successivo, anche in SPIN Safe Browser).</li>
+        <li>Un <strong>nickname di fantasia</strong>: mai nome e cognome.</li>
+        <li>Il <strong>codice personale</strong> che l'app assegna al primo salvataggio, da ricopiare su carta (in <code>stampabili/</code> ci sono le etichette). Senza il codice non si ritrovano le proprie bozze.</li>
+        <li>Nessun account, nessuna mail: sul dispositivo non resta nulla.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="percorso">
+  <h2>8. Un percorso in classe</h2>
+  <p>Una proposta da adattare. Ogni fase sta in un'ora di lezione.</p>
+  <div class="tabella-scorre">
+  <table>
+    <thead><tr><th>Fase</th><th>Attività</th><th>Tempo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Ingresso</strong></td><td>Trailer, poi la stanza d'esempio del capitolo I giocata insieme alla LIM. Discussione: che cosa rende buono un indizio? Perché quella serratura funziona?</td><td>1 lezione</td></tr>
+      <tr><td><strong>2. Rilettura mirata</strong></td><td>Ogni studente o coppia sceglie un capitolo letto. Con il testo nell'officina divide il capitolo nelle nove scene della tavola e compila la scheda della stanza: protagonista, missione, estratto.</td><td>1 lezione</td></tr>
+      <tr><td><strong>3. Costruzione</strong></td><td>Indizi, consegne, serrature, spinte, passi. Il docente gira fra i banchi e chiede: «Dove sta scritto?».</td><td>1–2 lezioni</td></tr>
+      <tr><td><strong>4. Collaudo e invio</strong></td><td>Collaudo, lista di controllo, previsione della difficoltà, invio. Il docente legge le stanze e le approva o le rimanda con una nota.</td><td>1 lezione più la lettura del docente</td></tr>
+      <tr><td><strong>5. Gioco</strong></td><td>Ogni studente gioca due o tre stanze dei compagni su capitoli che ha letto, poi risponde al debrief.</td><td>20–30 minuti</td></tr>
+      <tr><td><strong>6. Dati e versione 2</strong></td><td>L'autore legge i Dati e confronta previsione e realtà. Decide se e che cosa rivedere, e pubblica la versione 2.</td><td>1 lezione</td></tr>
+      <tr><td><strong>7. Discussione finale</strong></td><td>Domande della rubrica: quale stanza vi ha fatto rileggere di più? Quale indizio era ingiusto e perché?</td><td>20 minuti</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="nota"><strong>Leve per il docente.</strong> Nel file dell'app si possono cambiare alcune regole: aprire solo alcuni capitoli alla classe, mostrare o nascondere il testo durante il gioco, cambiare quante giocate servono prima che l'autore veda i Dati e quanto sono larghe le fasce di difficoltà. Le istruzioni sono nel README del progetto.</div>
+</section>
+
+<section id="valutazione">
+  <h2>9. Valutare</h2>
+  <p>Nell'area docente, alla voce Rubrica, ci sono gli strumenti stampabili. Ecco una sintesi.</p>
+  <h3>Rubrica di osservazione</h3>
+  <div class="tabella-scorre">
+  <table>
+    <thead><tr><th>Criterio</th><th>Che cosa si osserva</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Fedeltà al testo</strong></td><td>Indizi e soluzioni coerenti con il capitolo; passi dichiarati pertinenti; nessun errore di fatto.</td></tr>
+      <tr><td><strong>Chiarezza di indizi e consegne</strong></td><td>Una sola risposta possibile; linguaggio preciso; spinte graduate che aiutano senza rivelare.</td></tr>
+      <tr><td><strong>Taratura</strong></td><td>Difficoltà dichiarata e riquadro previsto confrontati con i dati dei compagni (badge «Taratura riuscita»).</td></tr>
+      <tr><td><strong>Revisione sui dati</strong></td><td>Versione 2 motivata da un dato preciso; il cambiamento risolve davvero il problema emerso.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Ogni criterio ha quattro livelli, descritti nella rubrica stampabile dell'app.</p>
+  <div class="due-col">
+    <div class="riquadro">
+      <p><strong>Lista di controllo dell'autore</strong> (prima dell'invio)</p>
+      <ul>
+        <li>L'ho aperta tutta da solo.</li>
+        <li>Ogni serratura ha una sola risposta possibile.</li>
+        <li>Le spinte aiutano senza dire la soluzione.</li>
+        <li>Niente dipende da un riquadro successivo.</li>
+        <li>Ho ricontrollato sul testo.</li>
+      </ul>
+    </div>
+    <div class="riquadro">
+      <p><strong>Lista di controllo di chi approva</strong></p>
+      <ul>
+        <li>Fedele al romanzo.</li>
+        <li>Non ambigua.</li>
+        <li>Spinte graduate.</li>
+        <li>Linguaggio adeguato.</li>
+        <li>Nickname e titolo a posto.</li>
+      </ul>
+    </div>
+  </div>
+  <p>La valutazione riguarda il processo e il prodotto, non la velocità né il numero di aiuti chiesti da chi gioca.</p>
+</section>
+
+<section id="docente">
+  <h2>10. Il ruolo del docente</h2>
+  <ul>
+    <li><strong>Leggere le stanze prima che vadano ai compagni.</strong> Il server controlla la forma: nove riquadri completi, limiti rispettati, collaudo vero, niente indirizzi web. Non può sapere se un indizio è fedele al romanzo: questo resta al docente. Servono circa due minuti per stanza; l'area docente mostra tutto il riquadro su una riga, con il passo del romanzo accanto.</li>
+    <li><strong>Rimandare con una nota</strong> invece di correggere: si segnano i riquadri da rivedere e si scrive che cosa non torna. La riscrittura è dello studente.</li>
+    <li><strong>Accompagnare la rilettura</strong> con domande che rimandano al testo («Dove sta scritto?», «Chi lo dice?», «Prima o dopo?»).</li>
+    <li><strong>Usare i dati in classe</strong> per discutere che cosa rende un indizio giusto o ingiusto, senza confronti fra studenti.</li>
+  </ul>
+  <p>La chiave dell'area docente la può usare anche il collega di Lettere che segue la classe. La mail di avviso arriva a chi gestisce il Foglio dell'archivio.</p>
+</section>
+
+<section id="pratico">
+  <h2>11. Note pratiche</h2>
+  <ul>
+    <li><strong>Riservatezza.</strong> Nessun dato personale: nickname di fantasia, nessun nome, nessuna mail degli studenti. Sul dispositivo non resta nulla, quindi gli iPad si possono condividere tra classi.</li>
+    <li><strong>Testo.</strong> Alessandro Manzoni, <i>I promessi sposi</i>, edizione definitiva del 1840, trascrizione di Wikisource (licenza CC BY-SA 4.0). Niente note né parafrasi: il commento lo fa la classe.</li>
+    <li><strong>Immagini.</strong> Le tavole dei 38 capitoli, i personaggi, i luoghi e la vita di Manzoni sono illustrazioni originali preparate per la scuola.</li>
+    <li><strong>Prima di usarla con una classe nuova:</strong> aprire la pagina di controllo del dispositivo (<a href="prova-dispositivo.html">prova-dispositivo.html</a>) sugli iPad della scuola.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="piede">
+  <p>Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da Wikisource, licenza CC BY-SA 4.0</p>
+  <p>Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
+</footer>
+
+</div>
+</body>
+</html>
