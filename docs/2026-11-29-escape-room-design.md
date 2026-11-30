@@ -321,6 +321,8 @@ compagni su quel capitolo) e **Costruisci** (officina già sul capitolo). Il nic
 stanza di un compagno o per costruire; firma e codice personale stanno in «Le mie stanze». L'app è così insieme
 lettura del romanzo ed escape room.
 
+**Caratteri** [A, 30/11/2026]: in tutta l'app solo caratteri ad alta leggibilità: Atkinson Hyperlegible anche per titoli, cartigli e pulsanti (niente maiuscoletto decorativo). Le etichette dell'assistente passo passo sono blu (azzurro lago, testo chiaro).
+
 **Aspetto: pergamena, come le illustrazioni.** [A] Nessun colore di portale: né il verde `#1B6D3F` né il blu
 `#123E90`. L'app ha una veste propria, come Houses Dash, e deve sembrare la continuazione delle tavole:
 carta, inchiostro bruno, cornici a filetto, cartigli per i titoli, didascalie su targhetta.
