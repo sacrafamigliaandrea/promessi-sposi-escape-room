@@ -6,7 +6,7 @@
 <title>Promessi Sposi Escape Room · Etichette per il codice personale</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Cormorant+SC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* PROMESSI SPOSI ESCAPE ROOM — foglio A4 da stampare e ritagliare: 12 etichette su cui ogni studente ricopia a mano il proprio
    codice personale (quello che il gioco mostra nel menu e al primo salvataggio della bozza, tre gruppi di tre caratteri).
@@ -30,7 +30,7 @@ body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans
 
 /* barra visibile solo a schermo */
 .barra{max-width:210mm;margin:16px auto 0;padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px;line-height:1.4;}
-.barra b{font-family:'Cormorant SC',Georgia,serif;font-weight:700;font-size:18px;color:var(--blu);}
+.barra b{font-family:'Atkinson Hyperlegible',sans-serif;font-weight:700;font-size:17px;color:var(--blu);}
 .barra button{flex:none;font:700 15px 'Atkinson Hyperlegible',sans-serif;color:#fff;background:var(--blu);border:0;border-radius:10px;padding:10px 20px;cursor:pointer;}
 .barra button:focus-visible{outline:3px solid #2F5D78;outline-offset:2px;}
 
@@ -41,8 +41,8 @@ body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans
 
 .etichetta{min-width:0;min-height:0;overflow:hidden;padding:4mm 4.2mm 3.6mm;border-right:.2mm dashed var(--taglio);border-bottom:.2mm dashed var(--taglio);display:flex;flex-direction:column;justify-content:space-between;}
 .testa{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;white-space:nowrap;}
-.marchio{font-family:'Cormorant SC',Georgia,serif;font-weight:700;font-size:var(--marchio);letter-spacing:.03em;color:var(--blu);}
-.cosa{font-family:'Atkinson Hyperlegible',sans-serif;font-weight:700;font-size:calc(var(--testo) * .98);letter-spacing:.05em;text-transform:uppercase;}
+.marchio{font-family:'Atkinson Hyperlegible',sans-serif;font-weight:700;font-size:calc(var(--marchio) * .9);color:var(--blu);}
+.cosa{font-family:'Atkinson Hyperlegible',sans-serif;font-weight:700;font-size:var(--testo);}
 /* nove caselle in tre gruppi, come il codice sullo schermo: ABC-DEF-GHJ */
 .caselle{display:flex;align-items:center;justify-content:center;}
 .gruppo{display:flex;}
@@ -84,7 +84,7 @@ body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans
     </div>
     <div class="note">
       <p><b>Lettere maiuscole e cifre.</b> Mai 0, 1, I, L, O.</p>
-      <p>Per ritrovare le tue stanze: «Ne ho già uno».</p>
+      <p>Per ritrovarle: Le mie stanze, «Ne ho già uno».</p>
       <p class="piede"><span>Non dirlo ai compagni.</span><span>promessi-sposi-escape-room.vercel.app</span></p>
     </div>
   </section>

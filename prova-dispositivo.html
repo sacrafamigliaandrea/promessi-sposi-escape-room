@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='6' fill='%23F4E8D0' stroke='%2382623E' stroke-width='4'/%3E%3Cpath d='M18 33l10 10 20-22' fill='none' stroke='%234F5B1E' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="lnk-font" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link id="lnk-font" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    Pagina di controllo per SPIN Safe Browser. Stessa veste pergamena dell'app (index.html).
@@ -23,7 +23,7 @@
   --lago:#2F5D78; --lago-fondo:#DCE7E6; --lago-filo:#6E97AA;
   --ombra:0 1px 0 rgba(58,36,18,.08), 0 6px 18px rgba(58,36,18,.12);
   --raggio:4px;
-  --f-titoli:'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
+  --f-titoli:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-testo:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -34,7 +34,7 @@ body{font-family:var(--f-testo);font-size:18px;line-height:1.5;color:var(--inchi
 button{font:inherit;color:inherit;}
 :focus-visible{outline:3px solid var(--lago);outline-offset:2px;}
 .pagina{max-width:1000px;margin:0 auto;}
-h1,h2{font-family:var(--f-titoli);font-weight:700;letter-spacing:.03em;line-height:1.15;}
+h1,h2{font-family:var(--f-titoli);font-weight:700;line-height:1.2;}
 h1{font-size:34px;}
 h2{font-size:26px;margin-bottom:8px;}
 .nota{font-size:16px;color:var(--inchiostro-2);}
@@ -52,7 +52,7 @@ h2{font-size:26px;margin-bottom:8px;}
 
 /* tabella dei controlli */
 table{width:100%;border-collapse:collapse;}
-th{font-family:var(--f-titoli);font-weight:700;letter-spacing:.05em;font-size:19px;text-align:left;color:var(--inchiostro-2);
+th{font-family:var(--f-titoli);font-weight:700;font-size:17px;text-align:left;color:var(--inchiostro-2);
   padding:4px 10px 8px;border-bottom:1px solid var(--filetto);}
 td{padding:10px;vertical-align:top;border-bottom:1px solid rgba(130,98,62,.3);}
 tr:last-child td{border-bottom:0;}
@@ -208,12 +208,12 @@ const CONTROLLI = [
 
   { nome: 'Caratteri (Google Fonts)', dom: [D_FONT, D_FONT2], async run() {
       if (!document.fonts || !document.fonts.load) return { stato: 'no', frase: 'Il browser non sa dire se i caratteri sono arrivati.', dom: [D_FONT, D_FONT2] };
-      const spec = ['700 24px "Cormorant SC"', '400 18px "Atkinson Hyperlegible"'];
+      const spec = ['700 24px "Atkinson Hyperlegible"', '400 18px "Atkinson Hyperlegible"'];
       const r = await entro(document.fonts.ready.then(() => Promise.all(spec.map(s => document.fonts.load(s)))), 10000);
       if (r.scaduto) return { stato: 'no', frase: 'I caratteri non sono arrivati in tempo: il filtro li sta bloccando o la rete è lenta. L\'app si legge lo stesso, ma con caratteri di ripiego.', dom: [D_FONT, D_FONT2] };
       const caricati = r.every(x => x.length > 0) && spec.every(s => document.fonts.check(s));
       return caricati
-        ? { stato: 'ok', frase: 'I caratteri del titolo (Cormorant SC) e del testo (Atkinson Hyperlegible) sono arrivati.' }
+        ? { stato: 'ok', frase: 'Il carattere dell\'app (Atkinson Hyperlegible, normale e grassetto) è arrivato.' }
         : { stato: 'no', frase: 'I caratteri non sono stati scaricati: l\'app si legge lo stesso, ma con caratteri di ripiego.', dom: [D_FONT, D_FONT2] };
   } },
 
