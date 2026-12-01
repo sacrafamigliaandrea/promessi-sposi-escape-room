@@ -107,7 +107,7 @@ td.frase{font-size:17px;}
 
 <section class="filetto pannello" aria-labelledby="t-fine">
   <p class="invito" id="t-fine">Fai una foto a questa pagina e mandala al docente.</p>
-  <p class="nota" style="margin-top:6px">Se qualche riga è ambra, chiedi all'amministratore di SPIN di sbloccare questi indirizzi (sono quelli da cui l'app prende pagine, caratteri e archivio).</p>
+  <p class="nota" style="margin-top:6px">Se qualche riga è ambra, chiedi all'amministratore di SPIN di sbloccare questi indirizzi (sono quelli da cui l'app prende pagine, caratteri, archivio e audiolibro).</p>
   <ul class="domini" id="domini"></ul>
 </section>
 
@@ -127,7 +127,8 @@ const IN_LOCALE = location.hostname === 'localhost' || location.hostname === '12
 const PARAMETRI = new URLSearchParams(location.search);
 const QUESTO_SITO = location.host || 'indirizzo di questo sito';
 const D_SITO = QUESTO_SITO, D_SCRIPT = 'script.google.com', D_SCRIPT2 = 'script.googleusercontent.com',
-      D_FONT = 'fonts.googleapis.com', D_FONT2 = 'fonts.gstatic.com';
+      D_FONT = 'fonts.googleapis.com', D_FONT2 = 'fonts.gstatic.com',
+      D_YT = 'www.youtube.com, www.youtube-nocookie.com', D_YT2 = 'i.ytimg.com, s.ytimg.com', D_YT3 = '*.googlevideo.com';
 const SERVIZIO = 'Promessi Sposi Escape Room';
 
 const ICONE = {
@@ -239,6 +240,37 @@ const CONTROLLI = [
       const r = await entro(new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'manzoni/7.webp?t=' + Date.now(); }), 10000);
       if (r && !r.scaduto && r.naturalWidth > 0) return { stato: 'ok', frase: 'L\'immagine della cartella manzoni/ si vede.', det: r.naturalWidth + ' x ' + r.naturalHeight + ' px' };
       return { stato: 'no', frase: 'L\'immagine della cartella manzoni/ non si carica.', dom: [D_SITO] };
+  } },
+
+  // YouTube (audiolibro): la IFrame API e un lettore del video dell'audiolibro, preparato (cued) e muto, MAI fatto suonare.
+  // Verde se arriva onReady entro 10 s. Il lettore sta fuori dallo schermo (200 x 200) e si distrugge dopo la prova.
+  { nome: 'YouTube (audiolibro)', dom: [D_YT, D_YT2, D_YT3], async run() {
+      const no = frase => ({ stato: 'no', frase, dom: [D_YT, D_YT2, D_YT3] });
+      const api = () => new Promise(res => {
+        if (window.YT && window.YT.Player) return res(true);
+        const prima = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { if (typeof prima === 'function') { try { prima(); } catch (e) {} } res(true); };
+        const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => res(false);
+        document.head.appendChild(s);
+      });
+      const r1 = await entro(api(), 10000);
+      if (r1 !== true) return no(r1 && r1.scaduto ? 'YouTube non risponde entro 10 secondi: probabilmente il filtro lo blocca. L\'app funziona lo stesso, ma senza audiolibro nella scheda Leggi.' : 'YouTube è bloccato: nella scheda Leggi l\'audiolibro non si apre (il testo resta tutto leggibile).');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:absolute;left:-9999px;top:0;width:200px;height:200px;overflow:hidden';
+      const dentro = document.createElement('div'); dentro.id = 'prova-yt'; box.appendChild(dentro); document.body.appendChild(box);
+      let lettore = null;
+      const r2 = await entro(new Promise(res => {
+        try {
+          const vars = { controls: 0, disablekb: 1, rel: 0, iv_load_policy: 3, playsinline: 1, enablejsapi: 1, cc_load_policy: 0, mute: 1, autoplay: 0 };
+          if (location.origin && location.origin !== 'null') vars.origin = location.origin;
+          lettore = new YT.Player('prova-yt', { host: 'https://www.youtube-nocookie.com', videoId: 'EElngqFx5sg', width: 200, height: 200, playerVars: vars,
+            events: { onReady: () => { try { lettore.mute(); } catch (e) {} res('ok'); }, onError: e => res('errore ' + (e && e.data)) } });
+        } catch (e) { res('errore ' + (e && e.message || e)); }
+      }), 10000);
+      try { if (lettore && lettore.destroy) lettore.destroy(); } catch (e) {}
+      box.remove();
+      if (r2 === 'ok') return { stato: 'ok', frase: 'Il lettore YouTube si prepara: nella scheda Leggi l\'audiolibro si può ascoltare.', det: 'video EElngqFx5sg, preparato e muto (nessun suono)' };
+      return no(r2 && r2.scaduto ? 'La IFrame API arriva, ma il lettore del video non si prepara entro 10 secondi: il filtro blocca probabilmente i video di YouTube.' : 'Il lettore YouTube dà un errore: nella scheda Leggi l\'audiolibro non si apre (il testo resta tutto leggibile).');
   } },
 
   { nome: 'Lettura dell\'indirizzo dell\'archivio (index.html)', dom: [D_SITO], async run() {
@@ -405,7 +437,10 @@ function disegnaDomini(coinvolti) {
     [D_SCRIPT, 'archivio condiviso (Apps Script)'],
     [D_SCRIPT2, 'risposte dell\'archivio condiviso'],
     [D_FONT, 'caratteri (elenco)'],
-    [D_FONT2, 'caratteri (file)']
+    [D_FONT2, 'caratteri (file)'],
+    [D_YT, 'audiolibro della scheda Leggi (programma e lettore YouTube senza cookie)'],
+    [D_YT2, 'audiolibro: immagini e programma del lettore'],
+    [D_YT3, 'audiolibro: la voce (flusso audio di YouTube)']
   ];
   sostituisci(ul, elenco.map(([d, perche]) => {
     const li = document.createElement('li');

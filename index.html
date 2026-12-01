@@ -194,8 +194,8 @@ h3{font-size:22px;}
 .ca-scheda[aria-selected="true"]{color:var(--inchiostro);background:var(--carta);border-color:var(--filetto);box-shadow:inset 0 4px 0 var(--bruno);}
 .ca-conta{min-width:26px;padding:0 8px;font-size:14px;line-height:22px;text-align:center;border-radius:11px;background:var(--oliva-fondo);border:1px solid var(--oliva-filo);color:var(--oliva);}
 .ca-leggi{flex:1;min-height:0;padding:16px 28px 0;}
-.ca-leggi-griglia{max-width:var(--maxw);height:100%;margin:0 auto;display:grid;grid-template-columns:minmax(360px,580px) minmax(0,1fr);gap:28px;}
-.ca-tavola{align-self:start;max-height:calc(100% - 16px);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;}
+.ca-leggi-griglia{max-width:var(--maxw);height:100%;margin:0 auto;display:grid;grid-template-columns:minmax(360px,580px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 28px;}
+.ca-tavola{grid-column:1;grid-row:2;align-self:start;max-height:calc(100% - 16px);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;}
 .ca-vignette{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .ca-vig{position:relative;display:flex;flex-direction:column;gap:5px;width:100%;height:100%;padding:4px 4px 6px;text-align:left;cursor:pointer;touch-action:manipulation;
   background:var(--carta-chiara);border:1px solid var(--filetto);border-radius:2px;}
@@ -237,22 +237,87 @@ h3{font-size:22px;}
 .ca-costr-tavola{margin:0;padding:10px;}
 .ca-costr-tavola img{display:block;width:100%;height:auto;border:1px solid var(--filetto);}
 .ca-costr-tavola figcaption{margin-top:8px;font-size:16px;color:var(--inchiostro-2);}
+/* audiolibro (Audiolibro): sopra la tavola, nella prima colonna (riga 1 della griglia; la tavola scorre nella riga 2),
+   così il riquadro del video resta sempre visibile mentre suona; a una colonna resta fermo in alto (sticky). Riquadro alto 200 px e largo almeno 200 (regola di YouTube), al massimo
+   356 (16:9). Iframe senza puntatore: i comandi sono nostri. La voce nel testo: fondo oliva e filetto bruno a sinistra,
+   diverso dall'azzurro della scena toccata (ca-qui). Mai rosso. */
+.au{grid-column:1;grid-row:1;margin-bottom:10px;padding:12px 14px 10px;}
+.ca-testo{grid-column:2;grid-row:1 / span 2;}
+.au-apri{width:100%;}
+.au-prep{font-size:15px;}
+.au-lettore{display:flex;flex-direction:column;gap:6px;}
+.au-video{position:relative;width:100%;max-width:358px;min-width:202px;height:202px;margin:0 auto;overflow:hidden;background:var(--inchiostro);border:1px solid var(--filetto);border-radius:2px;}
+.au-video iframe,#au-yt{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;}
+.au-video.tocca iframe,.au-video.tocca #au-yt{pointer-events:auto;}
+.au-coperta,.au-finito{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center;
+  background:linear-gradient(rgba(250,241,220,.86),rgba(250,241,220,.93)),var(--au-tavola, none) center/cover no-repeat,var(--carta-chiara);}
+.au-finito{z-index:2;}
+.au-stato{font-size:16px;line-height:1.35;font-weight:700;}
+.au-comandi{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;}
+.au-b{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;border:1px solid var(--filetto);border-radius:var(--raggio);
+  background:var(--carta-chiara);color:var(--inchiostro);font-weight:700;font-size:16px;cursor:pointer;touch-action:manipulation;}
+.au-b:hover{background:#FFF8E8;}
+.au-b:disabled{opacity:.45;cursor:default;}
+.au-b.au-suona{min-width:48px;background:var(--bruno);border-color:var(--inchiostro);color:var(--carta-chiara);}
+.au-b.au-suona .ic{fill:currentColor;}
+.au-b.au-suona.in-pausa .ic{fill:none;stroke-width:3;}
+.au-b.au-vel{min-width:50px;}
+.au-b[aria-pressed="true"]{background:var(--ambra-fondo);border-color:var(--ambra-filo);}
+.au-chiudi.au-b{border-color:transparent;background:transparent;color:var(--inchiostro-2);}
+.au-chiudi.au-b:hover{border-color:var(--filetto);}
+.au-barra{display:flex;align-items:center;gap:8px;}
+.au-barra input{flex:1;min-width:0;height:44px;accent-color:var(--bruno);cursor:pointer;touch-action:manipulation;}
+.au-tempo{flex:none;min-width:3.2em;font-size:15px;font-variant-numeric:tabular-nums;color:var(--inchiostro-2);text-align:center;}
+.au-scena{font-size:15px;line-height:1.3;color:var(--oliva);font-weight:700;}
+.au-scena:empty{display:none;}
+.au-crediti{font-size:13px;color:var(--inchiostro-2);}
+.au-tocca{font-size:15px;}
+.au-errore{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-size:16px;}
+.ca-vig.in-voce .num{background:var(--oliva);color:#FFF8E8;}
+.ca-vig.in-voce::after{content:'';position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--oliva) center/18px no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF8E8' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 15v-3a8 8 0 0 1 16 0v3'/%3E%3Crect x='3' y='14' width='4' height='6.5' rx='1.2'/%3E%3Crect x='17' y='14' width='4' height='6.5' rx='1.2'/%3E%3C/svg%3E");}
+/* «Ascolta da qui»: un tasto nel margine di ogni capoverso, solo con l'audiolibro aperto (il testo si stringe di 52 px) */
+.au-qui{display:none;}
+.ca-testo.con-audio #ca-capoversi p{position:relative;padding-left:52px;}
+.ca-testo.con-audio #ca-capoversi p.ca-qui{padding-left:62px;}   /* -14 di margine + 4 di filetto: il testo resta in colonna */
+.ca-testo.con-audio .au-qui{display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:-5px;width:44px;height:44px;padding:0;border:1px solid transparent;
+  border-radius:50%;background:transparent;color:var(--filetto);cursor:pointer;touch-action:manipulation;}
+.ca-testo.con-audio p.ca-qui .au-qui{left:10px;top:1px;}
+.ca-testo.con-audio .au-qui:hover{background:var(--oliva-fondo);border-color:var(--oliva-filo);color:var(--oliva);}
+.ca-testo.con-audio p.ca-voce .au-qui{color:var(--oliva);}
+.ca-testo p.ca-voce{margin-left:-14px;padding:6px 12px 6px 10px;border-left:6px solid var(--bruno);background:var(--oliva-fondo);border-radius:0 var(--raggio) var(--raggio) 0;}
+.ca-testo.con-audio #ca-capoversi p.ca-voce{padding-left:60px;}
+.ca-testo.con-audio p.ca-voce .au-qui{left:8px;top:1px;}
+/* monitor di classe (colonna della tavola larga 580): comandi accanto al video, così le nove vignette restano in vista */
+@media (min-width:1281px){
+  .au-lettore{display:grid;grid-template-columns:358px minmax(0,1fr);column-gap:12px;row-gap:6px;
+    grid-template-areas:"video comandi" "barra barra" "tocca tocca" "scena scena" "cred cred";}
+  .au-video{grid-area:video;width:358px;}
+  .au-comandi{grid-area:comandi;align-self:center;justify-content:flex-start;gap:8px;}
+  .au-barra{grid-area:barra;} .au-tocca{grid-area:tocca;} .au-scena{grid-area:scena;} .au-crediti{grid-area:cred;}
+}
+.au-segui{position:sticky;bottom:0;height:0;z-index:3;display:flex;justify-content:center;}
+.au-segui .btn{transform:translateY(calc(-100% - 14px));box-shadow:var(--ombra);}
 @media (max-width:1280px){
   .ca-testata{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"indietro vicini" "titolo titolo";row-gap:6px;}
   .ca-testata > div:first-child{grid-area:indietro;}
   .ca-testata h1{grid-area:titolo;}
   .ca-testata .destra{grid-area:vicini;}
   .ca-testata .cartiglio{font-size:21px;}
-  .ca-leggi-griglia{grid-template-columns:330px minmax(0,1fr);gap:18px;}
+  .ca-leggi-griglia{grid-template-columns:330px minmax(0,1fr);gap:0 18px;}
   .ca-vig .dida{display:none;}
   .ca-vig .num{left:6px;top:6px;}
+  .au-scena{display:none;}                     /* colonna stretta: la vignetta della voce la dice il segno sulla vignetta */
 }
 @media (max-width:1100px){
   .ca-schede{padding:6px 18px 0;}
   .ca-scheda{padding:6px 20px;min-height:48px;font-size:18px;}
   .ca-leggi{padding:12px 16px 0;}
-  .ca-leggi-griglia{grid-template-columns:300px minmax(0,1fr);gap:14px;}
+  .ca-leggi-griglia{grid-template-columns:300px minmax(0,1fr);gap:0 14px;}
   .ca-tavola{padding:10px;}
+  .au{padding:10px 10px 8px;margin-bottom:8px;}
+  .au-comandi{gap:2px;}
+  .au-b.au-suona{min-width:44px;} .au-b.au-vel{min-width:46px;}
   .ca-vignette{gap:7px;}
   .ca-testo{padding:2px 10px 32px 16px;}
   .ca-testo-dentro{font-size:19px;}
@@ -261,8 +326,10 @@ h3{font-size:22px;}
 }
 @media (max-width:760px){
   .ca-leggi{overflow:auto;}
-  .ca-leggi-griglia{grid-template-columns:1fr;height:auto;}
+  .ca-leggi-griglia{grid-template-columns:1fr;grid-template-rows:none;height:auto;}
   .ca-tavola{max-height:none;}
+  .au{position:sticky;top:-12px;z-index:2;}     /* il lettore resta fermo in alto nella scheda che scorre */
+  .ca-tavola{grid-row:2;} .ca-testo{grid-column:1;grid-row:3;}
   .ca-testo{overflow:visible;border-left:0;}
   .ca-testata .destra{display:flex;}
 }
@@ -1078,6 +1145,16 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
   <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
   <symbol id="i-muto" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></symbol>
+  <!-- audiolibro (scheda Leggi) -->
+  <symbol id="i-cuffie" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6.5" rx="1.2"/><rect x="17" y="14" width="4" height="6.5" rx="1.2"/></symbol>
+  <symbol id="i-suona" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
+  <symbol id="i-meno10" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v3.7h3.7"/><path d="M9.3 10v5M12.2 10.6v3.8a.6.6 0 0 0 .6.6h1.4a.6.6 0 0 0 .6-.6v-3.8a.6.6 0 0 0-.6-.6h-1.4a.6.6 0 0 0-.6.6z"/></symbol>
+  <symbol id="i-piu10" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 3.5v3.7h-3.7"/><path d="M9.3 10v5M12.2 10.6v3.8a.6.6 0 0 0 .6.6h1.4a.6.6 0 0 0 .6-.6v-3.8a.6.6 0 0 0-.6-.6h-1.4a.6.6 0 0 0-.6.6z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-silenzio" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></symbol>
+  <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-da-qui" viewBox="0 0 24 24"><path d="M4 9.5v5h3L11 18V6L7 9.5z"/><path d="M14.5 9l4 3-4 3z"/></symbol>
 </svg>
 
 <!-- =====================================================================
@@ -1098,7 +1175,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   </div>
   <div class="crediti">
     <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da Wikisource (it.wikisource.org), licenza CC BY-SA 4.0</p>
-    <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
+    <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p><p class="crediti-ill" data-audiolibro>Audiolibro: Ménéstrandise Audiolibri, voce di E. Camponeschi (YouTube)</p>
     <!-- guida per i docenti: link solo qui, nella schermata iniziale, dove non c'è ancora nulla in memoria da perdere uscendo -->
     <p class="crediti-ill"><a href="guida-docenti.html" style="color:var(--lago)">Guida per i docenti di Lettere</a></p>
   </div>
@@ -1153,7 +1230,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   <footer class="piede">
     <div class="crediti">
       <p class="crediti-testo">Alessandro Manzoni, <i>I promessi sposi</i> (edizione 1840) — testo da Wikisource (it.wikisource.org), licenza CC BY-SA 4.0</p>
-      <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p>
+      <p class="crediti-ill">Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi</p><p class="crediti-ill" data-audiolibro>Audiolibro: Ménéstrandise Audiolibri, voce di E. Camponeschi (YouTube)</p>
     </div>
     <span class="piede-destra"><button class="btn piccolo piano" data-vai="bacheca"><svg class="ic" aria-hidden="true"><use href="#i-bacheca"/></svg>Tutte le stanze</button>
       <button class="btn piccolo piano" data-vai="officina"><svg class="ic" aria-hidden="true"><use href="#i-officina"/></svg>Officina</button></span>
@@ -1177,6 +1254,46 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
   </div>
   <div class="ca-pannello ca-leggi" role="tabpanel" id="ca-leggi" aria-labelledby="ca-tab-leggi">
     <div class="ca-leggi-griglia">
+      <!-- AUDIOLIBRO (lo governa Audiolibro): «Ascolta il capitolo» solo per i capitoli con i tempi; il lettore YouTube
+           si crea al primo tocco. Il riquadro del video resta visibile (almeno 200 x 200) mentre suona: regola di YouTube. Sta sopra la tavola,
+           fuori dalla sua colonna che scorre: le vignette scorrono sotto, il video no. -->
+      <section class="au filetto" id="au" aria-label="Audiolibro" hidden>
+        <button class="btn au-apri" id="au-apri"><svg class="ic" aria-hidden="true"><use href="#i-cuffie"/></svg>Ascolta il capitolo</button>
+        <p class="nota au-prep" id="au-prep" hidden>Audiolibro in preparazione per questo capitolo.</p>
+        <div class="au-lettore" id="au-lettore" hidden>
+          <h2 class="solo-lettore">Audiolibro</h2>
+          <div class="au-video" id="au-video">
+            <div id="au-yt"></div>
+            <div class="au-coperta" id="au-coperta">
+              <p class="au-stato" id="au-stato" role="status">Preparo l'audiolibro…</p>
+              <button class="btn primo au-via" id="au-via" hidden><svg class="ic" aria-hidden="true"><use href="#i-suona"/></svg>Ascolta</button>
+            </div>
+            <div class="au-finito" id="au-finito" role="status" hidden>
+              <p><b>Fine del capitolo</b></p>
+              <button class="btn primo piccolo" id="au-succ" hidden>Capitolo successivo<svg class="ic" aria-hidden="true"><use href="#i-freccia"/></svg></button>
+              <button class="btn piccolo" id="au-da-capo">Riascolta dall'inizio</button>
+            </div>
+          </div>
+          <p class="riquadro lago au-tocca" id="au-tocca" role="status" hidden>Tocca il riquadro del video qui sopra: su questo dispositivo la prima volta la voce parte così. Poi bastano i pulsanti.</p>
+          <div class="au-comandi">
+            <button class="au-b au-suona" id="au-suona" aria-label="Ascolta" disabled><svg class="ic" aria-hidden="true"><use href="#i-suona"/></svg></button>
+            <button class="au-b" id="au-meno" aria-label="Indietro di 10 secondi" disabled><svg class="ic" aria-hidden="true"><use href="#i-meno10"/></svg></button>
+            <button class="au-b" id="au-piu" aria-label="Avanti di 10 secondi" disabled><svg class="ic" aria-hidden="true"><use href="#i-piu10"/></svg></button>
+            <button class="au-b au-vel" id="au-vel" aria-label="Velocità 1: tocca per cambiare" disabled>1×</button>
+            <button class="au-b" id="au-muto" aria-label="Togli l'audio" aria-pressed="false" disabled><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button>
+            <button class="au-b au-chiudi" id="au-chiudi" aria-label="Chiudi l'audiolibro" title="Chiudi l'audiolibro"><svg class="ic" aria-hidden="true"><use href="#i-chiudi"/></svg></button>
+          </div>
+          <div class="au-barra">
+            <span class="au-tempo" id="au-ora">0:00</span>
+            <input type="range" id="au-pos" min="0" max="1" step="1" value="0" aria-label="Punto del capitolo" disabled>
+            <span class="au-tempo" id="au-durata">0:00</span>
+          </div>
+          <p class="au-scena" id="au-scena"></p>
+          <p class="au-crediti">Audiolibro: Ménéstrandise Audiolibri, voce di E. Camponeschi (YouTube)</p>
+        </div>
+        <div class="riquadro ambra au-errore" id="au-errore" role="alert" hidden><p>L'audiolibro non si apre su questo dispositivo (forse YouTube è bloccato dalla rete della scuola). Il testo resta tutto leggibile.</p>
+          <button class="btn piccolo" id="au-riprova">Riprova</button></div>
+      </section>
       <aside class="ca-tavola filetto" aria-labelledby="ca-t-tavola">
         <h2 class="etichetta" id="ca-t-tavola">La tavola</h2>
         <ol class="ca-vignette" id="ca-vignette"></ol>
@@ -1191,6 +1308,7 @@ mark.of-trovato.attuale{background:#E8C25A;box-shadow:0 0 0 2px var(--ambra-filo
           <div id="ca-capoversi"></div>
           <nav class="ca-fine" id="ca-fine" aria-label="Altri capitoli"></nav>
         </div>
+        <div class="au-segui"><button class="btn piccolo primo" id="au-segui" hidden><svg class="ic" aria-hidden="true"><use href="#i-cuffie"/></svg>Segui la voce</button></div>
       </article>
     </div>
   </div>
@@ -1298,6 +1416,7 @@ const CONFIG = {
   CAPITOLI_APERTI: 'tutti',
   TESTO_AL_GIOCATORE: 'finestra',     // 'finestra' · 'apertura' · 'sempre' · 'mai' (blocco TESTO-GIOCO, README «Leve»)
   RICERCA_NEL_TESTO: false,           // true: «Trova il prossimo» nella finestra «Il testo del capitolo» (spenta: aprirebbe «parola» e «codice» senza leggere)
+  AUDIOLIBRO: true,                   // scheda Leggi: «Ascolta il capitolo», audiolibro integrale su YouTube in sincrono con il testo (false: nessuna traccia)
   RAGGIO_INDIZIO: 70,             // area sensibile di un indizio sulla vignetta, in unità 0-1000
   BOZZA_OGNI_SECONDI: 60,
   GIOCATE_PER_DATI: 5,
@@ -1566,6 +1685,20 @@ const MANZONI = [
   { img: 'manzoni/9.webp', didascalia: 'Il cordoglio nazionale e il mito letterario (1873)' },
 ];
 /*MANZONI-FINE*/
+
+/* ---------- AUDIOLIBRO: l'audiolibro integrale su YouTube (Ménéstrandise Audiolibri, voce di E. Camponeschi), un video solo.
+   Per capitolo: rev = revisione di testo/NN.js su cui sono misurati i tempi; c[k] = secondo del video in cui la voce comincia
+   il capoverso k; fine = secondo in cui finisce il capitolo. Il blocco lo scrive SOLO python3 strumenti/audiolibro.py incorpora
+   (tempi misurati sulla trascrizione parola per parola): non toccarlo a mano. La logica è nel blocco ASCOLTO, il lettore in
+   Audiolibro. Un capitolo assente, con rev diversa o con un numero di tempi diverso dai capoversi non ha audio. ---------- */
+/*AUDIOLIBRO-INIZIO*/
+const AUDIOLIBRO = {
+  video: 'EElngqFx5sg', fonte: 'Ménéstrandise Audiolibri, voce di E. Camponeschi',
+  capitoli: {
+    1: { rev: 1, fine: 2330.6, c: [3.4, 263.3, 460.9, 478.6, 568.5, 606.2, 718.6, 757.6, 849.3, 881.5, 1014.0, 1023.3, 1036.7, 1056.5, 1066.5, 1083.0, 1095.3, 1099.7, 1115.7, 1133.1, 1148.9, 1171.0, 1172.7, 1174.4, 1189.4, 1240.4, 1495.8, 1585.0, 1711.5, 1825.4, 2007.8, 2034.7, 2038.0, 2044.9, 2051.0, 2056.3, 2062.0, 2067.2, 2077.3, 2087.1, 2101.8, 2107.6, 2109.1, 2110.5, 2116.4, 2118.8, 2138.7, 2179.0, 2186.8, 2190.8, 2196.5, 2207.2, 2212.3, 2214.3, 2232.0, 2243.2, 2260.2, 2261.8, 2268.1, 2271.9, 2279.3, 2296.5, 2304.2, 2307.0] }
+  }
+};
+/*AUDIOLIBRO-FINE*/
 
 /* ---------- ASSISTENTE: i passi della «Guida passo passo» dell'officina (etichette e frecce sopra l'editor).
    Solo dati: la logica è in Assistente (più sotto), il calcolo delle posizioni nel blocco ASSISTENTE-POSIZIONE.
@@ -2915,6 +3048,80 @@ function capitoliVicini(aperti, n) {
   return { prima: i > 0 ? aperti[i - 1] : 0, dopo: i >= 0 && i < aperti.length - 1 ? aperti[i + 1] : 0 };
 }
 /*ROMANZO-FINE*/
+
+/* ---------- ASCOLTO: l'audiolibro sincronizzato della scheda Leggi. JavaScript puro, niente DOM (lo prova
+   strumenti/prova-audiolibro.js). I tempi sono nel blocco AUDIOLIBRO; il lettore è Audiolibro, più sotto. ---------- */
+/*ASCOLTO-INIZIO*/
+const VELOCITA_ASCOLTO = [0.75, 1, 1.25];
+const ANTICIPO_VOCE = 0.15;          // il capoverso si accende 0,15 s prima che la voce lo cominci
+/* i tempi del capitolo n per il testo caricato (dati = quello di testo/NN.js: { rev, capoversi }); null quando l'audiolibro
+   è spento (CONFIG.AUDIOLIBRO false), quando il capitolo non ha tempi, quando la revisione del testo è un'altra (i tempi
+   sarebbero sbagliati) o quando i tempi non sono uno per capoverso, numeri crescenti, con la fine dopo l'ultimo. */
+function audioCapitolo(config, audiolibro, n, dati) {
+  if (!config || !config.AUDIOLIBRO || !audiolibro || !audiolibro.video || !audiolibro.capitoli) return null;
+  const a = Object.prototype.hasOwnProperty.call(audiolibro.capitoli, n) ? audiolibro.capitoli[n] : null;
+  if (!a || !Array.isArray(a.c) || !a.c.length || !dati || !Array.isArray(dati.capoversi)) return null;
+  if (a.rev !== dati.rev || a.c.length !== dati.capoversi.length) return null;
+  for (let k = 0; k < a.c.length; k++) {
+    const x = a.c[k];
+    if (typeof x !== 'number' || !isFinite(x) || x < 0 || (k > 0 && !(x > a.c[k - 1]))) return null;
+  }
+  if (typeof a.fine !== 'number' || !isFinite(a.fine) || !(a.fine > a.c[a.c.length - 1])) return null;
+  return { video: audiolibro.video, c: a.c.slice(), inizio: a.c[0], fine: a.fine, durata: a.fine - a.c[0] };
+}
+/* il capoverso che la voce sta leggendo al secondo t: l'ultimo k con c[k] <= t + ANTICIPO_VOCE; -1 prima del primo */
+function capoversoAlTempo(c, t) {
+  if (!Array.isArray(c) || !c.length || typeof t !== 'number' || isNaN(t)) return -1;
+  let a = 0, b = c.length - 1, k = -1;
+  while (a <= b) { const m = (a + b) >> 1; if (c[m] <= t + ANTICIPO_VOCE) { k = m; a = m + 1; } else b = m - 1; }
+  return k;
+}
+/* il secondo t tenuto dentro il capitolo: mai prima di c[0], mai oltre la fine */
+function dentroCapitolo(a, t) {
+  if (typeof t !== 'number' || isNaN(t)) return a.inizio;
+  return Math.min(a.fine, Math.max(a.inizio, t));
+}
+/* la voce ha finito il capitolo (un quarto di secondo di margine: il lettore si interroga ogni 250 ms) */
+const capitoloFinito = (a, t) => typeof t === 'number' && t >= a.fine - 0.25;
+/* a che punto del capoverso k è la voce, da 0 a 1 (stima lineare fra l'inizio di k e quello del successivo) */
+function frazioneCapoverso(a, k, t) {
+  if (k < 0 || k >= a.c.length) return 0;
+  const da = a.c[k], a2 = k + 1 < a.c.length ? a.c[k + 1] : a.fine;
+  return a2 > da ? Math.min(1, Math.max(0, (t - da) / (a2 - da))) : 0;
+}
+/* 75 -> «1:15», 3725 -> «1:02:05»; negativi e non numeri -> «0:00» */
+function formatoTempo(s) {
+  s = Math.floor(typeof s === 'number' && s > 0 ? s : 0);
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0');
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x;
+}
+/* velocità: 0,75 -> 1 -> 1,25 -> 0,75; una sconosciuta torna a 1 */
+function velocitaSuccessiva(v) {
+  const i = VELOCITA_ASCOLTO.indexOf(v);
+  return i < 0 ? 1 : VELOCITA_ASCOLTO[(i + 1) % VELOCITA_ASCOLTO.length];
+}
+const nomeVelocita = v => String(v).replace('.', ',') + '×';
+/* le vignette (0-8) della scena che la voce sta leggendo: la stessa regola di vignetteInLettura, con il capoverso al posto
+   della riga di lettura (agganci e fuori come in CAPITOLI). Nessuna prima del primo aggancio o prima che la voce cominci. */
+function vignetteAllaVoce(agganci, fuori, k) {
+  if (!(k >= 0)) return [];
+  const cima = {};
+  (agganci || []).forEach(a => { cima[a] = a; });
+  return vignetteInLettura(agganci, fuori, cima, k);
+}
+/* dove portare lo scorrimento perché la voce resti nel terzo alto della colonna. cima/alto = posizione e altezza del
+   capoverso nel testo, vista = altezza visibile, f = frazioneCapoverso. Un capoverso che sta comodo nella vista si mette
+   con la cima a un ottavo dell'altezza; uno lungo scorre con la voce: la riga stimata resta a un terzo. */
+function cimaPerLaVoce(cima, alto, vista, f) {
+  const testa = cima - vista / 8;
+  if (alto <= vista * 0.55) return Math.max(0, testa);
+  return Math.max(0, Math.max(testa, cima + f * alto - vista / 3));
+}
+/* si scorre solo se lo scarto supera un dodicesimo della vista: niente tremolio a ogni lettura del tempo */
+const scartoDaScorrere = (ora, meta, vista) => Math.abs(meta - ora) > vista / 12;
+/* guardia d'avvio: la voce è davvero partita se il tempo del lettore ha superato di 0,3 s il punto chiesto (rif) */
+const voceAvanzata = (rif, t) => typeof t === 'number' && !isNaN(t) && typeof rif === 'number' && t > rif + 0.3;
+/*ASCOLTO-FINE*/
 
 /* ---------- STANZA_ESEMPIO: la stanza d'esempio sul capitolo I, scritta a mano, che fa anche da tutorial. ----------
    Ogni indizio, risposta e passo è controllato su testo/01.js (capoversi indicati nei passi) e sulle vignette vignette/01/K.webp;
@@ -5808,6 +6015,436 @@ const Mie = (() => {
 })();
 
 /* =====================================================================
+   AUDIOLIBRO — ascolto sincronizzato nella scheda Leggi (CONFIG.AUDIOLIBRO; tempi nel blocco AUDIOLIBRO, logica pura in
+   ASCOLTO). Audiolibro integrale su YouTube (un video solo, EElngqFx5sg), voce e testo in sincrono.
+   - «Ascolta il capitolo» solo se audioCapitolo dà i tempi (stessa rev del testo, un tempo per capoverso); altrimenti la
+     riga «Audiolibro in preparazione». Con la leva false la sezione resta nascosta, e così la riga dei crediti.
+   - La IFrame API si carica al PRIMO tocco (chi non ascolta non contatta YouTube). Lettore senza distrattori: controls 0,
+     disablekb, rel 0, iv_load_policy 3, playsinline; iframe senza puntatore; il nostro riquadro (au-coperta, con la tavola
+     del capitolo) copre il video finché non suona e quando è in pausa: niente anteprima né schermate di YouTube. Mentre
+     suona il riquadro del video è scoperto e grande almeno 200 x 200 (regola di YouTube; sta fermo in alto: .au sticky).
+   - iOS/iPadOS (Safari e SPIN Safe Browser sono WebKit): il <video> dentro l'iframe parte con l'audio solo se playVideo()
+     arriva DENTRO un gesto dell'utente; chiamato in onReady o dopo un'attesa asincrona viene ignorato. Perciò:
+       1. il primo tocco («Ascolta il capitolo») carica l'API e crea il lettore, senza provare a suonare;
+       2. a lettore pronto (onReady) compare «Ascolta» (au-via, con il fuoco): il suo click chiama seekTo + playVideo in modo
+          SINCRONO (suona), così come tutti gli altri comandi che fanno partire la voce (suona/pausa, «Ascolta da qui»);
+       3. rete di sicurezza: se 3 s dopo il tocco il TEMPO non è avanzato (guardia), si scopre il video e l'iframe
+          riceve il puntatore (classe .tocca): lo studente tocca il video stesso, il gesto è dentro l'iframe e WebKit lo
+          accetta sempre. Al primo PLAYING il puntatore torna nostro; da lì i comandi dell'API funzionano.
+     Il seekTo su un lettore mai partito lo farebbe partire fuori dal gesto: prima del primo «Ascolta» la barra e gli altri
+     salti spostano solo la posizione in memoria (pos), il seekTo vero lo fa suona().
+   - Sincronia: ogni 250 ms getCurrentTime(); il capoverso della voce (capoversoAlTempo) ha la classe ca-voce e il testo
+     scorre da solo per tenerlo nel terzo alto (cimaPerLaVoce). Rotella, dito o tasti sul testo sospendono lo scorrimento
+     automatico: compare «Segui la voce». La vignetta della scena (vignetteAllaVoce) ha la classe in-voce.
+   - Confini: si suona da c[0] a fine; a fine pausa e «Fine del capitolo» con «Capitolo successivo» (nuovo tocco per suonare).
+   - Uscite: Romanzo chiama pausa() cambiando scheda, capitolo o schermata. La posizione vive solo qui (pos), mai sul dispositivo.
+   - Errori: API che non arriva in 10 s, script bloccato, onError del lettore o voce ferma 12 s dopo la richiesta (flusso
+     bloccato, buffering eterno): riquadro ambra, il testo resta com'era. Chiuso mentre carica: nessun avviso.
+   - Sottotitoli automatici di YouTube spenti (cc_load_policy 0 + unloadModule a ogni partenza, salto e ogni 2 s).
+   ===================================================================== */
+const Audiolibro = (() => {
+  const ATTIVO = !!CONFIG.AUDIOLIBRO;
+  const API = 'https://www.youtube.com/iframe_api', ATTESA_MS = 10000, GUARDIA_MS = 3000, GUASTO_MS = 12000, OGNI_MS = 250;
+  let a = null, cap = 0, info = {}, yt = null, pronto = false, aperto = false, errore = false;
+  let stato = 'chiuso';         // chiuso · carico · pronto · suona · pausa · fine
+  let giro = null, tAttesa = 0, tGuardia = 0, kOra = -2, voceKs = null, seguendo = true, ultimoAuto = 0, metaAuto = -1;
+  let velocita = 1, muto = false, trascino = false, apiChiesta = null, giroTempo = 0;
+  let assesto = 0, tGuardia2 = 0, vuole = false;   // vuole: lo studente ha chiesto la voce (false dopo pausa, cambio, chiudi)              // fino a quest'ora (performance.now) il lettore può ancora dare il tempo di prima di un salto
+  const pos = {};               // secondo raggiunto per capitolo: solo in memoria, finché la pagina è aperta
+  const el = id => document.getElementById(id);
+  const calmo = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const statoYt = () => { try { return yt && yt.getPlayerState ? yt.getPlayerState() : -9; } catch (e) { return -9; } };
+  const tempoYt = () => { try { const t = yt && yt.getCurrentTime ? yt.getCurrentTime() : NaN; return typeof t === 'number' ? t : NaN; } catch (e) { return NaN; } };
+  const comandi = ['au-suona', 'au-meno', 'au-piu', 'au-vel', 'au-muto', 'au-pos'];
+
+  /* ---------- il capitolo: lo chiama Romanzo quando il testo è nella pagina ---------- */
+  function capitolo(n, dati, altro) {
+    if (!ATTIVO) return;
+    pausa();
+    cap = n; info = altro || {}; a = audioCapitolo(CONFIG, AUDIOLIBRO, n, dati);
+    kOra = -2; voceKs = null; seguendo = true; el('au-segui').hidden = true;
+    el('au').hidden = false;
+    el('au-prep').hidden = !!a;
+    if (!a) { mostraParti(false); return; }
+    // «Ascolta da qui» in ogni capoverso (visibile solo con l'audiolibro aperto: .con-audio)
+    $$('#ca-capoversi p[data-n]').forEach(p => {
+      if (p.querySelector('.au-qui')) return;
+      const b = document.createElement('button');
+      b.className = 'au-qui'; b.type = 'button'; b.dataset.au = p.dataset.n;
+      b.setAttribute('aria-label', 'Ascolta da questo capoverso');
+      b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-da-qui"/></svg>';
+      p.insertBefore(b, p.firstChild);
+    });
+    el('au-video').style.setProperty('--au-tavola', `url("vignette/${String(n).padStart(2, '0')}/t.webp")`);
+    el('au-pos').max = String(Math.ceil(a.durata));
+    el('au-durata').textContent = formatoTempo(a.durata);
+    el('au-succ').hidden = !info.dopo;
+    el('au-finito').hidden = true;
+    if (pronto && stato !== 'chiuso') stato = 'pronto';
+    mostraParti(true);
+    aggiorna(pos[n] != null ? pos[n] : a.inizio, false);
+    if (pronto) copri(pos[n] != null ? 'In pausa.' : 'Pronto per il capitolo ' + romano(n) + '.', true);
+  }
+  /* uscendo dal capitolo (prima che arrivi il testo del prossimo) */
+  function lascia() {
+    if (!ATTIVO) return;
+    pausa(); a = null; daRiportare = null; assesto = performance.now() + 1500;
+    el('au').hidden = true;
+    $$('#ca-capoversi p.ca-voce').forEach(p => p.classList.remove('ca-voce'));
+    $$('#ca-vignette .ca-vig.in-voce').forEach(b => b.classList.remove('in-voce'));
+  }
+  /* che cosa si vede: pulsante d'apertura, lettore o avviso */
+  function mostraParti(conAudio) {
+    const su = conAudio && aperto && !errore;
+    el('au-apri').hidden = !conAudio || aperto || errore;
+    el('au-lettore').hidden = !su;
+    el('au-errore').hidden = !(conAudio && errore);
+    $('#ca-testo').classList.toggle('con-audio', su);
+    if (!su) {
+      $$('#ca-capoversi p.ca-voce').forEach(p => p.classList.remove('ca-voce'));
+      $$('#ca-vignette .ca-vig.in-voce').forEach(b => b.classList.remove('in-voce'));
+      el('au-segui').hidden = true; kOra = -2; voceKs = null;
+    }
+    comandi.forEach(id => { el(id).disabled = !pronto; });
+  }
+  /* il nostro riquadro sopra il video: testo e, se serve, il grande «Ascolta» */
+  function copri(testo, via) {
+    el('au-coperta').hidden = false;
+    el('au-stato').textContent = testo;
+    el('au-via').hidden = !via;
+  }
+
+  /* ---------- apertura: il primo tocco carica l'API e crea il lettore ---------- */
+  function apri() {
+    if (!a) return;
+    aperto = true; errore = false;
+    mostraParti(true);
+    aggiorna(pos[cap] != null ? pos[cap] : a.inizio, true);
+    if (pronto) { stato = 'pronto'; suona(); return; }      // lettore già pronto: questo tocco basta per suonare
+    stato = 'carico';
+    copri('Preparo l\'audiolibro…', false);
+    el('au-chiudi').focus({ preventScroll: true });
+    if (giro) return;                                  // il lettore si sta già preparando
+    const g = giro = {};
+    clearTimeout(tAttesa);
+    tAttesa = setTimeout(() => { if (giro === g && !pronto) guasto(); }, ATTESA_MS);
+    caricaApi().then(() => { if (giro === g && !errore) crea(g); }, () => { if (giro === g) guasto(); });
+  }
+  function caricaApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (apiChiesta) return apiChiesta;
+    apiChiesta = new Promise((ok, ko) => {
+      const prima = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (typeof prima === 'function') { try { prima(); } catch (e) {} } ok(); };
+      const s = document.createElement('script');
+      s.src = API; s.async = true;
+      s.onerror = () => { s.remove(); apiChiesta = null; ko(new Error('rete')); };
+      document.head.appendChild(s);
+    });
+    return apiChiesta;
+  }
+  function crea(g) {
+    // cc_load_policy 0 + senzaSottotitoli(): YouTube accende da sé i sottotitoli automatici (ASR, senza punteggiatura,
+    // spesso sbagliati): accanto al testo vero sarebbero un distrattore e un testo sbagliato
+    const vars = { controls: 0, disablekb: 1, rel: 0, iv_load_policy: 3, playsinline: 1, enablejsapi: 1, fs: 0, cc_load_policy: 0, start: Math.floor(a.inizio) };
+    if (location.origin && location.origin !== 'null') vars.origin = location.origin;   // aprendo il file da disco l'origine non c'è
+    try {
+      yt = new YT.Player('au-yt', {
+        // lettore senza cookie (studenti sotto i 14 anni); l'API (iframe_api) arriva comunque da www.youtube.com
+        host: 'https://www.youtube-nocookie.com', videoId: AUDIOLIBRO.video, width: '100%', height: '100%', playerVars: vars,
+        events: {
+          onReady: () => { if (giro === g) pronto_(); },
+          onStateChange: e => { if (giro === g) cambio(e.data); },
+          onError: () => { if (giro === g) guasto(); },
+        },
+      });
+    } catch (e) { guasto(); }
+  }
+  function senzaSottotitoli() { try { yt.unloadModule('captions'); yt.unloadModule('cc'); } catch (e) {} }
+  /* velocità e muto scelti dallo studente, riapplicati a ogni partenza (WebKit può ignorarli su un video mai partito) */
+  function impostazioni() {
+    try {
+      if (yt.getPlaybackRate && yt.getPlaybackRate() !== velocita) yt.setPlaybackRate(velocita);
+      if (muto && !yt.isMuted()) yt.mute(); else if (!muto && yt.isMuted()) yt.unMute();
+    } catch (e) {}
+  }
+  function pronto_() {
+    if (errore) return;
+    clearTimeout(tAttesa);
+    pronto = true;
+    senzaSottotitoli();
+    try { yt.setPlaybackRate(velocita); if (muto) yt.mute(); } catch (e) {}
+    if (stato === 'chiuso') return;
+    stato = 'pronto';
+    comandi.forEach(id => { el(id).disabled = false; });
+    copri('Pronto. Tocca «Ascolta»: la voce legge e il testo la segue.', true);
+    const via = el('au-via');
+    if (document.activeElement === el('au-chiudi') || document.activeElement === document.body) via.focus({ preventScroll: true });
+  }
+  function guasto() {
+    errore = true; pronto = false; giro = null;
+    clearTimeout(tAttesa); clearTimeout(tGuardia); ferma();
+    try { if (yt && yt.destroy) yt.destroy(); } catch (e) {}
+    yt = null; stato = 'chiuso';
+    if (!(window.YT && window.YT.Player)) apiChiesta = null;
+    // il segnaposto torna com'era, per un nuovo tentativo
+    if (!el('au-yt') || el('au-yt').tagName !== 'DIV') { const v = el('au-yt'); if (v) v.remove(); const d = document.createElement('div'); d.id = 'au-yt'; el('au-video').insertBefore(d, el('au-video').firstChild); }
+    el('au-video').classList.remove('tocca'); el('au-tocca').hidden = true;
+    clearTimeout(tGuardia2); vuole = false; icona(false);
+    if (!aperto) errore = false;                       // chiuso mentre caricava: niente avviso, si riprova alla prossima apertura
+    mostraParti(!!a);
+  }
+
+  /* ---------- suonare: sempre dentro il gesto dell'utente (vedi la testata) ---------- */
+  function suona(da) {
+    if (!yt || !pronto || !a) return;
+    let t = typeof da === 'number' ? da : (pos[cap] != null ? pos[cap] : a.inizio);
+    if (capitoloFinito(a, t)) t = a.inizio;
+    t = dentroCapitolo(a, t);
+    el('au-finito').hidden = true;
+    const ora = tempoYt();
+    try {
+      if (!(Math.abs(ora - t) < 0.8)) { assesto = performance.now() + 1500; yt.seekTo(t, true); }
+      yt.playVideo();
+    } catch (e) { guasto(); return; }
+    pos[cap] = t; aggiorna(t, true);
+    vuole = true; guardia(t);
+  }
+  /* guardia di avvio: conta se il TEMPO avanza, non lo stato (un playVideo rifiutato da WebKit può lasciare il lettore
+     in «buffering»; con *.googlevideo.com bloccato onReady arriva ma il flusso no). Dopo 3 s senza avanzare: il video si
+     scopre per il tocco diretto (tocca); dopo 12 s ancora fermo: avviso ambra (guasto). Un salto sposta il riferimento. */
+  let rifGuardia = 0;
+  const avanzato = () => voceAvanzata(rifGuardia, tempoYt());
+  /* la voce avanza: la guardia ha finito (altrimenti un salto successivo, che bufferizza, darebbe un falso allarme) */
+  function guardiaSciolta() { if ((tGuardia || tGuardia2) && avanzato()) { clearTimeout(tGuardia); clearTimeout(tGuardia2); tGuardia = tGuardia2 = 0; } }
+  function guardia(t) {
+    rifGuardia = t;
+    clearTimeout(tGuardia); clearTimeout(tGuardia2);
+    tGuardia = setTimeout(() => { if (pronto && aperto && vuole && !avanzato()) tocca(); }, GUARDIA_MS);
+    tGuardia2 = setTimeout(() => { if (pronto && aperto && vuole && !avanzato()) guasto(); }, GUASTO_MS);
+  }
+  /* rete di sicurezza per WebKit: il video si tocca direttamente */
+  let daRiportare = null;        // dopo il tocco nel video: il punto a cui doveva partire la voce
+  function tocca() {
+    daRiportare = pos[cap] != null ? pos[cap] : a.inizio;
+    el('au-coperta').hidden = true;
+    el('au-video').classList.add('tocca');
+    el('au-tocca').hidden = false;
+  }
+  function pausa() {
+    clearTimeout(tGuardia); clearTimeout(tGuardia2);
+    vuole = false;
+    const s = statoYt();
+    if (yt && (s === 1 || s === 3 || s === -1 || s === 5)) { try { yt.pauseVideo(); } catch (e) {} }
+    if (stato === 'suona') stato = 'pausa';
+    ferma(); icona(false);
+    el('au-video').classList.remove('tocca'); el('au-tocca').hidden = true;
+  }
+  function suonaOPausa() {
+    const s = statoYt();
+    if (s === 1 || s === 3) pausa(); else suona();
+  }
+  function cambio(s) {
+    if (s === 2 || s === 0) { ferma(); icona(false); }  // anche se il capitolo è già cambiato (a null)
+    if (s === 1) senzaSottotitoli();
+    if (!a) { if (s === 1 && !vuole) { try { yt.pauseVideo(); } catch (e) {} } return; }
+    if (s === 1) {                                   // PLAYING
+      // chiuso, o scheda/capitolo cambiati mentre partiva: niente voce
+      if (stato === 'chiuso' || !vuole) { try { yt.pauseVideo(); } catch (e) {} return; }
+      stato = 'suona'; impostazioni();
+      if (daRiportare != null) { const d = daRiportare; daRiportare = null; if (Math.abs(tempoYt() - d) > 1) { assesto = performance.now() + 1500; try { yt.seekTo(d, true); } catch (e) {} } }
+      el('au-video').classList.remove('tocca'); el('au-tocca').hidden = true;
+      el('au-coperta').hidden = true; el('au-finito').hidden = true;
+      icona(true); parti();
+    } else if (s === 2 || s === 0) {                 // PAUSED, ENDED
+      if (stato === 'chiuso') return;
+      const t = tempoYt();
+      if (s === 2 && performance.now() < assesto && fuoriCapitolo(t)) return;   // la pausa del capitolo lasciato
+      if (s === 0 || capitoloFinito(a, t)) return fine();
+      if (stato !== 'fine' && stato !== 'chiuso') { stato = 'pausa'; if (!isNaN(t)) { pos[cap] = dentroCapitolo(a, t); aggiorna(pos[cap], false); } copri('In pausa.', true); }
+    }
+  }
+  function icona(suonando) {
+    const b = el('au-suona');
+    b.querySelector('use').setAttribute('href', suonando ? '#i-pausa' : '#i-suona');
+    b.classList.toggle('in-pausa', suonando);
+    b.setAttribute('aria-label', suonando ? 'Pausa' : 'Ascolta');
+    el('au-via').querySelector('use').setAttribute('href', '#i-suona');
+  }
+  function parti() { ferma(); giroTempo = setInterval(batti, OGNI_MS); }
+  function ferma() { if (giroTempo) { clearInterval(giroTempo); giroTempo = 0; } }
+  const fuoriCapitolo = t => t < a.inizio - 1 || t > a.fine + 1;
+  function batti() {
+    if (!a) return ferma();
+    const t = tempoYt();
+    if (isNaN(t)) return;
+    if (performance.now() < assesto && fuoriCapitolo(t)) return;   // subito dopo un salto: il tempo è ancora quello vecchio
+    if (capitoloFinito(a, t)) return fine();
+    if (t < a.inizio - 1) return;
+    pos[cap] = t;
+    guardiaSciolta();
+    if (++battiti % 8 === 0) senzaSottotitoli();      // dopo un salto YouTube può riaccenderli
+    aggiorna(t, false);
+  }
+  let battiti = 0;
+  function fine() {
+    ferma(); clearTimeout(tGuardia); clearTimeout(tGuardia2); vuole = false;
+    const s = statoYt();
+    if (s === 1 || s === 3) { try { yt.pauseVideo(); } catch (e) {} }
+    stato = 'fine'; pos[cap] = a.fine; icona(false);
+    aggiorna(a.fine, false);
+    copri('', false); el('au-stato').textContent = '';
+    el('au-finito').hidden = false;
+  }
+
+  /* ---------- posizione: barra, tempo, capoverso e vignetta della voce, scorrimento ---------- */
+  function aggiorna(t, forza) {
+    if (!a) return;
+    if (!trascino) {
+      el('au-pos').value = String(Math.round(t - a.inizio));
+      el('au-ora').textContent = formatoTempo(t - a.inizio);
+      el('au-pos').setAttribute('aria-valuetext', formatoTempo(t - a.inizio) + ' di ' + formatoTempo(a.durata));
+    }
+    if (!aperto || errore) return;                     // chiuso: niente segni nel testo
+    const k = capoversoAlTempo(a.c, t);
+    if (k !== kOra) {
+      kOra = k;
+      $$('#ca-capoversi p.ca-voce').forEach(p => p.classList.remove('ca-voce'));
+      const p = k >= 0 && $(`#ca-capoversi p[data-n="${k}"]`);
+      if (p) p.classList.add('ca-voce');
+      const ks = vignetteAllaVoce(info.agganci, info.fuori, k), chiave = ks.join(',');
+      if (chiave !== voceKs) {
+        voceKs = chiave;
+        $$('#ca-vignette .ca-vig').forEach(b => b.classList.toggle('in-voce', ks.indexOf(+b.dataset.k) >= 0));
+        // la colonna della tavola, se scorre (schermi bassi), porta in vista la vignetta della voce; la pagina non si muove
+        const vv = $('#ca-vignette .ca-vig.in-voce'), col = $('.ca-tavola');
+        if (vv && col.scrollHeight > col.clientHeight + 2 && getComputedStyle(col).overflowY !== 'visible') {
+          const dv = vv.getBoundingClientRect(), dc = col.getBoundingClientRect();
+          if (dv.top < dc.top || dv.bottom > dc.bottom) col.scrollTop += dv.top - dc.top - 8;
+        }
+        el('au-scena').textContent = ks.length ? (ks.length === 1 ? 'La voce è alla vignetta ' + (ks[0] + 1) : 'La voce è alle vignette ' + ks.map(x => x + 1).join(' e '))
+          + ': ' + ks.map(x => (info.didascalie || [])[x] || '').join(' · ') : '';
+      }
+    }
+    if (seguendo && (forza || stato === 'suona')) scorri(k, t);
+  }
+  /* il contenitore che scorre: la colonna del testo, o tutta la scheda quando le colonne diventano una (max-width 760) */
+  function scorritore() {
+    const t = $('#ca-testo');
+    return getComputedStyle(t).overflowY === 'visible' ? $('#ca-leggi') : t;
+  }
+  function scorri(k, t) {
+    const p = k >= 0 && $(`#ca-capoversi p[data-n="${k}"]`);
+    if (!p || !p.offsetParent) return;
+    const sc = scorritore(), sopra = sc.id === 'ca-testo' ? 0 : el('au').offsetHeight;
+    const cima = p.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+    const vista = sc.clientHeight - sopra;
+    let meta = cimaPerLaVoce(cima - sopra, p.offsetHeight, vista, frazioneCapoverso(a, k, t));
+    meta = Math.min(meta, Math.max(0, sc.scrollHeight - sc.clientHeight));
+    if (!scartoDaScorrere(sc.scrollTop, meta, vista)) return;
+    ultimoAuto = performance.now(); metaAuto = meta;
+    try { sc.scrollTo({ top: meta, behavior: calmo() ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop = meta; }
+  }
+  /* lo studente scorre il testo a mano: lo scorrimento automatico si ferma finché non tocca «Segui la voce» */
+  function manuale(e) {
+    if (e && e.target && e.target.closest && e.target.closest('.au, .ca-tavola')) return;   // lettore e tavola non contano
+    if (!aperto || !a || errore || !seguendo || el('au-lettore').hidden) return;
+    seguendo = false;
+    el('au-segui').hidden = false;
+  }
+  function segui() {
+    seguendo = true; el('au-segui').hidden = true;
+    const t = stato === 'suona' ? tempoYt() : pos[cap];
+    kOra = -2; aggiorna(typeof t === 'number' && !isNaN(t) ? t : a.inizio, true);
+  }
+  /* salto (barra, ±10 s, vignetta): prima del primo «Ascolta» solo la posizione in memoria (vedi la testata) */
+  function vaiAlTempo(t) {
+    if (!a) return;
+    t = dentroCapitolo(a, t);
+    if (capitoloFinito(a, t)) t = Math.max(a.inizio, a.fine - 1);
+    seguendo = true; el('au-segui').hidden = true;
+    el('au-finito').hidden = true;
+    pos[cap] = t; kOra = -2;
+    if (stato === 'fine') { stato = 'pausa'; copri('In pausa.', true); }
+    if (pronto && (stato === 'suona' || stato === 'pausa')) {
+      assesto = performance.now() + 1500;
+      try { yt.seekTo(t, true); } catch (e) {}
+      senzaSottotitoli();
+      if (vuole) guardia(t);                           // salto mentre la voce è chiesta: guardia nuova, misurata dal salto
+    }
+    aggiorna(t, true);
+  }
+  function salta(d) {
+    const ora = stato === 'suona' ? tempoYt() : pos[cap];
+    vaiAlTempo((typeof ora === 'number' && !isNaN(ora) ? ora : a.inizio) + d);
+  }
+  function chiudi() {
+    pausa();
+    aperto = false; stato = 'chiuso';                 // chiuso mentre carica: il lettore si prepara lo stesso (pronto_)
+    el('au-video').classList.remove('tocca'); el('au-tocca').hidden = true;
+    mostraParti(!!a);
+    el('au-apri').focus({ preventScroll: true });
+  }
+  function avvia() {
+    if (!ATTIVO) { $$('[data-audiolibro]').forEach(x => { x.hidden = true; }); return; }
+    el('au-apri').addEventListener('click', apri);
+    el('au-via').addEventListener('click', () => suona());
+    el('au-suona').addEventListener('click', suonaOPausa);
+    el('au-meno').addEventListener('click', () => salta(-10));
+    el('au-piu').addEventListener('click', () => salta(10));
+    el('au-vel').addEventListener('click', () => {
+      velocita = velocitaSuccessiva(velocita);
+      try { yt.setPlaybackRate(velocita); } catch (e) {}
+      const b = el('au-vel'); b.textContent = nomeVelocita(velocita);
+      b.setAttribute('aria-label', 'Velocità ' + String(velocita).replace('.', ',') + ': tocca per cambiare');
+    });
+    el('au-muto').addEventListener('click', () => {
+      muto = !muto;
+      try { if (muto) yt.mute(); else yt.unMute(); } catch (e) {}
+      const b = el('au-muto'); b.setAttribute('aria-pressed', String(muto));
+      b.setAttribute('aria-label', muto ? 'Rimetti l\'audio' : 'Togli l\'audio');
+      b.querySelector('use').setAttribute('href', muto ? '#i-silenzio' : '#i-volume');
+    });
+    el('au-chiudi').addEventListener('click', chiudi);
+    const barra = el('au-pos');
+    barra.addEventListener('input', () => { if (!a) return; trascino = true; el('au-ora').textContent = formatoTempo(+barra.value); });
+    barra.addEventListener('change', () => { if (!a) return; trascino = false; vaiAlTempo(a.inizio + +barra.value); });
+    el('au-succ').addEventListener('click', () => { if (info.dopo) Romanzo.apri(info.dopo, 'leggi'); });
+    el('au-da-capo').addEventListener('click', () => suona(a ? a.inizio : undefined));
+    el('au-riprova').addEventListener('click', () => { errore = false; apri(); });
+    el('au-segui').addEventListener('click', segui);
+    $('#ca-capoversi').addEventListener('click', e => {
+      const b = e.target.closest('.au-qui'); if (!b || !a) return;
+      const k = +b.dataset.au; seguendo = true; el('au-segui').hidden = true;
+      if (pronto) suona(a.c[k]); else { pos[cap] = a.c[k]; kOra = -2; aggiorna(a.c[k], true); }
+    });
+    // scorrimento a mano: rotella, dito, tasti; e la barra di scorrimento trascinata (scroll lontano dall'ultimo automatico)
+    ['#ca-testo', '#ca-leggi'].forEach(sel => {
+      const sc = $(sel);
+      const mano = e => { if (scorritore() === sc) manuale(e); };   // conta solo chi fa scorrere il testo
+      sc.addEventListener('wheel', mano, { passive: true });
+      sc.addEventListener('touchmove', mano, { passive: true });
+      sc.addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(e.key) >= 0 && !e.target.closest('button,input,.au,.ca-tavola')) mano(e); });
+      sc.addEventListener('scroll', () => {
+        if (stato !== 'suona' || !seguendo || scorritore() !== sc) return;
+        if (performance.now() - ultimoAuto > 1200 && Math.abs(sc.scrollTop - metaAuto) > 40) manuale();
+      }, { passive: true });
+    });
+  }
+  /* la vignetta toccata (k): con l'audiolibro aperto anche la voce va all'inizio della sua scena (non per le scene
+     raccontate in un altro capitolo). Se suonava continua, se era ferma resta ferma al punto nuovo. */
+  function vignetta(k) {
+    if (!a || !aperto || errore || ((info.fuori || []).indexOf(k + 1) >= 0)) return;
+    const n = (info.agganci || [])[k];
+    if (typeof n !== 'number' || !(n >= 0 && n < a.c.length)) return;
+    ultimoAuto = performance.now(); metaAuto = -1;
+    vaiAlTempo(a.c[n]);
+  }
+  return { avvia, capitolo, lascia, pausa, vignetta,
+    get stato() { return stato; }, get dati() { return a; }, get capoverso() { return kOra; }, get lettore() { return yt; } };
+})();
+
+/* =====================================================================
    ROMANZO — l'ingresso dal romanzo (sezione 8.1 del design): l'app è insieme lettura del romanzo ed escape room.
    - «Il romanzo» (schermo 'menu', dopo il trailer): «Prova subito» e i capitoli aperti, ciascuno con la tavola
      (t.webp, caricata solo quando serve: loading="lazy"), il sottotitolo e le stanze in bacheca (dall'elenco che
@@ -5876,6 +6513,7 @@ const Romanzo = (() => {
     if (!CAPITOLI[n] || APERTI.indexOf(n) < 0) return;
     if (s && SCHEDE_CAPITOLO.indexOf(s) >= 0) scheda = s;
     if (n !== cap) {
+      Audiolibro.lascia();                               // l'audio del capitolo lasciato va in pausa
       cap = n; toccata = -1;
       testata(); vignette(); testo();
     }
@@ -5922,6 +6560,7 @@ const Romanzo = (() => {
       $('#ca-fine').innerHTML = [v.prima ? `<button class="btn" data-cap="${v.prima}">${ic('indietro')}<span>Capitolo precedente<small>${romano(v.prima)} · ${esc(CAPITOLI[v.prima].titolo)}</small></span></button>` : '<span></span>',
         v.dopo ? `<button class="btn" data-cap="${v.dopo}"><span>Capitolo successivo<small>${romano(v.dopo)} · ${esc(CAPITOLI[v.dopo].titolo)}</small></span>${ic('freccia')}</button>` : ''].join('');
       testoPronto = true;
+      Audiolibro.capitolo(cap, d, { dopo: v.dopo, agganci: CAPITOLI[cap].agganci, fuori: CAPITOLI[cap].fuori || [], didascalie: CAPITOLI[cap].didascalie });
       if (toccata >= 0) vaiA(toccata, false); else segui();
     }).catch(() => {
       if (g !== giroTesto) return;
@@ -6025,7 +6664,7 @@ const Romanzo = (() => {
     });
     if (fuoco) $('#ca-tab-' + s).focus();
     if (s === 'leggi') requestAnimationFrame(segui);
-    else { const c = $('#ca-' + s); if (c) c.scrollTop = 0; }
+    else { Audiolibro.pausa(); const c = $('#ca-' + s); if (c) c.scrollTop = 0; }
   }
 
   /* ---------- collegamento diretto: #cap=12, #cap=12&leggi ---------- */
@@ -6051,7 +6690,7 @@ const Romanzo = (() => {
     // pagina del capitolo
     ['#ca-prec', '#ca-succ'].forEach(id => $(id).addEventListener('click', e => apri(+e.currentTarget.dataset.cap)));
     $('#ca-fine').addEventListener('click', e => { const b = e.target.closest('[data-cap]'); if (b) apri(+b.dataset.cap); });
-    $('#ca-vignette').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) vaiA(+b.dataset.k); });
+    $('#ca-vignette').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { vaiA(+b.dataset.k); Audiolibro.vignetta(+b.dataset.k); } });
     $('#ca-capoversi').addEventListener('click', e => { if (e.target.id === 'ca-riprova') testo(); });
     $('#ca-testo').addEventListener('scroll', () => { if (!rafScorri) rafScorri = requestAnimationFrame(segui); }, { passive: true });
     addEventListener('resize', () => { if (!rafScorri) rafScorri = requestAnimationFrame(segui); });
@@ -6081,6 +6720,7 @@ const Romanzo = (() => {
     });
     document.addEventListener('stanze', () => { aggiornaConti(); if (schermoAttivo === 'capitolo') gioca(); });
     document.addEventListener('schermo', e => {
+      if (e.detail !== 'capitolo') Audiolibro.pausa();
       if (e.detail === 'menu') segnaUltimo();
       if (e.detail === 'capitolo') { seleziona(scheda, false); gioca(); costruisci(); }
     });
@@ -6499,6 +7139,7 @@ const Trailer = (() => {
   Assistente.avvia();
   Mie.avvia();
   Romanzo.avvia();
+  Audiolibro.avvia();
   // ogni pulsante con data-vai porta alla sua schermata
   document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) mostra(b.dataset.vai); });
   // «Prova subito»: la stanza d'esempio senza nickname; uscendo si torna al romanzo

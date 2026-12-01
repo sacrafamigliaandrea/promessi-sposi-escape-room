@@ -7,7 +7,7 @@ indizi per aprire il successivo. Il docente la approva, i compagni la giocano, l
 Indirizzo: <https://promessi-sposi-escape-room.vercel.app> (repository pubblico
 `sacrafamigliaandrea/promessi-sposi-escape-room`, pubblicato da Vercel a ogni push).
 Un solo `index.html` (vanilla JS/CSS, circa 400 KB) più le cartelle dei contenuti. Nessuna dipendenza oltre a
-Google Fonts. Modello dichiarato: Houses Dash (`~/Documents/ClaudeCode/Geometry_Dush/`), stessa struttura
+Google Fonts e, solo per l'audiolibro della scheda Leggi, la YouTube IFrame API (caricata al primo tocco su «Ascolta il capitolo»). Modello dichiarato: Houses Dash (`~/Documents/ClaudeCode/Geometry_Dush/`), stessa struttura
 «Progetta e collauda», stesso archivio su Foglio Google con Apps Script, stessa approvazione.
 
 Progetto e decisioni: [`docs/2026-11-29-escape-room-design.md`](docs/2026-11-29-escape-room-design.md).
@@ -143,7 +143,8 @@ solo su richiesta, ciascuno annunciato prima di essere mostrato. Nessuna IA, né
   **Leggi**: le 9 vignette della tavola accanto al testo integrale (Manzoni e l'edizione 1840 in testa, 20 px,
   righe di circa 70 caratteri); toccando una vignetta il testo va al capoverso in cui comincia la sua scena e lo
   evidenzia; scorrendo, si accende la vignetta che si sta leggendo (le scene raccontate in un altro capitolo hanno
-  la loro nota); in fondo capitolo precedente e successivo; «Vedi la tavola intera». **Gioca**: le stanze dei
+  la loro nota); in fondo capitolo precedente e successivo; «Vedi la tavola intera»; **«Ascolta il capitolo»**
+  (audiolibro integrale sincronizzato, vedi «L'audiolibro»). **Gioca**: le stanze dei
   compagni su quel capitolo (l'esempio in testa al I); il nickname si chiede solo entrando nella stanza di un
   compagno. **Costruisci**: che cosa si fa, l'officina già sul capitolo e il rimando a «Guida passo passo».
   Ultimo capitolo e ultima scheda restano in memoria finché la pagina è aperta. Collegamento diretto:
@@ -214,6 +215,42 @@ verde oliva, informazioni in azzurro lago. Icone SVG, nessuna emoji.
   in Arno», con la nota «Il testo è quello dell'edizione definitiva del 1840».
 - **A chi gioca**: la finestra «Il testo del capitolo» durante il gioco e il passo all'apertura della serratura;
   leve `TESTO_AL_GIOCATORE` e `RICERCA_NEL_TESTO` (vedi «Leve»). Logica pura nel blocco `TESTO-GIOCO`.
+
+### L'audiolibro
+
+Nella scheda **Leggi** si ascolta il capitolo mentre lo si legge: audiolibro integrale «I Promessi Sposi, A. Manzoni
+- Audiolibro Integrale», Ménéstrandise Audiolibri, voce di E. Camponeschi, un solo video YouTube (`EElngqFx5sg`,
+21 h 51 min). L'audio non è nel repository: lo suona il lettore YouTube incorporato. Leva `CONFIG.AUDIOLIBRO`.
+
+- **Tempi**: per ogni capitolo il secondo del video in cui la voce comincia ogni capoverso (`c[k]`) e quello in cui
+  il capitolo finisce, misurati sulla trascrizione parola per parola (`strumenti/audiolibro.py`: trascrivi, allinea,
+  incorpora; la docstring spiega il metodo). Sono nel blocco `AUDIOLIBRO` di `index.html`, che scrive solo lo script.
+  Ogni capitolo porta la `rev` del testo su cui è misurato: se il testo cambia revisione, o se i tempi non sono uno
+  per capoverso, quel capitolo resta senza audio («Audiolibro in preparazione per questo capitolo») finché non si
+  rilancia lo script. Oggi: capitolo I (gli altri si aggiungono con `python3 strumenti/audiolibro.py incorpora`).
+- **Che cosa vede lo studente**: «Ascolta il capitolo» sopra la tavola; al primo tocco si prepara il lettore, poi
+  «Ascolta». Il capoverso letto dalla voce ha il fondo oliva e il filetto bruno (diverso dall'azzurro della scena
+  toccata) e il testo scorre da solo per tenerlo nel terzo alto della colonna; la vignetta della scena porta il segno
+  delle cuffie. Scorrendo a mano lo scorrimento automatico si ferma e compare «Segui la voce». Ogni capoverso ha
+  «Ascolta da questo capoverso»; toccando una vignetta anche la voce va all'inizio della sua scena. Comandi nostri:
+  suona/pausa, indietro e avanti di 10 s, barra del capitolo, tempo, velocità 0,75 / 1 / 1,25, audio sì/no, chiudi.
+  Si suona solo dentro il capitolo: alla fine pausa, «Fine del capitolo» e «Capitolo successivo» (lì la voce riparte
+  solo con un nuovo tocco). Cambiando scheda, capitolo o schermata l'audio va in pausa; la posizione resta solo in
+  memoria finché la pagina è aperta.
+- **Lettore senza distrattori**: IFrame API con `controls:0, disablekb:1, rel:0, iv_load_policy:3, playsinline:1`,
+  iframe senza puntatore, nostro riquadro sopra il video finché non suona e in pausa. Mentre suona il video (solo la
+  copertina fissa) resta scoperto e grande almeno 200 × 200, come chiede YouTube. All'avvio e dopo un salto YouTube
+  mostra per qualche secondo, dentro il video, titolo e canale: non si toglie senza coprire il video.
+- **Se YouTube è bloccato** (l'API non arriva in 10 s, o il lettore dà errore): riquadro ambra «L'audiolibro non si
+  apre su questo dispositivo…», con «Riprova»; il testo resta tutto leggibile. Lo stesso avviso se la voce non
+  avanza: dopo 3 s ferma il video si scopre per il tocco diretto, dopo 12 s ambra (filtro che lascia passare YouTube
+  ma blocca il flusso `*.googlevideo.com`). Chi non tocca «Ascolta» non contatta YouTube. Il lettore è quello senza
+  cookie (`www.youtube-nocookie.com`; l'API arriva da `www.youtube.com`): l'app non salva nulla, il lettore può
+  tenere nella sua memoria dati propri. Nella modalità «tocca il video» l'iframe riceve il dito, quindi anche titolo
+  e logo di YouTube sono toccabili: è solo la rete di sicurezza.
+- **Sottotitoli automatici**: YouTube accende da sé i sottotitoli generati (senza punteggiatura, spesso sbagliati).
+  `cc_load_policy:0` e `unloadModule('captions')` a lettore pronto, a ogni partenza, dopo ogni salto e ogni 2 s.
+- **Prova**: `node strumenti/prova-audiolibro.js`; su iPad la riga «YouTube (audiolibro)» di `prova-dispositivo.html`.
 
 ## Collegare l'archivio
 
@@ -381,7 +418,10 @@ Domini da sbloccare in SPIN se una riga è ambra (la pagina li evidenzia):
 
 - `promessi-sposi-escape-room.vercel.app` (l'app, le immagini, il testo);
 - `script.google.com` e `script.googleusercontent.com` (l'archivio: `/exec` risponde con un redirect);
-- `fonts.googleapis.com` e `fonts.gstatic.com` (i caratteri; senza, l'app funziona con i caratteri di sistema).
+- `fonts.googleapis.com` e `fonts.gstatic.com` (i caratteri; senza, l'app funziona con i caratteri di sistema);
+- `www.youtube.com` (l'API), `www.youtube-nocookie.com` (il lettore), `i.ytimg.com`, `s.ytimg.com` e
+  `*.googlevideo.com` (l'audiolibro della scheda Leggi; senza,
+  il testo si legge lo stesso e compare un avviso ambra).
 
 L'app non usa Fullscreen API, `window.open`, download né memoria del dispositivo, che SPIN può bloccare.
 
@@ -438,6 +478,7 @@ In testa a `index.html`, fra `CONFIG-INIZIO` e `CONFIG-FINE` (il blocco lo leggo
 | `URL_SCRIPT` | indirizzo `/exec` | Apps Script dell'archivio; vuoto = modalità prova. |
 | `CAPITOLI_APERTI` | `'tutti'` | Capitoli in bacheca e in officina: `'tutti'` (i disponibili), un elenco `'1,2,5'`, intervalli `'1-8'` o misti `'1-8, 12'`, oppure un array `[1, 3, 5]`. Contano solo i capitoli `disponibile: true`. |
 | `TESTO_AL_GIOCATORE` | `'finestra'` | `'finestra'`: pulsante «Il testo del capitolo» sempre visibile durante il gioco (capitolo intero, aperto al punto della scena del riquadro) e passo dell'autore che si apre da solo quando la serratura si apre (e resta in «Manzoni lo racconta così»); `'apertura'`: niente pulsante, solo il passo all'apertura (la predefinita fino al 30/11/2026); `'sempre'`: pulsante del testo e passo solo a richiesta, mai da solo; `'mai'`: né pulsante né passo. Un valore sconosciuto vale `'finestra'`. |
+| `AUDIOLIBRO` | `true` | Scheda Leggi: «Ascolta il capitolo», audiolibro integrale su YouTube in sincrono con il testo, per i capitoli che hanno i tempi (blocco `AUDIOLIBRO`). `false`: nessuna traccia dell'audiolibro, né pulsante né crediti, e nessun contatto con YouTube. |
 | `RICERCA_NEL_TESTO` | `false` | `true` aggiunge alla finestra «Il testo del capitolo» un campo «Cerca nel capitolo» con «Trova il prossimo» (capoverso per capoverso, senza maiuscole e accenti). Spenta di serie: cercando la parola si aprirebbero le serrature «parola» e «codice» senza leggere il testo. |
 | `RAGGIO_INDIZIO` | `70` | Area sensibile di un indizio sulla vignetta, in unità 0–1000. |
 | `TOLLERANZA_PUNTO` | `20` | Margine aggiunto al raggio della zona di una serratura «punto». Vale anche per il server. |
@@ -498,7 +539,7 @@ Le leve che valgono anche per il server (`LIMITI`, `TOLLERANZA_PUNTO`, `FASCE`) 
 - **Ripiego per le container query.** La vignetta si dimensiona con le container query; dove mancano (iPadOS
   sotto la 16, anche dentro SPIN) `dimensionaVignetta` calcola la misura più grande che sta nello spazio con il
   rapporto 690:463. Con la classe `senza-cq` su `<html>` il ripiego si forza anche altrove, per provarlo.
-- **Logica pura separata dal disegno.** I blocchi `GIOCO`, `BACHECA`, `OFFICINA`, `AUTORE`, `DOCENTE`, `ROMANZO`,
+- **Logica pura separata dal disegno.** I blocchi `GIOCO`, `BACHECA`, `OFFICINA`, `AUTORE`, `DOCENTE`, `ROMANZO`, `ASCOLTO`,
   `TRAILER-TEMPI` non toccano il DOM: le prove li ritagliano da `index.html` fra i marcatori e li eseguono in
   Node con `vm`. Se toccassero il DOM, la prova si romperebbe.
 - **Vignetta in lettura.** Nella scheda Leggi ogni scorrimento (al più uno per fotogramma, `requestAnimationFrame`)
@@ -506,6 +547,18 @@ Le leve che valgono anche per il server (`LIMITI`, `TOLLERANZA_PUNTO`, `FASCE`) 
   `vignetteInLettura` la riga di lettura a un terzo dell'altezza; in fondo al testo la riga diventa infinita, così
   si accendono anche le ultime scene. Funziona con gli agganci in qualunque ordine e con due vignette sullo stesso
   capoverso; le scene «fuori» non si accendono scorrendo.
+- **Audio YouTube che parte su iPad.** WebKit fa partire con l'audio il `<video>` dentro l'iframe solo se
+  `playVideo()` arriva dentro un gesto dell'utente (non in `onReady`, non dopo un'attesa). Il primo tocco crea il
+  lettore; a lettore pronto «Ascolta» chiama `seekTo` + `playVideo` in modo sincrono nel suo click. Prima del primo
+  ascolto i salti spostano solo la posizione in memoria (un `seekTo` su un lettore mai partito lo farebbe partire
+  fuori dal gesto). Rete di sicurezza: se dopo 3 s non suona, il video si scopre e riceve il dito (classe `tocca`):
+  lo studente tocca il video stesso, poi si torna ai nostri comandi e la voce va al punto chiesto (`Audiolibro`).
+- **Voce e testo in sincrono.** Ogni 250 ms `getCurrentTime()`; capoverso = l'ultimo `c[k] <= t + 0,15`
+  (`capoversoAlTempo`, ricerca binaria). Lo scorrimento automatico tiene il capoverso a un ottavo dell'altezza, e
+  per un capoverso più lungo di metà schermo la riga stimata (interpolazione lineare fra `c[k]` e `c[k+1]`) a un
+  terzo; si muove solo oltre un dodicesimo di scarto. Rotella, dito e tasti sospendono il seguito; lo scroll
+  automatico non lo sospende (finestra di 1,2 s). Subito dopo un salto il lettore può dare ancora il tempo vecchio:
+  per 1,5 s i tempi fuori dal capitolo si ignorano (`assesto`). Logica pura nel blocco `ASCOLTO`.
 - **Collegamento diretto senza memoria.** `#cap=12&leggi` si legge all'avvio e a ogni `hashchange`, poi
   `history.replaceState` toglie il cancelletto: un collegamento si può condividere, ma ricaricando la pagina si
   riparte dalla home come sempre.
@@ -555,6 +608,8 @@ Tutte da rilanciare dopo una modifica; ognuna esce con 1 se qualcosa fallisce.
 | `node strumenti/verifica-stanze.js` | Le stanze pronte in `strumenti/stanze/*.json`: regole della stanza, revisione del capitolo, cinque tipi di serratura, passo a parole intere in ogni riquadro, la prova dentro il passo, citazioni degli indizi presenti nel capitolo. |
 | `node strumenti/incorpora-stanze.js --controlla` | Il blocco `STANZE_PRONTE` di `index.html` coincide con quello che si scriverebbe dai JSON (senza `--controlla` lo riscrive, dopo `verifica-stanze.js`). |
 | `node strumenti/prova-romanzo.js` | Blocco `ROMANZO`: ricerca fra i capitoli (accenti, apostrofi, più parole, numeri arabi e romani), stanze per capitolo (una per sid, esempio escluso), vignetta in lettura dalla posizione dei capoversi (agganci in disordine, vignette con lo stesso capoverso, scene «fuori»), collegamento `#cap=12&leggi`, capitoli vicini. |
+| `node strumenti/prova-audiolibro.js` | Blocco `AUDIOLIBRO` contro `testo/NN.js` (stessa `rev`, un tempo per capoverso, tempi crescenti, fine dopo l'ultimo) e blocco `ASCOLTO`: capitolo valido o no (leva spenta, rev diversa, tempi rotti), capoverso al tempo t (anticipo 0,15 s, sui tempi veri), confini del capitolo, formato del tempo, velocità, vignette della voce, scorrimento; nella pagina lettore senza distrattori, API caricata solo al tocco, avviso ambra, crediti. |
+| `python3 strumenti/audiolibro.py incorpora --controlla` | Il blocco `AUDIOLIBRO` coincide con quello che si scriverebbe dalle trascrizioni (senza `--controlla` lo riscrive). |
 | `node strumenti/prova-trailer.js` | Frasi e quadri in ordine, durata 60–70 s, ogni frase del copione presente una volta e in ordine, scala sulla durata vera dell'MP3, immagini sul disco. |
 | `node strumenti/sincronizza-script.js --controlla` | Le regole copiate in `promessisposi.gs` coincidono con quelle di `index.html` (senza `--controlla` le ricopia). |
 | `node strumenti/prova-apps-script.js` | `promessisposi.gs` su un foglio finto (`apps-script-finto.js`): bozze, invio con controllo a monte, bacheca, moderazione con nota e concorrenza, revisione del capitolo, tetti di peso, chiave docente e blocco dei tentativi, dati di gioco, badge di taratura, avvisi via mail con posta e attivatori simulati. |
@@ -603,6 +658,9 @@ dal repository le tavole originali e il video.
 
 - iPad vero e SPIN Safe Browser: tocchi, cassetto del testo, selezione nel testo, audio, fluidità. È il punto 2 di
   «Da fare per Andrea».
+- L'audiolibro su iPad (01/12/2026): provato in Chrome sul Mac (suona, sincronia misurata in 8 punti, salti, fine
+  del capitolo, avviso ambra con YouTube finto bloccato, «tocca il video» simulato), non ancora con il gesto di WebKit
+  su un iPad vero né dietro SPIN.
 - Scritture sullo script vero (bozza, invio, approvazione, giocata, mail di avviso): provate solo sul foglio
   finto, per non sporcare il Foglio di Andrea. La prima prova reale si fa con lo script reincollato.
 - La voce del trailer è stata generata e pubblicata dopo la verifica nel browser: la sincronizzazione sulla durata vera (77 s) è provata solo con file di prova, non ascoltata in aula.
@@ -616,3 +674,6 @@ Alessandro Manzoni, *I promessi sposi* (edizione 1840) — testo da
 [Wikisource](https://it.wikisource.org/wiki/I_promessi_sposi_(1840)), CC BY-SA 4.0.
 
 Illustrazioni originali per la scuola: Andrea Cerioli · Scuola Sacra Famiglia di Orzinuovi.
+
+Audiolibro: Ménéstrandise Audiolibri, voce di E. Camponeschi (YouTube, video `EElngqFx5sg`, incorporato con il
+lettore di YouTube).

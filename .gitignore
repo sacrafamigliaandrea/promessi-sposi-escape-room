@@ -6,8 +6,16 @@
 # Video riassuntivo: è di un editore e contiene pubblicità, non va né nel repository né nel sito.
 *.mp4
 
+# Audiolibro integrale (Ménéstrandise, da YouTube): serve solo a misurare i tempi dei capoversi, resta sul Mac.
+# Nel sito l'audio lo suona il lettore YouTube. (audio/trailer.mp3 invece è nostro e va pubblicato.)
+/*.mp3
+
 # macOS, Python, impostazioni locali, lavoro degli agenti
 .DS_Store
 __pycache__/
 .claude/settings.local.json
 .superpowers/
+
+# Trascrizioni dell'audiolibro (strumenti/audiolibro.py trascrivi): grandi, restano sul Mac
+/strumenti/audiolibro-trascrizioni/
+/.venv-audiolibro/
